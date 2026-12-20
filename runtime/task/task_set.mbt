@@ -1,5 +1,6 @@
 ///|
 /// Lifecycle summary for a collection of Tasks hosted by one Worker.
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum TaskSetPhase {
   Empty
   Created
@@ -8,32 +9,34 @@ pub(all) enum TaskSetPhase {
   Stopped
   Failed
   Mixed
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 /// Errors raised by the synchronous multi-partition Task manager.
+#derive(Debug, Eq)
 pub(all) suberror TaskSetError {
   EmptyJobId
   EmptyOperatorId
   EmptyTaskSet
-  DuplicatePartition(Int)
+  DuplicatePartition(Int32)
   DuplicateTaskId(String)
   OperatorMismatch(expected~ : String, actual~ : String)
   WrongPhase(expected~ : TaskSetPhase, actual~ : TaskSetPhase)
-  UnknownPartition(Int)
-  Task(partition~ : Int, error~ : TaskError)
-} derive(Debug, Eq)
+  UnknownPartition(Int32)
+  Task(partition~ : Int32, error~ : TaskError)
+}
 
 ///|
 /// Result of routing one input batch through a TaskSet. Keeping the partition
 /// identity beside outputs prevents downstream adapters from conflating facts
 /// emitted by different tasks when they share one Worker process.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskDispatch {
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   outputs : Array[TaskOutput]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn TaskDispatch::task_id(self : TaskDispatch) -> String {
@@ -41,12 +44,12 @@ pub fn TaskDispatch::task_id(self : TaskDispatch) -> String {
 }
 
 ///|
-pub fn TaskDispatch::partition(self : TaskDispatch) -> Int {
+pub fn TaskDispatch::partition(self : TaskDispatch) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn TaskDispatch::epoch(self : TaskDispatch) -> Int {
+pub fn TaskDispatch::epoch(self : TaskDispatch) -> Int32 {
   self.epoch
 }
 
@@ -61,8 +64,8 @@ pub fn TaskDispatch::outputs(self : TaskDispatch) -> ArrayView[TaskOutput] {
 pub struct TaskSet {
   job_id : String
   operator_id : String
-  tasks : Map[Int, Task]
-  task_ids : Map[String, Int]
+  tasks : Map[Int32, Task]
+  task_ids : Map[String, Int32]
 }
 
 ///|
@@ -152,19 +155,19 @@ pub fn TaskSet::operator_id(self : TaskSet) -> String {
 }
 
 ///|
-pub fn TaskSet::length(self : TaskSet) -> Int {
+pub fn TaskSet::length(self : TaskSet) -> Int32 {
   self.tasks.length()
 }
 
 ///|
-pub fn TaskSet::partitions(self : TaskSet) -> Array[Int] {
+pub fn TaskSet::partitions(self : TaskSet) -> Array[Int32] {
   let result = self.tasks.keys().to_array()
   result.sort()
   result
 }
 
 ///|
-pub fn TaskSet::task(self : TaskSet, partition : Int) -> Task? {
+pub fn TaskSet::task(self : TaskSet, partition : Int32) -> Task? {
   self.tasks.get(partition)
 }
 
@@ -365,3 +368,36 @@ pub fn TaskSet::process_delta(
     outputs,
   }
 }
+
+///|
+pub extend TaskSetPhase with Debug::{to_repr}
+
+///|
+pub extend TaskSetPhase with Eq::{not_equal, equal}
+
+///|
+pub extend TaskSetPhase with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+
+///|
+pub extend TaskSetPhase with ToJson::{to_json}
+
+///|
+pub extend TaskSetPhase with FromJson::{from_json}
+
+///|
+pub extend TaskSetError with Debug::{to_repr}
+
+///|
+pub extend TaskSetError with Eq::{not_equal, equal}
+
+///|
+pub extend TaskDispatch with Debug::{to_repr}
+
+///|
+pub extend TaskDispatch with Eq::{not_equal, equal}
+
+///|
+pub extend TaskDispatch with ToJson::{to_json}
+
+///|
+pub extend TaskDispatch with FromJson::{from_json}

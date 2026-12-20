@@ -2,9 +2,9 @@
 package "daqing/moonkafka/internal"
 
 // Values
-pub fn crc32c(Bytes, start? : Int, end? : Int) -> UInt
+pub fn crc32c(Bytes, start? : Int32, end? : Int32) -> UInt32
 
-pub fn murmur2(Bytes) -> Int
+pub fn murmur2(Bytes) -> Int32
 
 // Errors
 

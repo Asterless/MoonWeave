@@ -2,15 +2,16 @@
 /// A host and TCP port used by a Coordinator or Worker node. Port zero is
 /// allowed only for a Coordinator bind endpoint so the OS can choose a free
 /// port before a Worker connects.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NodeEndpoint {
   host : String
-  port : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  port : Int32
+}
 
 ///|
 pub fn NodeEndpoint::new(
   host : String,
-  port : Int,
+  port : Int32,
 ) -> NodeEndpoint raise ApiError {
   if host.is_empty() {
     raise ApiError::InvalidEndpoint("host is empty")
@@ -27,7 +28,7 @@ pub fn NodeEndpoint::host(self : NodeEndpoint) -> String {
 }
 
 ///|
-pub fn NodeEndpoint::port(self : NodeEndpoint) -> Int {
+pub fn NodeEndpoint::port(self : NodeEndpoint) -> Int32 {
   self.port
 }
 
@@ -62,11 +63,12 @@ fn NodeEndpoint::validate_connect(self : NodeEndpoint) -> Unit raise ApiError {
 ///|
 /// A Coordinator-side Worker identity. The incarnation must match the value
 /// supplied by the corresponding WorkerNodeConfig.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct WorkerSlot {
   worker_id : String
   incarnation : String
   storage_dir : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn WorkerSlot::new(
@@ -249,7 +251,7 @@ pub fn CoordinatorNodeConfig::workers(
 /// intended for deployments that configure shared Worker storage directories.
 pub fn CoordinatorNodeConfig::with_migration_required(
   self : CoordinatorNodeConfig,
-  required? : Bool = true,
+  required~ : Bool = true,
 ) -> CoordinatorNodeConfig {
   { ..self, migration_required: required, }
 }
@@ -322,8 +324,8 @@ pub struct WorkerNodeConfig {
   incarnation : String
   storage_dir : String
   storage_budget_bytes : Int64
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   start_offset : Int64
   assignment_known : Bool
   auth_token : String?
@@ -338,7 +340,7 @@ pub fn WorkerNodeConfig::new(
   worker_id : String,
   incarnation : String,
   storage_dir : String,
-  partition : Int,
+  partition : Int32,
 ) -> WorkerNodeConfig raise ApiError {
   if cluster_id.is_empty() || coordinator_id.is_empty() {
     raise ApiError::Cluster("cluster and coordinator ids are required")
@@ -405,7 +407,7 @@ pub fn WorkerNodeConfig::new_auto_for_partition(
   worker_id : String,
   incarnation : String,
   storage_dir : String,
-  partition : Int,
+  partition : Int32,
 ) -> WorkerNodeConfig raise ApiError {
   let config = WorkerNodeConfig::new_auto(
     cluster_id, coordinator_id, coordinator, worker_id, incarnation, storage_dir,
@@ -419,7 +421,7 @@ pub fn WorkerNodeConfig::new_auto_for_partition(
 ///|
 pub fn WorkerNodeConfig::with_assignment(
   self : WorkerNodeConfig,
-  epoch : Int,
+  epoch : Int32,
   start_offset : Int64,
 ) -> WorkerNodeConfig raise ApiError {
   if epoch < 0 {
@@ -475,7 +477,7 @@ pub fn WorkerNodeConfig::coordinator_endpoints(
 ///|
 async fn connect_worker_coordinator(
   config : WorkerNodeConfig,
-  start : Int,
+  start : Int32,
 ) -> @socket.Tcp raise ApiError {
   connect_worker_endpoint_list(config.coordinator_endpoints[:], start)
 }
@@ -483,7 +485,7 @@ async fn connect_worker_coordinator(
 ///|
 async fn connect_worker_endpoint_list(
   endpoints : ArrayView[NodeEndpoint],
-  start : Int,
+  start : Int32,
 ) -> @socket.Tcp raise ApiError {
   let mut last_error = "no Coordinator endpoint"
   for offset in 0..<endpoints.length() {
@@ -541,12 +543,12 @@ pub fn WorkerNodeConfig::storage_budget_bytes(self : WorkerNodeConfig) -> Int64 
 }
 
 ///|
-pub fn WorkerNodeConfig::partition(self : WorkerNodeConfig) -> Int {
+pub fn WorkerNodeConfig::partition(self : WorkerNodeConfig) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn WorkerNodeConfig::epoch(self : WorkerNodeConfig) -> Int {
+pub fn WorkerNodeConfig::epoch(self : WorkerNodeConfig) -> Int32 {
   self.epoch
 }
 
@@ -594,7 +596,7 @@ pub struct WorkerNodeSetConfig {
   incarnation : String
   storage_dir : String
   storage_budget_bytes : Int64
-  partitions : Array[Int]?
+  partitions : Array[Int32]?
   auth_token : String?
   kafka_runtime : KafkaRuntimeConfig?
 }
@@ -668,13 +670,13 @@ pub fn WorkerNodeSetConfig::coordinator_endpoints(
 /// from the Coordinator during the handshake.
 pub fn WorkerNodeSetConfig::with_partitions(
   self : WorkerNodeSetConfig,
-  partitions : ArrayView[Int],
+  partitions : ArrayView[Int32],
 ) -> WorkerNodeSetConfig raise ApiError {
   if partitions.is_empty() {
     raise ApiError::InvalidWorkerAssignment("partition list is empty")
   }
-  let seen : Set[Int] = Set([])
-  let copied : Array[Int] = []
+  let seen : Set[Int32] = Set([])
+  let copied : Array[Int32] = []
   for partition in partitions {
     if partition < 0 || !seen.add_and_check(partition) {
       raise ApiError::InvalidWorkerAssignment(partition.to_string())
@@ -690,7 +692,7 @@ pub fn WorkerNodeSetConfig::with_partitions(
 /// from the compiled JobSpec is used.
 pub fn WorkerNodeSetConfig::partitions(
   self : WorkerNodeSetConfig,
-) -> ArrayView[Int] {
+) -> ArrayView[Int32] {
   match self.partitions {
     Some(value) => value[:]
     None => []
@@ -834,15 +836,16 @@ pub fn CoordinatorListener::endpoint(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct CoordinatorNodeSummary {
   endpoint : NodeEndpoint
   plan_digest : String
-  worker_count : Int
-  completed_partitions : Int
-  failed_partitions : Int
-  sent_batches : Int
+  worker_count : Int32
+  completed_partitions : Int32
+  failed_partitions : Int32
+  sent_batches : Int32
   failures : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CoordinatorNodeSummary::endpoint(
@@ -861,28 +864,28 @@ pub fn CoordinatorNodeSummary::plan_digest(
 ///|
 pub fn CoordinatorNodeSummary::worker_count(
   self : CoordinatorNodeSummary,
-) -> Int {
+) -> Int32 {
   self.worker_count
 }
 
 ///|
 pub fn CoordinatorNodeSummary::completed_partitions(
   self : CoordinatorNodeSummary,
-) -> Int {
+) -> Int32 {
   self.completed_partitions
 }
 
 ///|
 pub fn CoordinatorNodeSummary::failed_partitions(
   self : CoordinatorNodeSummary,
-) -> Int {
+) -> Int32 {
   self.failed_partitions
 }
 
 ///|
 pub fn CoordinatorNodeSummary::sent_batches(
   self : CoordinatorNodeSummary,
-) -> Int {
+) -> Int32 {
   self.sent_batches
 }
 
@@ -894,18 +897,19 @@ pub fn CoordinatorNodeSummary::failures(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct WorkerNodeSummary {
   worker_id : String
-  partition : Int
-  replayed_batches : Int
-  replayed_deltas : Int
-  live_batches : Int
+  partition : Int32
+  replayed_batches : Int32
+  replayed_deltas : Int32
+  live_batches : Int32
   persisted_offset : Int64
   applied_offset : Int64
-  state_events : Int
-  pending_events : Int
+  state_events : Int32
+  pending_events : Int32
   state_schema : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn WorkerNodeSummary::worker_id(self : WorkerNodeSummary) -> String {
@@ -913,13 +917,14 @@ pub fn WorkerNodeSummary::worker_id(self : WorkerNodeSummary) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct WorkerNodeSetSummary {
   worker_id : String
-  completed_tasks : Int
-  failed_tasks : Int
-  replayed_batches : Int
-  live_batches : Int
-} derive(Debug, Eq)
+  completed_tasks : Int32
+  failed_tasks : Int32
+  replayed_batches : Int32
+  live_batches : Int32
+}
 
 ///|
 pub fn WorkerNodeSetSummary::worker_id(self : WorkerNodeSetSummary) -> String {
@@ -929,44 +934,44 @@ pub fn WorkerNodeSetSummary::worker_id(self : WorkerNodeSetSummary) -> String {
 ///|
 pub fn WorkerNodeSetSummary::completed_tasks(
   self : WorkerNodeSetSummary,
-) -> Int {
+) -> Int32 {
   self.completed_tasks
 }
 
 ///|
-pub fn WorkerNodeSetSummary::failed_tasks(self : WorkerNodeSetSummary) -> Int {
+pub fn WorkerNodeSetSummary::failed_tasks(self : WorkerNodeSetSummary) -> Int32 {
   self.failed_tasks
 }
 
 ///|
 pub fn WorkerNodeSetSummary::replayed_batches(
   self : WorkerNodeSetSummary,
-) -> Int {
+) -> Int32 {
   self.replayed_batches
 }
 
 ///|
-pub fn WorkerNodeSetSummary::live_batches(self : WorkerNodeSetSummary) -> Int {
+pub fn WorkerNodeSetSummary::live_batches(self : WorkerNodeSetSummary) -> Int32 {
   self.live_batches
 }
 
 ///|
-pub fn WorkerNodeSummary::partition(self : WorkerNodeSummary) -> Int {
+pub fn WorkerNodeSummary::partition(self : WorkerNodeSummary) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn WorkerNodeSummary::replayed_batches(self : WorkerNodeSummary) -> Int {
+pub fn WorkerNodeSummary::replayed_batches(self : WorkerNodeSummary) -> Int32 {
   self.replayed_batches
 }
 
 ///|
-pub fn WorkerNodeSummary::replayed_deltas(self : WorkerNodeSummary) -> Int {
+pub fn WorkerNodeSummary::replayed_deltas(self : WorkerNodeSummary) -> Int32 {
   self.replayed_deltas
 }
 
 ///|
-pub fn WorkerNodeSummary::live_batches(self : WorkerNodeSummary) -> Int {
+pub fn WorkerNodeSummary::live_batches(self : WorkerNodeSummary) -> Int32 {
   self.live_batches
 }
 
@@ -981,12 +986,12 @@ pub fn WorkerNodeSummary::applied_offset(self : WorkerNodeSummary) -> Int64 {
 }
 
 ///|
-pub fn WorkerNodeSummary::state_events(self : WorkerNodeSummary) -> Int {
+pub fn WorkerNodeSummary::state_events(self : WorkerNodeSummary) -> Int32 {
   self.state_events
 }
 
 ///|
-pub fn WorkerNodeSummary::pending_events(self : WorkerNodeSummary) -> Int {
+pub fn WorkerNodeSummary::pending_events(self : WorkerNodeSummary) -> Int32 {
   self.pending_events
 }
 
@@ -1028,10 +1033,10 @@ fn coordinator_failures(
 fn build_node_works(
   job : CompiledJob,
   events : ArrayView[Event],
-  assignments : Map[Int, @control.PartitionAssignment],
+  assignments : Map[Int32, @control.PartitionAssignment],
 ) -> Array[@runtime.SupervisorWork] raise ApiError {
   let grouped = cluster_event_groups(job, events)
-  let deltas_by_partition : Map[Int, Array[@protocol.DeltaBatch]] = Map([])
+  let deltas_by_partition : Map[Int32, Array[@protocol.DeltaBatch]] = Map([])
   for source_partition in 0..<job.spec.partition_count() {
     guard grouped.get(source_partition) is Some(source_events) else { continue }
     guard assignments.get(source_partition) is Some(source_assignment) else {
@@ -1104,10 +1109,10 @@ fn replacement_for_failed_worker(
 ///|
 fn failed_worker_partitions(
   summary : @runtime.SupervisorRunSummary,
-  assignments : Map[Int, @control.PartitionAssignment],
-) -> (Array[String], Map[String, Array[Int]]) raise ApiError {
+  assignments : Map[Int32, @control.PartitionAssignment],
+) -> (Array[String], Map[String, Array[Int32]]) raise ApiError {
   let workers : Array[String] = []
-  let partitions : Map[String, Array[Int]] = Map([])
+  let partitions : Map[String, Array[Int32]] = Map([])
   for failure in summary.failures() {
     let worker_id = failure.worker_id()
     guard !worker_id.is_empty() else {
@@ -1143,34 +1148,36 @@ fn failed_worker_partitions(
 /// reconciliation WAL protects the two control stores; this WAL protects the
 /// bundle/pointer side of the same operation so a Coordinator restart can
 /// resume it before accepting Worker sessions.
+#derive(Debug, Eq, ToJson, FromJson)
 struct NodeMigrationIntent {
-  version : Int
+  version : Int32
   phase : String
   transaction_id : String
   cluster_id : String
   coordinator_id : String
   job_id : String
-  partition : Int
+  partition : Int32
   source_worker_id : String
   source_incarnation : String
-  source_epoch : Int
+  source_epoch : Int32
   start_offset : Int64
   target_worker_id : String
   target_incarnation : String
-  target_epoch : Int
+  target_epoch : Int32
   source_storage_dir : String
   target_storage_dir : String
   bundle_path : String
   online : Bool?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct NodeMigrationIntentEntry {
-  version : Int
+  version : Int32
   kind : String
   transaction_id : String
   intent : NodeMigrationIntent?
-} derive(ToJson, FromJson)
+}
 
 ///|
 struct NodeMigrationLog {
@@ -1181,8 +1188,8 @@ struct NodeMigrationLog {
 ///|
 fn node_migration_id(
   job_id : String,
-  partition : Int,
-  source_epoch : Int,
+  partition : Int32,
+  source_epoch : Int32,
   target_worker_id : String,
 ) -> String {
   job_id +
@@ -1371,7 +1378,7 @@ fn node_migration_slot(
 ///|
 fn snapshot_assignment(
   snapshot : @control.CoordinatorSnapshot,
-  partition : Int,
+  partition : Int32,
 ) -> @control.PartitionAssignment? {
   for assignment in snapshot.assignments() {
     if assignment.partition() == partition {
@@ -1391,7 +1398,7 @@ fn node_migration_intent(
   source : WorkerSlot,
   target : WorkerSlot,
   assignment : @control.PartitionAssignment,
-  partition : Int,
+  partition : Int32,
 ) -> NodeMigrationIntent raise ApiError {
   let source_dir = match source.storage_dir() {
     Some(value) => value
@@ -1465,7 +1472,7 @@ async fn resume_pending_node_migrations(
   job_store : @runtime.JobStore,
   job : CompiledJob,
   config : CoordinatorNodeConfig,
-  assignments : Map[Int, @control.PartitionAssignment],
+  assignments : Map[Int32, @control.PartitionAssignment],
 ) -> Unit raise ApiError {
   let log = NodeMigrationLog::open(
     config.storage_dir + "/node-migrations.wal",
@@ -1639,9 +1646,9 @@ async fn recover_node_worker(
   job_store : @runtime.JobStore,
   job : CompiledJob,
   config : CoordinatorNodeConfig,
-  assignments : Map[Int, @control.PartitionAssignment],
+  assignments : Map[Int32, @control.PartitionAssignment],
   worker_id : String,
-  failed_partitions : ArrayView[Int],
+  failed_partitions : ArrayView[Int32],
 ) -> Array[@control.PartitionAssignment] raise ApiError {
   let owned = assignments
     .values()
@@ -1656,7 +1663,7 @@ async fn recover_node_worker(
       "automatic recovery requires every lease of a failed Worker to fail",
     )
   }
-  let old_assignments : Map[Int, @control.PartitionAssignment] = Map([])
+  let old_assignments : Map[Int32, @control.PartitionAssignment] = Map([])
   for partition in failed {
     guard assignments.get(partition) is Some(previous) else {
       raise ApiError::InvalidWorkerAssignment(partition.to_string())
@@ -2127,7 +2134,7 @@ async fn CompiledJob::run_worker_node_with_sink(
   execution_lane? : @runtime.ExecutionLane,
 ) -> WorkerNodeSummary raise ApiError {
   let partition = if config.partition < 0 {
-    let owned : Array[Int] = []
+    let owned : Array[Int32] = []
     for candidate in 0..<self.spec.partition_count() {
       let worker = self.spec.owner(candidate) catch {
         error => raise ApiError::Plan(error)
@@ -2284,7 +2291,7 @@ pub async fn CompiledJob::capture_worker_migration(
   config : WorkerNodeConfig,
   target_worker_id : String,
   target_incarnation : String,
-  target_epoch : Int,
+  target_epoch : Int32,
   bundle_path : String,
 ) -> Unit raise ApiError {
   if config.partition < 0 {
@@ -2551,7 +2558,7 @@ async fn CompiledJob::run_worker_node_set_with_sink(
   let partitions = match config.partitions {
     Some(value) => value.copy()
     None => {
-      let result : Array[Int] = []
+      let result : Array[Int32] = []
       for partition in 0..<self.spec.partition_count() {
         let owner = self.spec.owner(partition) catch {
           error => raise ApiError::Plan(error)
@@ -2660,3 +2667,57 @@ async fn CompiledJob::run_worker_node_set_with_sink(
     live_batches: summary.live_batches(),
   }
 }
+
+///|
+pub extend NodeEndpoint with Debug::{to_repr}
+
+///|
+pub extend NodeEndpoint with Eq::{not_equal, equal}
+
+///|
+pub extend NodeEndpoint with ToJson::{to_json}
+
+///|
+pub extend NodeEndpoint with FromJson::{from_json}
+
+///|
+pub extend WorkerSlot with Debug::{to_repr}
+
+///|
+pub extend WorkerSlot with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerSlot with ToJson::{to_json}
+
+///|
+pub extend WorkerSlot with FromJson::{from_json}
+
+///|
+pub extend CoordinatorNodeSummary with Debug::{to_repr}
+
+///|
+pub extend CoordinatorNodeSummary with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerNodeSummary with Debug::{to_repr}
+
+///|
+pub extend WorkerNodeSummary with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerNodeSetSummary with Debug::{to_repr}
+
+///|
+pub extend WorkerNodeSetSummary with Eq::{not_equal, equal}
+
+///|
+pub extend NodeMigrationIntent with Debug::{to_repr}
+
+///|
+pub extend NodeMigrationIntent with Eq::{not_equal, equal}
+
+///|
+pub extend NodeMigrationIntent with ToJson::{to_json}
+
+///|
+pub extend NodeMigrationIntent with FromJson::{from_json}

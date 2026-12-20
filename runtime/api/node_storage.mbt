@@ -1,7 +1,7 @@
 ///|
 fn worker_node_storage_paths(
   storage_dir : String,
-  partition : Int,
+  partition : Int32,
   sink : SinkSpec,
 ) -> @runtime.WorkerStoragePaths raise ApiError {
   let suffix = partition.to_string()
@@ -34,7 +34,7 @@ async fn restore_node_assignments(
   job_store : @runtime.JobStore,
   job : CompiledJob,
   config : CoordinatorNodeConfig,
-) -> Map[Int, @control.PartitionAssignment] raise ApiError {
+) -> Map[Int32, @control.PartitionAssignment] raise ApiError {
   // Finish lease transactions before installing state or comparing stores.
   // Ordinary cursor reconciliation runs after node migration and plan binding.
   ignore(
@@ -50,7 +50,7 @@ async fn restore_node_assignments(
         "reconcile restored node: " + @debug.to_string(error),
       )
   }
-  let assignments : Map[Int, @control.PartitionAssignment] = Map([])
+  let assignments : Map[Int32, @control.PartitionAssignment] = Map([])
   for item in coordinator.snapshot().assignments() {
     let assignment = @control.PartitionAssignment::from_snapshot(item) catch {
       error =>

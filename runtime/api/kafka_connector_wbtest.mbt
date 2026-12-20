@@ -187,7 +187,7 @@ test "live Driver paths accept Kafka connector specifications" {
 ///|
 async test "Kafka source execution rebuilds work from SourceLog without Driver input" {
   let root = @fs.tmpdir(prefix="moonweave-kafka-source-restart")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let listener = CoordinatorNode::bind(
     CoordinatorNodeConfig::new(
       "kafka-source-restart",

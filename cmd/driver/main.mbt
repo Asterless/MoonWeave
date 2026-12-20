@@ -25,7 +25,7 @@ fn parse_endpoint(value : String) -> @flow.NodeEndpoint raise {
   if parts.length() != 2 {
     raise @flow.ApiError::InvalidEndpoint(value)
   }
-  let port : Int = @string.parse_int(parts[1]) catch {
+  let port : Int32 = @string.parse_int(parts[1]) catch {
     _ => raise @flow.ApiError::InvalidEndpoint(value)
   }
   @flow.NodeEndpoint::new(parts[0].to_owned(), port)
@@ -78,7 +78,7 @@ async fn load_events(path : String) -> Array[@flow.Event] {
 }
 
 ///|
-fn print_status(status : @flow.JobRunStatus, json? : Bool = false) -> Unit {
+fn print_status(status : @flow.JobRunStatus, json~ : Bool = false) -> Unit {
   if json {
     println(@json.to_json(status).stringify())
     return

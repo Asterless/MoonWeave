@@ -5,7 +5,7 @@ async test "DriverCoordinator resumes a persisted draining submission" {
   let worker_dir = root + "/worker"
   @fs.mkdir(coordinator_dir, recursive=true)
   @fs.mkdir(worker_dir, recursive=true)
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(30000, () => {
     let job = JobDefinition::new("restart-job", OperatorRef::reachability())
       .with_workers(["worker-a"])

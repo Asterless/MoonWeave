@@ -13,7 +13,7 @@ fn option(args : Array[String], name : String, fallback : String) -> String {
 ///|
 fn storage_budget(args : Array[String]) -> Int64 raise @flow.ApiError {
   let text = option(args, "--storage-budget-bytes", "268435456")
-  let value : Int = @string.parse_int(text) catch {
+  let value : Int32 = @string.parse_int(text) catch {
     _ => raise @flow.ApiError::Cluster("invalid --storage-budget-bytes")
   }
   if value < 0 {
@@ -23,9 +23,9 @@ fn storage_budget(args : Array[String]) -> Int64 raise @flow.ApiError {
 }
 
 ///|
-fn driver_event_limit(args : Array[String]) -> Int raise @flow.ApiError {
+fn driver_event_limit(args : Array[String]) -> Int32 raise @flow.ApiError {
   let text = option(args, "--driver-event-limit", "100000")
-  let value : Int = @string.parse_int(text) catch {
+  let value : Int32 = @string.parse_int(text) catch {
     _ => raise @flow.ApiError::Cluster("invalid --driver-event-limit")
   }
   if value < 0 {
@@ -40,7 +40,7 @@ fn parse_endpoint(value : String) -> @flow.NodeEndpoint raise @flow.ApiError {
   if parts.length() != 2 {
     raise @flow.ApiError::InvalidEndpoint(value)
   }
-  let port : Int = @string.parse_int(parts[1]) catch {
+  let port : Int32 = @string.parse_int(parts[1]) catch {
     _ => raise @flow.ApiError::InvalidEndpoint(value)
   }
   @flow.NodeEndpoint::new(parts[0].to_owned(), port)

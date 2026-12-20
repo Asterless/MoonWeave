@@ -3,9 +3,9 @@ fn session_frame(
   sequence : Int64,
   kind : @protocol.FrameKind,
   payload : String,
-  session_id? : String = "bootstrap",
-  epoch? : Int = 0,
-  incarnation? : String = "boot-1",
+  session_id~ : String = "bootstrap",
+  epoch~ : Int32 = 0,
+  incarnation~ : String = "boot-1",
   message_id? : String,
 ) -> @protocol.Frame raise @protocol.ProtocolError {
   @protocol.Frame::new(
@@ -229,9 +229,9 @@ fn worker_frame(
   sequence : Int64,
   kind : @protocol.FrameKind,
   payload : String,
-  session_id? : String = "bootstrap",
-  epoch? : Int = 0,
-  incarnation? : String = "boot-1",
+  session_id~ : String = "bootstrap",
+  epoch~ : Int32 = 0,
+  incarnation~ : String = "boot-1",
   message_id? : String,
 ) -> @protocol.Frame raise @protocol.ProtocolError {
   @protocol.Frame::new(

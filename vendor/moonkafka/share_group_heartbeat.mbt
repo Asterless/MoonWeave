@@ -9,22 +9,23 @@
 ///|
 /// The share coordinator's pushed assignment: topic-id addressed
 /// partitions per topic.
+#derive(Debug)
 pub(all) struct ShareHeartbeatTopicPartitions {
   topic_id : Uuid
-  partitions : Array[Int]
-} derive(@debug.Debug)
+  partitions : Array[Int32]
+}
 
 ///|
 /// Encode a ShareGroupHeartbeat v1 request body. `member_epoch` 0 joins,
 /// -1 leaves; a positive value reconciles. Rack and subscription ride
 /// along only when they change (None keeps the broker's state).
 pub fn encode_share_group_heartbeat_request(
-  version : Int,
+  version : Int32,
   group_id : String,
   member_id : String,
-  member_epoch : Int,
-  rack_id? : String? = None,
-  subscribed_topic_names? : Array[String]? = None,
+  member_epoch : Int32,
+  rack_id~ : String? = None,
+  subscribed_topic_names~ : Array[String]? = None,
 ) -> Bytes raise {
   if version != 1 {
     raise ProtocolError::ProtocolError(
@@ -53,20 +54,21 @@ pub fn encode_share_group_heartbeat_request(
 /// One share-group heartbeat outcome: identity/epoch reconciliation,
 /// the server's heartbeat interval, and the (possibly empty) topic
 /// assignment.
+#derive(Debug)
 pub struct ShareGroupHeartbeatResult {
-  error_code : Int
+  error_code : Int32
   error_message : String?
   member_id : String
-  member_epoch : Int
-  heartbeat_interval_ms : Int
+  member_epoch : Int32
+  heartbeat_interval_ms : Int32
   assignment : Array[ShareHeartbeatTopicPartitions]
-} derive(@debug.Debug)
+}
 
 ///|
 /// Decode a ShareGroupHeartbeat response body.
 pub fn decode_share_group_heartbeat_response(
   d : @buf.Decoder,
-) -> (ShareGroupHeartbeatResult, Int) raise {
+) -> (ShareGroupHeartbeatResult, Int32) raise {
   let throttle = d.read_i32()
   let error_code = d.read_i16()
   let error_message = d.read_compact_nullable_string()
@@ -79,7 +81,7 @@ pub fn decode_share_group_heartbeat_response(
     for _ in 0..<topics {
       let topic_id = Uuid::from_bytes(d.read_bytes(16))
       let n = d.read_compact_len()
-      let partitions : Array[Int] = []
+      let partitions : Array[Int32] = []
       for _ in 0..<n {
         partitions.push(d.read_i32())
       }
@@ -107,10 +109,10 @@ pub async fn BrokerConnection::share_group_heartbeat(
   self : BrokerConnection,
   group_id : String,
   member_id : String,
-  member_epoch : Int,
-  rack_id? : String? = None,
-  subscribed_topic_names? : Array[String]? = None,
-  timeout_ms? : Int = 30000,
+  member_epoch : Int32,
+  rack_id~ : String? = None,
+  subscribed_topic_names~ : Array[String]? = None,
+  timeout_ms~ : Int32 = 30000,
 ) -> ShareGroupHeartbeatResult {
   let version = self.api_version(API_SHARE_GROUP_HEARTBEAT)
   let d = self.request(
@@ -130,3 +132,9 @@ pub async fn BrokerConnection::share_group_heartbeat(
   self.note_throttle(throttle)
   result
 }
+
+///|
+pub extend ShareHeartbeatTopicPartitions with Debug::{to_repr}
+
+///|
+pub extend ShareGroupHeartbeatResult with Debug::{to_repr}

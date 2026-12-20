@@ -19,12 +19,12 @@ pub fn State::copy(self : State) -> State {
 }
 
 ///|
-pub fn State::edge_count(self : State) -> Int {
+pub fn State::edge_count(self : State) -> Int32 {
   self.edges.length()
 }
 
 ///|
-pub fn State::fact_count(self : State) -> Int {
+pub fn State::fact_count(self : State) -> Int32 {
   self.closure.length()
 }
 

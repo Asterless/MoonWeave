@@ -50,7 +50,7 @@ async fn resume_online_migration(
   job_store : @runtime.JobStore,
   job : CompiledJob,
   config : CoordinatorNodeConfig,
-  assignments : Map[Int, @control.PartitionAssignment],
+  assignments : Map[Int32, @control.PartitionAssignment],
   log : NodeMigrationLog,
   intent : NodeMigrationIntent,
   confirm_authority? : async () -> Unit raise ApiError,

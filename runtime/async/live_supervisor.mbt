@@ -3,12 +3,13 @@
 /// plane. The signal changes only after the Driver has durably changed its
 /// own lifecycle state, so a session never drains while ingress is still
 /// accepted.
+#derive(Eq)
 enum LiveJobPhase {
   Open
   Paused
   Draining
   Cancelled
-} derive(Eq)
+}
 
 ///|
 struct LiveJobControl {
@@ -64,16 +65,16 @@ pub struct SourceBackedJob {
   source : SourceLog
   watermark_store : SourceWatermarkStore?
   external_watermark_store : SourceWatermarkStore?
-  confirmed_watermarks : Map[Int, Int64]
+  confirmed_watermarks : Map[Int32, Int64]
   plan : @plan.JobSpec
   coordinator : CoordinatorStore
   job_store : JobStore
   required_capability : String?
   ingress_lock : @async.Mutex
   ingress_gate : @async.Mutex
-  acknowledged_cuts : Map[Int, Array[Int64]]
+  acknowledged_cuts : Map[Int32, Array[Int64]]
   mut retirement : @causal.CausalRetirement?
-  retirement_acks : Map[Int, String]
+  retirement_acks : Map[Int32, String]
   lifecycle : LiveJobControl
   mut failed : Bool
   mut closed : Bool
@@ -92,7 +93,7 @@ pub async fn SourceBackedJob::open(
   required_capability? : String,
   maximum_bytes? : Int64,
   event_time_config? : @task.TaskEventTimeConfig,
-  watermark_idle_timeout_ms? : Int64 = 0L,
+  watermark_idle_timeout_ms~ : Int64 = 0L,
   watermark_inputs? : Array[String],
   external_watermarks? : Array[String],
   authority? : LiveJobAuthoritySnapshot,
@@ -303,7 +304,7 @@ pub async fn SourceBackedJob::cancel(
 }
 
 ///|
-pub fn SourceBackedJob::event_count(self : SourceBackedJob) -> Int {
+pub fn SourceBackedJob::event_count(self : SourceBackedJob) -> Int32 {
   self.source.event_count()
 }
 
@@ -351,7 +352,7 @@ pub fn SourceBackedJob::job_store(self : SourceBackedJob) -> JobStore {
 ///|
 fn source_backed_assignment(
   control : @control.CoordinatorState,
-  partition : Int,
+  partition : Int32,
 ) -> @control.PartitionAssignment raise FrameIoError {
   match control.assignment(partition) {
     Some(value) => value
@@ -365,7 +366,7 @@ fn source_backed_assignment(
 ///|
 fn SourceBackedJob::source_work_unlocked(
   self : SourceBackedJob,
-  partition : Int,
+  partition : Int32,
 ) -> SupervisorWork raise FrameIoError {
   let control = self.coordinator.state()
   let assignment = source_backed_assignment(control, partition)
@@ -665,7 +666,7 @@ async fn SourceBackedJob::source_watermark_unlocked(
 ///|
 async fn SourceBackedJob::work(
   self : SourceBackedJob,
-  partition : Int,
+  partition : Int32,
 ) -> SupervisorWork raise FrameIoError {
   self.work_cut(partition).work
 }
@@ -675,7 +676,7 @@ async fn SourceBackedJob::work(
 /// publish a watermark ahead of the last event included in this work cut.
 async fn SourceBackedJob::work_cut(
   self : SourceBackedJob,
-  partition : Int,
+  partition : Int32,
 ) -> LiveWorkCut raise FrameIoError {
   let cut = self.unconfirmed_work_cut(partition)
   // Release ingress before replicating the service snapshot. The snapshot
@@ -694,7 +695,7 @@ async fn SourceBackedJob::work_cut(
 ///|
 async fn SourceBackedJob::unconfirmed_work_cut(
   self : SourceBackedJob,
-  partition : Int,
+  partition : Int32,
 ) -> LiveWorkCut raise FrameIoError {
   self.ingress_lock.acquire() catch {
     error => raise FrameIoError::Io(@debug.to_string(error))
@@ -722,36 +723,41 @@ async fn SourceBackedJob::unconfirmed_work_cut(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct LiveSupervisorSummary {
-  completed_partitions : Int
-  failed_partitions : Int
-  sent_batches : Int
-  sent_deltas : Int
+  completed_partitions : Int32
+  failed_partitions : Int32
+  sent_batches : Int32
+  sent_deltas : Int32
   failures : Array[SupervisorFailure]
   recoverable_failures : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LiveSupervisorSummary::completed_partitions(
   self : LiveSupervisorSummary,
-) -> Int {
+) -> Int32 {
   self.completed_partitions
 }
 
 ///|
 pub fn LiveSupervisorSummary::failed_partitions(
   self : LiveSupervisorSummary,
-) -> Int {
+) -> Int32 {
   self.failed_partitions
 }
 
 ///|
-pub fn LiveSupervisorSummary::sent_batches(self : LiveSupervisorSummary) -> Int {
+pub fn LiveSupervisorSummary::sent_batches(
+  self : LiveSupervisorSummary,
+) -> Int32 {
   self.sent_batches
 }
 
 ///|
-pub fn LiveSupervisorSummary::sent_deltas(self : LiveSupervisorSummary) -> Int {
+pub fn LiveSupervisorSummary::sent_deltas(
+  self : LiveSupervisorSummary,
+) -> Int32 {
   self.sent_deltas
 }
 
@@ -786,7 +792,7 @@ fn live_assignment_for_hello(
   control : @control.CoordinatorState,
   plan : @plan.JobSpec,
   worker_id : String,
-  requested_partition : Int?,
+  requested_partition : Int32?,
 ) -> (
   @control.WorkerInfo,
   @control.PartitionAssignment,
@@ -834,8 +840,8 @@ async fn process_live_frame(
   worker : @control.WorkerInfo,
   assignment : @control.PartitionAssignment,
   sent_delta_ids : Map[String, Bool],
-  acked_deltas : Int,
-) -> Int raise FrameIoError {
+  acked_deltas : Int32,
+) -> Int32 raise FrameIoError {
   session.accept_frame(frame) catch {
     error => raise FrameIoError::Session(error)
   }
@@ -1028,9 +1034,9 @@ async fn run_live_source_session(
   assignment : @control.PartitionAssignment,
   session : @protocol.CoordinatorSession,
   outbound : @protocol.FrameBuilder,
-  maximum_frame_bytes : Int,
-  poll_interval_ms : Int,
-  drain_timeout_ms : Int,
+  maximum_frame_bytes : Int32,
+  poll_interval_ms : Int32,
+  drain_timeout_ms : Int32,
   output_manifest : JobOutputManifest?,
 ) -> CoordinatorRunSummary raise FrameIoError {
   defer connection.close()
@@ -1068,9 +1074,9 @@ async fn run_live_source_session_loop(
   assignment : @control.PartitionAssignment,
   session : @protocol.CoordinatorSession,
   outbound : @protocol.FrameBuilder,
-  maximum_frame_bytes : Int,
-  poll_interval_ms : Int,
-  drain_timeout_ms : Int,
+  maximum_frame_bytes : Int32,
+  poll_interval_ms : Int32,
+  drain_timeout_ms : Int32,
   output_manifest : JobOutputManifest?,
   inbox : LiveFrameInbox,
 ) -> CoordinatorRunSummary raise FrameIoError {
@@ -1275,12 +1281,12 @@ async fn supervise_live_source_connection(
   claimed : Set[String],
   claim_lock : @async.Mutex,
   accept_lock : @async.Mutex,
-  maximum_frame_bytes : Int,
-  poll_interval_ms : Int,
-  drain_timeout_ms : Int,
+  maximum_frame_bytes : Int32,
+  poll_interval_ms : Int32,
+  drain_timeout_ms : Int32,
   output_manifest : JobOutputManifest?,
   attempt : LiveConnectionAttempt,
-  reconnect_timeout_ms : Int,
+  reconnect_timeout_ms : Int32,
   auth_token : String?,
 ) -> CoordinatorRunSummary raise FrameIoError {
   for ;; {
@@ -1383,8 +1389,8 @@ async fn supervise_live_source_connection(
 ///|
 priv struct LiveConnectionAttempt {
   mut worker_id : String
-  mut partition : Int?
-  mut attempts : Int
+  mut partition : Int32?
+  mut attempts : Int32
 }
 
 ///|
@@ -1396,13 +1402,13 @@ async fn supervise_live_source_connection_with_retry(
   claimed : Set[String],
   claim_lock : @async.Mutex,
   accept_lock : @async.Mutex,
-  maximum_frame_bytes : Int,
-  poll_interval_ms : Int,
-  drain_timeout_ms : Int,
+  maximum_frame_bytes : Int32,
+  poll_interval_ms : Int32,
+  drain_timeout_ms : Int32,
   output_manifest : JobOutputManifest?,
-  reconnect_attempts : Int,
-  reconnect_backoff_ms : Int,
-  reconnect_timeout_ms : Int,
+  reconnect_attempts : Int32,
+  reconnect_backoff_ms : Int32,
+  reconnect_timeout_ms : Int32,
   attempt : LiveConnectionAttempt,
   auth_token : String?,
 ) -> CoordinatorRunSummary raise FrameIoError {
@@ -1449,13 +1455,13 @@ async fn supervise_live_source_connection_with_retry(
 pub async fn run_live_source_supervisor(
   server : @socket.TcpServer,
   live : SourceBackedJob,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
-  poll_interval_ms? : Int = 10,
-  drain_timeout_ms? : Int = 5000,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
+  poll_interval_ms~ : Int32 = 10,
+  drain_timeout_ms~ : Int32 = 5000,
   output_manifest? : JobOutputManifest,
-  reconnect_attempts? : Int = 3,
-  reconnect_backoff_ms? : Int = 10,
-  reconnect_timeout_ms? : Int = 5000,
+  reconnect_attempts~ : Int32 = 3,
+  reconnect_backoff_ms~ : Int32 = 10,
+  reconnect_timeout_ms~ : Int32 = 5000,
   auth_token? : String,
 ) -> LiveSupervisorSummary raise FrameIoError {
   if maximum_frame_bytes <= 0 ||
@@ -1520,7 +1526,7 @@ pub async fn run_live_source_supervisor(
     let failures : Array[SupervisorFailure] = []
     let mut sent_batches = 0
     let mut sent_deltas = 0
-    let completed : Set[Int] = Set([])
+    let completed : Set[Int32] = Set([])
     let mut stopped = live.plan.partition_count() - active.length()
     let mut drain_started : Int64? = None
     let mut failure_started : Int64? = None
@@ -1624,3 +1630,12 @@ pub async fn run_live_source_supervisor(
     error => raise FrameIoError::Io(@debug.to_string(error))
   }
 }
+
+///|
+pub extend LiveJobPhase with Eq::{not_equal, equal}
+
+///|
+pub extend LiveSupervisorSummary with Debug::{to_repr}
+
+///|
+pub extend LiveSupervisorSummary with Eq::{not_equal, equal}

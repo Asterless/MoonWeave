@@ -2,6 +2,7 @@
 /// Configuration for the asynchronous Driver control connection. The data
 /// plane remains owned by Worker/Coordinator nodes; this handle only submits
 /// a validated Job and lifecycle commands.
+#derive(Eq)
 pub(all) struct DriverConfig {
   cluster_id : String
   coordinator_id : String
@@ -10,7 +11,7 @@ pub(all) struct DriverConfig {
   coordinator_endpoints : Array[NodeEndpoint]
   incarnation : String
   auth_token : String?
-} derive(Eq)
+}
 
 ///|
 pub fn DriverConfig::new(
@@ -121,8 +122,8 @@ pub fn DriverConfig::auth_token(self : DriverConfig) -> String? {
 ///|
 async fn connect_driver_seed(
   config : DriverConfig,
-  start : Int,
-) -> (@socket.Tcp, Int) raise ApiError {
+  start : Int32,
+) -> (@socket.Tcp, Int32) raise ApiError {
   let endpoints = config.coordinator_endpoints
   let mut last_error = "no Coordinator endpoint"
   for offset in 0..<endpoints.length() {
@@ -145,8 +146,8 @@ async fn connect_driver_seed(
 ///|
 async fn connect_driver_seed_bounded(
   config : DriverConfig,
-  start : Int,
-) -> (@socket.Tcp, Int)? noraise {
+  start : Int32,
+) -> (@socket.Tcp, Int32)? noraise {
   try
     @async_runtime.with_timeout_opt(2000, () => {
       connect_driver_seed(config, start)
@@ -172,14 +173,14 @@ pub struct DriverClient {
   operation_lock : @async_runtime.Mutex
   mut submitted : JobSubmission?
   mut pending_update : JobSubmission?
-  mut endpoint_index : Int
+  mut endpoint_index : Int32
   mut connected : Bool
 }
 
 ///|
 pub async fn DriverClient::connect(
   config : DriverConfig,
-  registry? : OperatorRegistry = OperatorRegistry::builtins(),
+  registry~ : OperatorRegistry = OperatorRegistry::builtins(),
 ) -> DriverClient raise ApiError {
   guard connect_driver_seed_bounded(config, 0)
     is Some((connection, endpoint_index)) else {
@@ -693,7 +694,7 @@ pub async fn DriverClient::resume(
 pub async fn DriverClient::rescale(
   self : DriverClient,
   workers : ArrayView[String],
-  parallelism? : Int,
+  parallelism? : Int32,
 ) -> JobRunStatus raise ApiError {
   self.command(JobCommand::rescale(workers, parallelism?))
 }
@@ -716,13 +717,14 @@ pub async fn DriverClient::cancel(
 /// Bind configuration for the Coordinator's Driver control endpoint. It is a
 /// separate listener from the Worker data plane so a Driver cannot be routed
 /// into a Worker handshake by accident.
+#derive(Eq)
 pub(all) struct DriverControlConfig {
   cluster_id : String
   coordinator_id : String
   bind : NodeEndpoint
   advertised : NodeEndpoint?
   auth_token : String?
-} derive(Eq)
+}
 
 ///|
 pub fn DriverControlConfig::new(
@@ -789,7 +791,7 @@ pub fn DriverControlConfig::auth_token(self : DriverControlConfig) -> String? {
 pub struct DriverControlListener {
   config : DriverControlConfig
   server : @socket.TcpServer
-  mut active_requests : Int
+  mut active_requests : Int32
 }
 
 ///|
@@ -1059,8 +1061,8 @@ async fn serve_driver_connection(
 ///|
 pub async fn DriverClient::await_completion(
   self : DriverClient,
-  poll_interval_ms? : Int = 100,
-  timeout_ms? : Int = 30000,
+  poll_interval_ms~ : Int32 = 100,
+  timeout_ms~ : Int32 = 30000,
 ) -> JobRunStatus raise ApiError {
   if poll_interval_ms <= 0 || timeout_ms <= 0 {
     raise ApiError::Cluster("poll interval and timeout must be positive")
@@ -1089,7 +1091,7 @@ pub async fn DriverClient::await_completion(
 pub async fn DriverControlListener::run(
   self : DriverControlListener,
   handler : async (JobCommand) -> Result[JobRunStatus, String],
-  max_connections? : Int = 128,
+  max_connections~ : Int32 = 128,
 ) -> Unit {
   self.server.run_forever(max_connections~, allow_failure=true) <| ((
     connection,
@@ -1117,7 +1119,13 @@ pub async fn DriverControlListener::run_once(
 pub async fn DriverControlListener::run_store(
   self : DriverControlListener,
   store : DriverStore,
-  max_connections? : Int = 128,
+  max_connections~ : Int32 = 128,
 ) -> Unit {
   self.run(command => store.handle(command), max_connections~)
 }
+
+///|
+pub extend DriverConfig with Eq::{not_equal, equal}
+
+///|
+pub extend DriverControlConfig with Eq::{not_equal, equal}

@@ -1,8 +1,9 @@
 ///|
 /// Mutable keyed totals reconstructed from the causal contribution log.
+#derive(Debug, Eq)
 pub struct State {
   totals : Map[String, Int64]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn State::new() -> State {
@@ -65,7 +66,7 @@ pub struct Engine {
 
 ///|
 pub fn Engine::new(
-  maximum_pending? : Int = 10000,
+  maximum_pending~ : Int32 = 10000,
 ) -> Engine raise @causal.CausalError {
   {
     log: @causal.CausalLog::new(maximum_pending~),
@@ -84,12 +85,12 @@ pub fn Engine::copy(self : Engine) -> Engine {
 }
 
 ///|
-pub fn Engine::event_count(self : Engine) -> Int {
+pub fn Engine::event_count(self : Engine) -> Int32 {
   self.log.admitted_count()
 }
 
 ///|
-pub fn Engine::pending_count(self : Engine) -> Int {
+pub fn Engine::pending_count(self : Engine) -> Int32 {
   self.log.pending_count()
 }
 
@@ -120,7 +121,7 @@ pub fn Engine::outputs(self : Engine) -> Array[KeyedSum] {
 
 ///|
 /// Count retained historical aggregation updates without copying them.
-pub fn Engine::output_count(self : Engine) -> Int {
+pub fn Engine::output_count(self : Engine) -> Int32 {
   self.history.length()
 }
 
@@ -172,3 +173,9 @@ pub fn Engine::apply_json_event(
   }
   self.apply(event)
 }
+
+///|
+pub extend State with Debug::{to_repr}
+
+///|
+pub extend State with Eq::{not_equal, equal}

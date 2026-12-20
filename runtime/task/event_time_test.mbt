@@ -3,8 +3,8 @@ fn timed_record(
   sequence : Int64,
   timestamp : Int64,
   value : Int64,
-  input_id? : String = "main",
-  parents? : Array[@causal.EventId] = [],
+  input_id~ : String = "main",
+  parents~ : Array[@causal.EventId] = [],
 ) -> @protocol.EventRecord raise {
   @protocol.EventRecord::new(
     @causal.EventId::new("timed", sequence),

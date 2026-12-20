@@ -34,7 +34,7 @@ async fn recovery_wait_watermark(
 ///|
 async test "watermarks replay in order with exchange data and migrate with checkpoints" {
   let root = @fs.tmpdir(prefix="moonweave-event-time-replay")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let wal_path = root + "/worker.wal"
   let delta_path = root + "/exchange.wal"
   let checkpoint_path = root + "/worker.json"

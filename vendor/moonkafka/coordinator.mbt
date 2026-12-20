@@ -7,14 +7,15 @@
 ///|
 /// What kind of coordinator to look up. Group and Transaction cover the
 /// consumer-group and transaction flows; Share arrives with KIP-932.
+#derive(Debug, Eq)
 pub(all) enum CoordinatorType {
   Group
   Transaction
   Share
-} derive(@debug.Debug, Eq)
+}
 
 ///|
-fn CoordinatorType::code(self : CoordinatorType) -> Int {
+fn CoordinatorType::code(self : CoordinatorType) -> Int32 {
   match self {
     Group => 0
     Transaction => 1
@@ -25,14 +26,15 @@ fn CoordinatorType::code(self : CoordinatorType) -> Int {
 ///|
 /// One coordinator lookup result; error_code names per-key failures
 /// (COORDINATOR_NOT_AVAILABLE, GROUP_AUTHORIZATION_FAILED, ...).
+#derive(Debug)
 pub struct CoordinatorInfo {
   key : String
-  node_id : Int
+  node_id : Int32
   host : String
-  port : Int
-  error_code : Int
+  port : Int32
+  error_code : Int32
   error_message : String?
-} derive(@debug.Debug)
+}
 
 ///|
 /// Encode a FindCoordinator v4 request body: the batched keys plus the
@@ -56,7 +58,7 @@ pub fn encode_find_coordinator_request(
 /// key, plus the throttle hint.
 pub fn decode_find_coordinator_response(
   d : @buf.Decoder,
-) -> (Array[CoordinatorInfo], Int) raise {
+) -> (Array[CoordinatorInfo], Int32) raise {
   let throttle = d.read_i32()
   let n = d.read_compact_len()
   let out : Array[CoordinatorInfo] = []
@@ -79,7 +81,7 @@ pub async fn BrokerConnection::find_coordinator(
   self : BrokerConnection,
   keys : Array[String],
   coordinator_type : CoordinatorType,
-  timeout_ms? : Int = 30000,
+  timeout_ms~ : Int32 = 30000,
 ) -> Array[CoordinatorInfo] {
   let version = self.api_version(API_FIND_COORDINATOR)
   let d = self.request(
@@ -92,3 +94,12 @@ pub async fn BrokerConnection::find_coordinator(
   self.note_throttle(throttle)
   coordinators
 }
+
+///|
+pub extend CoordinatorType with Debug::{to_repr}
+
+///|
+pub extend CoordinatorType with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorInfo with Debug::{to_repr}

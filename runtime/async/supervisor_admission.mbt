@@ -4,8 +4,8 @@
 async fn read_supervisor_hello(
   connection : @socket.Tcp,
   control : @control.CoordinatorState,
-  maximum_frame_bytes : Int,
-  timeout_ms : Int,
+  maximum_frame_bytes : Int32,
+  timeout_ms : Int32,
   auth_token : String?,
 ) -> (@protocol.Frame, @protocol.Hello)? raise FrameIoError {
   let frame = @async.with_timeout(timeout_ms, () => {

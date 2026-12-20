@@ -97,8 +97,8 @@ async test "one worker process runs multiple Task sessions concurrently" {
       initial_credit_events=1L,
       initial_credit_bytes=1024L,
     )
-    let observed : Array[(Int, @task.TaskOutput)] = []
-    let output_handler : (String, Int, @task.TaskOutput) -> Unit raise = (
+    let observed : Array[(Int32, @task.TaskOutput)] = []
+    let output_handler : (String, Int32, @task.TaskOutput) -> Unit raise = (
       _,
       partition,
       output,
@@ -161,7 +161,9 @@ async test "worker task set validates duplicate task identities before networkin
     "worker-1.wal",
     task_1,
   )
-  let discard : (String, Int, @task.TaskOutput) -> Unit raise = (_, _, _) => ()
+  let discard : (String, Int32, @task.TaskOutput) -> Unit raise = (_, _, _) => {
+    ()
+  }
   try run_worker_task_set([work_0, work_1], discard) catch {
     FrameIoError::TaskSet(@task.TaskSetError::DuplicateTaskId(task_id)) =>
       assert_eq(task_id, "duplicate-task")

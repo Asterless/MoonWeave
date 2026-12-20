@@ -1,67 +1,72 @@
 ///|
 /// Errors raised by the durable async Job lifecycle store.
+#derive(Debug, Eq)
 pub(all) suberror JobStoreError {
   EmptyPath
   InvalidJournalOffset(Int64)
   InvalidJournalGeneration(Int64)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Io(String)
   Job(@control.JobError)
   Wal(WalError)
-  PlanMismatch(Int)
+  PlanMismatch(Int32)
   AlreadyRunning
-} derive(Debug, Eq)
+}
 
 ///|
 /// Versioned JSON command for the Job lifecycle journal. Sentinel values keep
 /// every line on one stable schema and make replay independent of command kind.
+#derive(Debug, Eq, ToJson, FromJson)
 struct JobJournalEntry {
-  version : Int
+  version : Int32
   kind : String
-  partition : Int
+  partition : Int32
   worker_id : String
-  epoch : Int
+  epoch : Int32
   start_offset : Int64
   first_offset : Int64
   event_count : Int64
   persisted_offset : Int64
   applied_offset : Int64
-  pending_events : Int
+  pending_events : Int32
   reason : String
   replacement_worker_id : String
   reassignments : Array[@control.JobReassignment]?
   work_plan : JobExecutionPlan?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct JobStoreCheckpoint {
   journal_offset : Int64
   snapshot : @control.JobSnapshot
   work_plans : Array[JobExecutionPlan]
   journal_generation : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Complete logical JobStore authority carried by Coordinator quorum. Work
 /// plans are encoded as JSON here so the internal execution-plan type does not
 /// become part of the public runtime API.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobStoreAuthoritySnapshot {
-  version : Int
+  version : Int32
   snapshot : @control.JobSnapshot
   work_plans : Array[Json]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A generation marker is the first record of a rotated journal. It is not a
 /// state-machine command; the checkpoint snapshot carries the state covered by
 /// the marker. Keeping the marker inside the checksummed WAL lets recovery
 /// distinguish an old canonical file from a staged replacement.
+#derive(Debug, Eq, ToJson, FromJson)
 struct JobJournalGenerationMarker {
-  version : Int
+  version : Int32
   kind : String
   generation : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Async durable wrapper around the synchronous JobState machine.
@@ -73,7 +78,7 @@ pub struct JobStore {
   write_lock : @async.Mutex
   mut journal_offset : Int64
   mut journal_generation : Int64
-  mut work_plans : Map[Int, JobExecutionPlan]
+  mut work_plans : Map[Int32, JobExecutionPlan]
   supervisor_lock : @async.Mutex
 }
 
@@ -465,7 +470,7 @@ pub async fn JobStore::open(
   let (replay, journal_generation) = recover_job_journal_candidate(
     journal, journal_path, initial_replay, expected_generation,
   )
-  let work_plans : Map[Int, JobExecutionPlan] = Map([])
+  let work_plans : Map[Int32, JobExecutionPlan] = Map([])
   let (state, checkpoint_offset) = match checkpoint {
     None => (@control.JobState::new(spec), 0L)
     Some(value) => {
@@ -544,9 +549,9 @@ async fn JobStore::append_entry(
 /// section. `reconcile_job_coordinator` acquires `write_lock` first.
 async fn JobStore::reconcile_assign_unlocked(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   start_offset : Int64,
 ) -> @control.JobPartition raise JobStoreError {
   let entry = JobJournalEntry::{
@@ -572,9 +577,9 @@ async fn JobStore::reconcile_assign_unlocked(
 ///|
 async fn JobStore::reconcile_record_batch_unlocked(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   first_offset : Int64,
   event_count : Int64,
 ) -> Int64 raise JobStoreError {
@@ -606,9 +611,9 @@ async fn JobStore::reconcile_record_batch_unlocked(
 ///|
 async fn JobStore::reconcile_record_progress_unlocked(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   persisted_offset : Int64,
   applied_offset : Int64,
 ) -> Unit raise JobStoreError {
@@ -681,8 +686,8 @@ pub async fn JobStore::checkpoint_and_compact(
 ///|
 async fn JobStore::checkpoint_plans_and_compact(
   self : JobStore,
-  plans : Map[Int, JobExecutionPlan],
-  state? : @control.JobState = self.state,
+  plans : Map[Int32, JobExecutionPlan],
+  state~ : @control.JobState = self.state,
 ) -> Unit raise JobStoreError {
   self.journal.check_writable() catch {
     error => raise JobStoreError::Wal(error)
@@ -816,9 +821,9 @@ async fn JobStore::commit(
 ///|
 pub async fn JobStore::assign(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   start_offset : Int64,
 ) -> @control.JobPartition raise JobStoreError {
   let entry = JobJournalEntry::{
@@ -874,9 +879,9 @@ pub async fn JobStore::allow_worker(
 ///|
 pub async fn JobStore::record_batch_sent(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   first_offset : Int64,
   event_count : Int64,
 ) -> Int64 raise JobStoreError {
@@ -912,9 +917,9 @@ pub async fn JobStore::record_batch_sent(
 ///|
 pub async fn JobStore::record_progress(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   persisted_offset : Int64,
   applied_offset : Int64,
 ) -> Unit raise JobStoreError {
@@ -946,10 +951,10 @@ pub async fn JobStore::drain(self : JobStore) -> Unit raise JobStoreError {
 ///|
 pub async fn JobStore::stop_partition(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
-  pending_events : Int,
+  epoch : Int32,
+  pending_events : Int32,
 ) -> Unit raise JobStoreError {
   let entry = JobJournalEntry::{
     ..empty_job_entry("stop_partition"),
@@ -968,9 +973,9 @@ pub async fn JobStore::stop_partition(
 ///|
 pub async fn JobStore::fail_partition(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   reason : String,
 ) -> Unit raise JobStoreError {
   let entry = JobJournalEntry::{
@@ -990,9 +995,9 @@ pub async fn JobStore::fail_partition(
 ///|
 pub async fn JobStore::reassign(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   start_offset : Int64,
 ) -> @control.JobPartition raise JobStoreError {
   let entry = JobJournalEntry::{
@@ -1023,9 +1028,9 @@ pub async fn JobStore::reassign(
 /// Persist one online rebalance transition as an atomic Job command.
 pub async fn JobStore::move_partition(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   source_worker_id : String,
-  source_epoch : Int,
+  source_epoch : Int32,
   replacement_worker_id : String,
 ) -> @control.JobPartition raise JobStoreError {
   let entry = JobJournalEntry::{
@@ -1140,3 +1145,57 @@ pub async fn JobStore::cancel(self : JobStore) -> Unit raise JobStoreError {
   defer self.write_lock.release()
   self.commit(entry)
 }
+
+///|
+pub extend JobStoreError with Debug::{to_repr}
+
+///|
+pub extend JobStoreError with Eq::{not_equal, equal}
+
+///|
+pub extend JobJournalEntry with Debug::{to_repr}
+
+///|
+pub extend JobJournalEntry with Eq::{not_equal, equal}
+
+///|
+pub extend JobJournalEntry with ToJson::{to_json}
+
+///|
+pub extend JobJournalEntry with FromJson::{from_json}
+
+///|
+pub extend JobStoreCheckpoint with Debug::{to_repr}
+
+///|
+pub extend JobStoreCheckpoint with Eq::{not_equal, equal}
+
+///|
+pub extend JobStoreCheckpoint with ToJson::{to_json}
+
+///|
+pub extend JobStoreCheckpoint with FromJson::{from_json}
+
+///|
+pub extend JobStoreAuthoritySnapshot with Debug::{to_repr}
+
+///|
+pub extend JobStoreAuthoritySnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend JobStoreAuthoritySnapshot with ToJson::{to_json}
+
+///|
+pub extend JobStoreAuthoritySnapshot with FromJson::{from_json}
+
+///|
+pub extend JobJournalGenerationMarker with Debug::{to_repr}
+
+///|
+pub extend JobJournalGenerationMarker with Eq::{not_equal, equal}
+
+///|
+pub extend JobJournalGenerationMarker with ToJson::{to_json}
+
+///|
+pub extend JobJournalGenerationMarker with FromJson::{from_json}

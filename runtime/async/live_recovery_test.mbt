@@ -3,7 +3,9 @@ async fn with_live_recovery(
   f : async (String, SourceBackedJob, JobStore) -> Unit,
 ) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-live-recovery")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   let spec = @plan.JobSpec::new(
     "live-recovery",
     "reachability",
@@ -237,7 +239,9 @@ async test "live reconnect expires without another Worker" {
 ///|
 async test "live supervisor reports every transport failure for one multi-lease Worker" {
   let directory = @fs.tmpdir(prefix="moonweave-live-multi-failure")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   let spec = @plan.JobSpec::new(
     "live-multi-failure",
     "reachability",

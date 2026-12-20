@@ -78,7 +78,7 @@ fn api_digest(value : String) -> String {
 /// runtime topology.
 pub fn JobDefinition::compile(
   self : JobDefinition,
-  registry? : OperatorRegistry = OperatorRegistry::builtins(),
+  registry~ : OperatorRegistry = OperatorRegistry::builtins(),
 ) -> CompiledJob raise ApiError {
   let self = self.compile_graph(registry)
   self.operator.validate()
@@ -180,7 +180,7 @@ pub fn JobDefinition::compile(
 /// development path; ClusterRunner remains a separate explicit mode.
 pub fn JobDefinition::run_local(
   self : JobDefinition,
-  registry? : OperatorRegistry = OperatorRegistry::builtins(),
+  registry~ : OperatorRegistry = OperatorRegistry::builtins(),
 ) -> LocalRun raise ApiError {
   self.compile(registry~).run_local()
 }
@@ -191,7 +191,7 @@ pub async fn JobDefinition::run_local_cluster(
   self : JobDefinition,
   config : ClusterConfig,
   events : ArrayView[Event],
-  registry? : OperatorRegistry = OperatorRegistry::builtins(),
+  registry~ : OperatorRegistry = OperatorRegistry::builtins(),
 ) -> ClusterRunSummary raise ApiError {
   self.compile(registry~).run_local_cluster(config, events)
 }
@@ -246,7 +246,7 @@ pub fn CompiledJob::submission_with_id(
 /// the same custom callback that was compiled into the submitting Worker.
 pub fn ClusterSubmission::compile(
   self : ClusterSubmission,
-  registry? : OperatorRegistry = OperatorRegistry::builtins(),
+  registry~ : OperatorRegistry = OperatorRegistry::builtins(),
 ) -> CompiledJob raise ApiError {
   self.operator.validate()
   let compiled = self.definition.compile(registry~)
@@ -261,13 +261,16 @@ pub fn ClusterSubmission::compile(
 }
 
 ///|
-pub fn CompiledJob::partition_count(self : CompiledJob) -> Int {
+pub fn CompiledJob::partition_count(self : CompiledJob) -> Int32 {
   self.spec.partition_count()
 }
 
 ///|
 /// Expose deterministic placement without exposing JobSpec or RouteTarget.
-pub fn CompiledJob::partition_for_key(self : CompiledJob, key : String) -> Int {
+pub fn CompiledJob::partition_for_key(
+  self : CompiledJob,
+  key : String,
+) -> Int32 {
   self.spec.partition_for_key(key)
 }
 

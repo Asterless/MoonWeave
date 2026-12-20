@@ -2,7 +2,7 @@
 async fn with_checkpoint_path(f : async (String) -> Unit) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-checkpoint")
   let path = directory + "/worker.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -12,7 +12,7 @@ async fn with_checkpoint_path(f : async (String) -> Unit) -> Unit {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   f(path)
 }
 

@@ -10,7 +10,7 @@ pub async fn coordinator_handshake(
   worker_id : String,
   session_id : String,
   assignment? : @protocol.AssignmentSpec,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> (@protocol.CoordinatorSession, @protocol.FrameBuilder) raise FrameIoError {
   let session = @protocol.CoordinatorSession::new(
@@ -57,7 +57,7 @@ pub async fn coordinator_handshake_after_hello(
   worker_id : String,
   session_id : String,
   assignment? : @protocol.AssignmentSpec,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> (@protocol.CoordinatorSession, @protocol.FrameBuilder) raise FrameIoError {
   let session = @protocol.CoordinatorSession::new(
@@ -100,8 +100,8 @@ pub async fn worker_handshake(
   worker_id : String,
   incarnation : String,
   capabilities : Array[String],
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
-  requested_partition? : Int,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
+  requested_partition? : Int32,
   auth_token? : String,
   job_id? : String,
 ) -> (@protocol.WorkerSession, @protocol.FrameBuilder) raise FrameIoError {
@@ -158,7 +158,7 @@ pub async fn coordinator_send_batch(
   outbound : @protocol.FrameBuilder,
   batch : @protocol.EventBatch,
   encoded_bytes : Int64,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> Unit raise FrameIoError {
   let expected_offset = session.next_offset(batch.partition(), batch.epoch()) catch {
     error => raise FrameIoError::Session(error)
@@ -199,7 +199,7 @@ pub async fn coordinator_send_delta(
   outbound : @protocol.FrameBuilder,
   delta : @protocol.DeltaBatch,
   encoded_bytes : Int64,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> String raise FrameIoError {
   session.reserve_delta(
     delta.target_partition(),
@@ -227,10 +227,10 @@ pub async fn coordinator_send_watermark(
   connection : @socket.Tcp,
   session : @protocol.CoordinatorSession,
   outbound : @protocol.FrameBuilder,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   timestamp : Int64,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> Unit raise FrameIoError {
   if timestamp < 0L {
     raise FrameIoError::Protocol(@protocol.ProtocolError::InvalidFrameField)
@@ -259,7 +259,7 @@ pub async fn coordinator_send_probe(
   session : @protocol.CoordinatorSession,
   outbound : @protocol.FrameBuilder,
   probe : @protocol.Probe,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> Unit raise FrameIoError {
   let next_offset = session.next_offset(probe.partition(), probe.epoch()) catch {
     error => raise FrameIoError::Session(error)
@@ -282,7 +282,7 @@ pub async fn coordinator_send_seal(
   session : @protocol.CoordinatorSession,
   outbound : @protocol.FrameBuilder,
   seal : @protocol.Seal,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> Unit raise FrameIoError {
   let next_offset = session.next_offset(seal.partition(), seal.epoch()) catch {
     error => raise FrameIoError::Session(error)

@@ -28,7 +28,7 @@ pub async fn JobStore::replace_authority_snapshot(
   let state = @control.JobState::from_snapshot(snapshot) catch {
     error => raise JobStoreError::Job(error)
   }
-  let plans : Map[Int, JobExecutionPlan] = Map([])
+  let plans : Map[Int32, JobExecutionPlan] = Map([])
   for encoded in authority.work_plans {
     let raw : JobExecutionPlan = @json.from_json(encoded) catch {
       _ => raise JobStoreError::Malformed

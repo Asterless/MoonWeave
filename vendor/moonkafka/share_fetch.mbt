@@ -17,34 +17,38 @@
 ///|
 /// One offset range of records to acknowledge, with one delivery type
 /// per record offset: 0 Gap, 1 Accept, 2 Release, 3 Reject, 4 Renew.
+#derive(Debug)
 pub(all) struct ShareAckBatch {
   first_offset : Int64
   last_offset : Int64
-  acknowledge_types : Array[Int]
-} derive(@debug.Debug)
+  acknowledge_types : Array[Int32]
+}
 
 ///|
 /// One partition's acknowledgment batches in a share-fetch or
 /// share-acknowledge request.
+#derive(Debug)
 pub(all) struct ShareFetchPartition {
-  partition : Int
+  partition : Int32
   acknowledgment_batches : Array[ShareAckBatch]
-} derive(@debug.Debug)
+}
 
 ///|
 /// One topic to share-fetch: topic-id addressed, so the cluster must
 /// resolve id=name from metadata before building the request.
+#derive(Debug)
 pub(all) struct ShareFetchTopic {
   topic_id : Uuid
   partitions : Array[ShareFetchPartition]
-} derive(@debug.Debug)
+}
 
 ///|
 /// One topic's partitions to drop from the established share session.
+#derive(Debug)
 pub(all) struct ShareForgottenTopic {
   topic_id : Uuid
-  partitions : Array[Int]
-} derive(@debug.Debug)
+  partitions : Array[Int32]
+}
 
 ///|
 /// Encode a ShareFetch v1/v2 request body. `acknowledge` carries the
@@ -52,17 +56,17 @@ pub(all) struct ShareForgottenTopic {
 /// single -1 null marker). v2's tagged ShareAcquireMode/IsRenewAck stay
 /// at their defaults (batch-optimized, no renew acks).
 pub fn encode_share_fetch_request(
-  version : Int,
+  version : Int32,
   group_id : String,
   member_id : String,
-  session_epoch : Int,
+  session_epoch : Int32,
   topics : Array[ShareFetchTopic],
   forgotten~ : Array[ShareForgottenTopic],
-  max_wait_ms~ : Int,
-  min_bytes? : Int = 1,
-  max_bytes? : Int = 0x7fffffff,
-  max_records? : Int = 100,
-  batch_size? : Int = 10,
+  max_wait_ms~ : Int32,
+  min_bytes~ : Int32 = 1,
+  max_bytes~ : Int32 = 0x7fffffff,
+  max_records~ : Int32 = 100,
+  batch_size~ : Int32 = 10,
 ) -> Bytes raise {
   if version < 1 || version > 2 {
     raise ProtocolError::ProtocolError(
@@ -126,50 +130,54 @@ fn write_ack_batches(
 ///|
 /// One share fetch response body. Records decode through the shared
 /// record-batch machinery; acquired ranges carry their delivery count.
+#derive(Debug)
 pub struct ShareFetchResult {
-  error_code : Int
+  error_code : Int32
   error_message : String?
-  acquisition_lock_timeout_ms : Int
+  acquisition_lock_timeout_ms : Int32
   topics : Array[ShareFetchTopicResult]
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct ShareFetchTopicResult {
   topic_id : Uuid
   partitions : Array[ShareFetchPartitionResult]
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct ShareFetchPartitionResult {
-  partition : Int
-  error_code : Int
+  partition : Int32
+  error_code : Int32
   error_message : String?
-  acknowledge_error_code : Int
+  acknowledge_error_code : Int32
   acknowledge_error_message : String?
-  leader_id : Int
-  leader_epoch : Int
+  leader_id : Int32
+  leader_epoch : Int32
   records : Array[Record]
   batches : Array[DecodedBatch]
   records_complete : Bool
   acquired : Array[ShareAcquiredRange]
-} derive(@debug.Debug)
+}
 
 ///|
 /// One acquired offset range in a share fetch response.
+#derive(Debug)
 pub(all) struct ShareAcquiredRange {
   first_offset : Int64
   last_offset : Int64
-  delivery_count : Int
-} derive(@debug.Debug)
+  delivery_count : Int32
+}
 
 ///|
 /// Decode a ShareFetch v1/v2 response body. The tagged per-partition
 /// fields and top-level NodeEndpoints are skipped; acquired ranges and
 /// records are decoded.
 pub fn decode_share_fetch_response(
-  version : Int,
+  version : Int32,
   d : @buf.Decoder,
-) -> (ShareFetchResult, Int) raise {
+) -> (ShareFetchResult, Int32) raise {
   if version < 1 || version > 2 {
     raise ProtocolError::ProtocolError(
       "moonkafka implements ShareFetch v1-v2, got v\{version}",
@@ -252,11 +260,11 @@ pub async fn BrokerConnection::share_fetch(
   self : BrokerConnection,
   group_id : String,
   member_id : String,
-  session_epoch : Int,
+  session_epoch : Int32,
   topics : Array[ShareFetchTopic],
-  forgotten? : Array[ShareForgottenTopic] = [],
-  max_wait_ms~ : Int,
-  timeout_ms? : Int = 30000,
+  forgotten~ : Array[ShareForgottenTopic] = [],
+  max_wait_ms~ : Int32,
+  timeout_ms~ : Int32 = 30000,
 ) -> ShareFetchResult {
   let version = self.api_version(API_SHARE_FETCH)
   let d = self.request(
@@ -277,3 +285,27 @@ pub async fn BrokerConnection::share_fetch(
   self.note_throttle(throttle)
   result
 }
+
+///|
+pub extend ShareAckBatch with Debug::{to_repr}
+
+///|
+pub extend ShareFetchPartition with Debug::{to_repr}
+
+///|
+pub extend ShareFetchTopic with Debug::{to_repr}
+
+///|
+pub extend ShareForgottenTopic with Debug::{to_repr}
+
+///|
+pub extend ShareFetchResult with Debug::{to_repr}
+
+///|
+pub extend ShareFetchTopicResult with Debug::{to_repr}
+
+///|
+pub extend ShareFetchPartitionResult with Debug::{to_repr}
+
+///|
+pub extend ShareAcquiredRange with Debug::{to_repr}

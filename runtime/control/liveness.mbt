@@ -1,10 +1,11 @@
 ///|
 /// A deterministic liveness decision for one registered Worker.
+#derive(Debug, Eq)
 pub(all) enum LivenessDecision {
   Healthy
   Suspect
   Fenced
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CoordinatorState::liveness(
@@ -35,3 +36,9 @@ pub fn CoordinatorState::liveness(
     LivenessDecision::Healthy
   }
 }
+
+///|
+pub extend LivenessDecision with Debug::{to_repr}
+
+///|
+pub extend LivenessDecision with Eq::{not_equal, equal}

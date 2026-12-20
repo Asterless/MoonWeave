@@ -12,7 +12,7 @@ async fn GraphExecution::open(
   job : CompiledJob,
   parent : DriverCoordinator,
   registry : OperatorRegistry,
-  maximum_events : Int,
+  maximum_events : Int32,
   authority? : Array[NetworkStageSnapshot],
 ) -> GraphExecution raise ApiError {
   let stages : Map[String, DriverCoordinator] = Map([])

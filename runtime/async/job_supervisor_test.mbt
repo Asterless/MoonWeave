@@ -113,7 +113,7 @@ async test "job supervisor isolates a failed partition from sibling sessions" {
   let job_checkpoint = directory + "/job.json"
   let worker_wal = directory + "/worker-1.wal"
   let retry_wal = directory + "/worker-0.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(job_journal) catch {
       _ => ()
     }
@@ -141,7 +141,7 @@ async test "job supervisor isolates a failed partition from sibling sessions" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let spec = @plan.JobSpec::new(
     "supervised-failure-job",
     "reachability",

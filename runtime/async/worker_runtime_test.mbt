@@ -58,7 +58,7 @@ async fn with_worker_recovery_paths(f : async (String, String) -> Unit) -> Unit 
   let directory = @fs.tmpdir(prefix="moonweave-worker")
   let wal_path = directory + "/events.wal"
   let checkpoint_path = directory + "/worker.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -77,7 +77,7 @@ async fn with_worker_recovery_paths(f : async (String, String) -> Unit) -> Unit 
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   f(wal_path, checkpoint_path)
 }
 
@@ -544,7 +544,7 @@ async test "worker rejects causal identity conflict before WAL append" {
 async test "worker emits heartbeats while the connection is idle" {
   let directory = @fs.tmpdir(prefix="moonweave-heartbeat")
   let wal_path = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -554,7 +554,7 @@ async test "worker emits heartbeats while the connection is idle" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let server = @socket.TcpServer(
     @socket.Addr::parse("127.0.0.1:0"),
     reuse_addr=true,

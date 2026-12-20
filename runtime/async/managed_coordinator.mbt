@@ -10,7 +10,7 @@ async fn managed_send_batch(
   outbound : @protocol.FrameBuilder,
   assignment : @control.PartitionAssignment,
   batch : @protocol.EventBatch,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
 ) -> Unit raise FrameIoError {
   if batch.partition() != assignment.partition() ||
     batch.epoch() != assignment.epoch() ||
@@ -101,7 +101,7 @@ async fn managed_probe_and_seal(
   session : @protocol.CoordinatorSession,
   outbound : @protocol.FrameBuilder,
   probe : @protocol.Probe,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
 ) -> @protocol.ProbeReply raise FrameIoError {
   coordinator_send_probe(
     connection,
@@ -231,9 +231,9 @@ pub async fn run_managed_coordinator(
   control : @control.CoordinatorState,
   worker_id : String,
   session_id : String,
-  partition : Int,
+  partition : Int32,
   batches : Array[@protocol.EventBatch],
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   probe? : @protocol.Probe,
   auth_token? : String,
 ) -> CoordinatorRunSummary raise FrameIoError {
@@ -259,9 +259,9 @@ pub async fn run_durable_managed_coordinator(
   store : CoordinatorStore,
   worker_id : String,
   session_id : String,
-  partition : Int,
+  partition : Int32,
   batches : Array[@protocol.EventBatch],
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   probe? : @protocol.Probe,
   auth_token? : String,
 ) -> CoordinatorRunSummary raise FrameIoError {
@@ -289,9 +289,9 @@ async fn run_managed_coordinator_impl(
   control : @control.CoordinatorState,
   worker_id : String,
   session_id : String,
-  partition : Int,
+  partition : Int32,
   batches : Array[@protocol.EventBatch],
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
   probe : @protocol.Probe?,
   store : CoordinatorStore?,
   auth_token : String?,

@@ -1,29 +1,30 @@
 ///|
 /// Errors raised by the WAL-backed exchange outbox.
+#derive(Debug, Eq)
 pub(all) suberror DurableOutboxError {
   EmptyPath
-  InvalidCapacity(Int)
-  InvalidAckedLimit(Int)
-  InvalidCompactionLimit(Int)
+  InvalidCapacity(Int32)
+  InvalidAckedLimit(Int32)
+  InvalidCompactionLimit(Int32)
   Closed
-  Full(Int)
-  AckRetentionLimitExceeded(limit~ : Int, actual~ : Int)
+  Full(Int32)
+  AckRetentionLimitExceeded(limit~ : Int32, actual~ : Int32)
   UnknownDelta(String)
   IdentityConflict(String)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Wal(WalError)
   Io(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Durable, bounded exchange queue. `pending` contains all unacknowledged
 /// Deltas, while `inflight` identifies entries currently handed to a sender.
 pub struct DurableExchangeOutbox {
   wal : Wal
-  capacity : Int
-  maximum_acked : Int
-  compaction_record_limit : Int
+  capacity : Int32
+  maximum_acked : Int32
+  compaction_record_limit : Int32
   pending : Array[@protocol.DeltaBatch]
   known : Map[String, @protocol.DeltaBatch]
   acked : Set[String]
@@ -44,10 +45,10 @@ async fn durable_outbox_sleep() -> Unit raise DurableOutboxError {
 ///|
 pub async fn DurableExchangeOutbox::open(
   path : String,
-  capacity : Int,
+  capacity : Int32,
   maximum_bytes? : Int64,
-  maximum_acked? : Int = 100000,
-  compaction_record_limit? : Int = 256,
+  maximum_acked~ : Int32 = 100000,
+  compaction_record_limit~ : Int32 = 256,
 ) -> DurableExchangeOutbox raise DurableOutboxError {
   if path.is_empty() {
     raise DurableOutboxError::EmptyPath
@@ -109,12 +110,12 @@ pub async fn DurableExchangeOutbox::open(
 /// upstream retention barrier may release their duplicate-suppression state.
 pub fn DurableExchangeOutbox::compaction_record_limit(
   self : DurableExchangeOutbox,
-) -> Int {
+) -> Int32 {
   self.compaction_record_limit
 }
 
 ///|
-pub fn DurableExchangeOutbox::capacity(self : DurableExchangeOutbox) -> Int {
+pub fn DurableExchangeOutbox::capacity(self : DurableExchangeOutbox) -> Int32 {
   self.capacity
 }
 
@@ -124,7 +125,7 @@ pub fn DurableExchangeOutbox::capacity(self : DurableExchangeOutbox) -> Int {
 /// upstream retention barrier has crossed.
 pub fn DurableExchangeOutbox::maximum_acked(
   self : DurableExchangeOutbox,
-) -> Int {
+) -> Int32 {
   self.maximum_acked
 }
 
@@ -155,19 +156,21 @@ fn DurableExchangeOutbox::is_drained(
 ///|
 pub fn DurableExchangeOutbox::pending_count(
   self : DurableExchangeOutbox,
-) -> Int {
+) -> Int32 {
   self.pending.length()
 }
 
 ///|
 pub fn DurableExchangeOutbox::inflight_count(
   self : DurableExchangeOutbox,
-) -> Int {
+) -> Int32 {
   self.inflight.length()
 }
 
 ///|
-pub fn DurableExchangeOutbox::acked_count(self : DurableExchangeOutbox) -> Int {
+pub fn DurableExchangeOutbox::acked_count(
+  self : DurableExchangeOutbox,
+) -> Int32 {
   self.acked.length()
 }
 
@@ -474,3 +477,9 @@ pub async fn DurableExchangeOutbox::compact(
   defer self.write_lock.release()
   self.compact_unlocked()
 }
+
+///|
+pub extend DurableOutboxError with Debug::{to_repr}
+
+///|
+pub extend DurableOutboxError with Eq::{not_equal, equal}

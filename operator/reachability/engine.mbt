@@ -11,14 +11,15 @@ pub struct Engine {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror EngineError {
   Causal(@causal.CausalError)
   Reachability(ReachabilityError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Engine::new(
-  maximum_pending? : Int = 10000,
+  maximum_pending~ : Int32 = 10000,
 ) -> Engine raise @causal.CausalError {
   {
     log: @causal.CausalLog::new(maximum_pending~),
@@ -77,12 +78,12 @@ pub fn Engine::verify_certificate(
 }
 
 ///|
-pub fn Engine::event_count(self : Engine) -> Int {
+pub fn Engine::event_count(self : Engine) -> Int32 {
   self.log.admitted_count()
 }
 
 ///|
-pub fn Engine::pending_count(self : Engine) -> Int {
+pub fn Engine::pending_count(self : Engine) -> Int32 {
   self.log.pending_count()
 }
 
@@ -93,7 +94,7 @@ pub fn Engine::facts(self : Engine) -> Array[Reachable] {
 
 ///|
 /// Count retained derived reachability facts without materializing a copy.
-pub fn Engine::fact_count(self : Engine) -> Int {
+pub fn Engine::fact_count(self : Engine) -> Int32 {
   self.state.fact_count()
 }
 
@@ -158,3 +159,9 @@ pub fn Engine::apply_json_event(
     error => raise EngineError::Causal(error)
   }
 }
+
+///|
+pub extend EngineError with Debug::{to_repr}
+
+///|
+pub extend EngineError with Eq::{not_equal, equal}

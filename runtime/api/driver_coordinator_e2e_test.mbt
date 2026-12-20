@@ -10,7 +10,7 @@ async test "DriverCoordinator executes a submitted Job with a waiting Worker" {
   let worker_dir = root + "/worker"
   @fs.mkdir(coordinator_dir, recursive=true)
   @fs.mkdir(worker_dir, recursive=true)
-  defer remove_driver_directory(root)
+  defer @async_runtime.protect_from_cancel(() => remove_driver_directory(root))
   @async_runtime.with_timeout(30000, () => {
     let job = JobDefinition::new("driver-e2e-job", OperatorRef::reachability())
       .with_workers(["worker-a"])

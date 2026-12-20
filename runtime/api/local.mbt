@@ -2,7 +2,7 @@
 pub struct LocalRun {
   compiled : CompiledJob
   task_set : @task.TaskSet
-  next_offsets : Map[Int, Int64]
+  next_offsets : Map[Int32, Int64]
   mut closed : Bool
 }
 
@@ -43,7 +43,7 @@ pub fn CompiledJob::run_local(self : CompiledJob) -> LocalRun raise ApiError {
   task_set.start() catch {
     error => raise ApiError::TaskFailed(@debug.to_string(error))
   }
-  let next_offsets : Map[Int, Int64] = Map([])
+  let next_offsets : Map[Int32, Int64] = Map([])
   for partition in 0..<self.spec.partition_count() {
     next_offsets[partition] = 0L
   }
@@ -125,7 +125,7 @@ pub fn LocalRun::submit(
   for event in events {
     self.compiled.validate_event(event)
   }
-  let grouped : Map[Int, Array[Event]] = Map([])
+  let grouped : Map[Int32, Array[Event]] = Map([])
   for event in events {
     let partition = self.compiled.spec.route_event(event.record).partition()
     match grouped.get(partition) {

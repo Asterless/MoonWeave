@@ -1,12 +1,13 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror OutputConsumerError {
   EmptyPath
   EmptyConsumerId
   EmptyTaskId
-  InvalidPartition(Int)
-  InvalidEpoch(Int)
-  InvalidBatchSize(Int)
-  InvalidCompactionLimit(Int)
+  InvalidPartition(Int32)
+  InvalidEpoch(Int32)
+  InvalidBatchSize(Int32)
+  InvalidCompactionLimit(Int32)
   PathConflict
   IdentityMismatch
   MissingOutput(Int64)
@@ -14,10 +15,10 @@ pub(all) suberror OutputConsumerError {
   SequenceGap(expected~ : Int64, actual~ : Int64)
   Busy
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Wal(WalError)
   Source(OutputLogError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// A durable, single-writer subscription to one Task's output stream. The
@@ -28,7 +29,7 @@ pub struct TaskOutputConsumer {
   journal : Wal
   binding : OutputConsumerEntry
   operation_lock : @async.Mutex
-  compaction_record_limit : Int
+  compaction_record_limit : Int32
   mut next_sequence : Int64
 }
 
@@ -38,10 +39,10 @@ pub async fn TaskOutputConsumer::open(
   checkpoint_path : String,
   consumer_id : String,
   task_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   maximum_bytes? : Int64,
-  compaction_record_limit? : Int = 256,
+  compaction_record_limit~ : Int32 = 256,
 ) -> TaskOutputConsumer raise OutputConsumerError {
   if checkpoint_path.is_empty() {
     raise OutputConsumerError::EmptyPath
@@ -126,12 +127,12 @@ pub fn TaskOutputConsumer::task_id(self : TaskOutputConsumer) -> String {
 }
 
 ///|
-pub fn TaskOutputConsumer::partition(self : TaskOutputConsumer) -> Int {
+pub fn TaskOutputConsumer::partition(self : TaskOutputConsumer) -> Int32 {
   self.binding.partition
 }
 
 ///|
-pub fn TaskOutputConsumer::epoch(self : TaskOutputConsumer) -> Int {
+pub fn TaskOutputConsumer::epoch(self : TaskOutputConsumer) -> Int32 {
   self.binding.epoch
 }
 
@@ -154,7 +155,7 @@ pub fn TaskOutputConsumer::checkpoint_stats(
 /// source output log.
 pub fn TaskOutputConsumer::compaction_record_limit(
   self : TaskOutputConsumer,
-) -> Int {
+) -> Int32 {
   self.compaction_record_limit
 }
 
@@ -207,7 +208,7 @@ fn TaskOutputConsumer::check_open(
 /// means caught up for now, not end of stream. Repeated reads may repeat data.
 pub fn TaskOutputConsumer::read(
   self : TaskOutputConsumer,
-  maximum_records? : Int = 128,
+  maximum_records~ : Int32 = 128,
 ) -> Array[TaskOutputRecord] raise OutputConsumerError {
   self.check_open()
   if maximum_records <= 0 {
@@ -336,8 +337,8 @@ pub async fn TaskOutputConsumer::compact(
 pub async fn TaskOutputConsumer::consume(
   self : TaskOutputConsumer,
   handler : async (TaskOutputRecord) -> Unit,
-  maximum_records? : Int = 128,
-) -> Int {
+  maximum_records~ : Int32 = 128,
+) -> Int32 {
   if !self.operation_lock.try_acquire() {
     raise OutputConsumerError::Busy
   }
@@ -352,3 +353,9 @@ pub async fn TaskOutputConsumer::consume(
   }
   records.length()
 }
+
+///|
+pub extend OutputConsumerError with Debug::{to_repr}
+
+///|
+pub extend OutputConsumerError with Eq::{not_equal, equal}

@@ -14,23 +14,24 @@ import {
 }
 
 // Values
-pub fn graph_skip_payload() -> Json
+pub fn graph_skip_payload() -> @json.Json
 
-pub fn is_graph_skip(Json) -> Bool
+pub fn is_graph_skip(@json.Json) -> Bool
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TaskError {
   EmptyTaskId
   EmptyOperatorId
   UnknownOperator(String)
   OperatorMismatch(expected~ : String, actual~ : String)
   OperatorContractMismatch
-  InvalidPartition(Int)
-  PartitionMismatch(expected~ : Int, actual~ : Int)
-  InvalidEpoch(Int)
+  InvalidPartition(Int32)
+  PartitionMismatch(expected~ : Int32, actual~ : Int32)
+  InvalidEpoch(Int32)
   InvalidOffset(Int64)
-  PendingEvents(Int)
-  StateLimitExceeded(limit~ : Int, actual~ : Int)
+  PendingEvents(Int32)
+  StateLimitExceeded(limit~ : Int32, actual~ : Int32)
   WrongPhase(expected~ : TaskPhase, actual~ : TaskPhase)
   InvalidTransition
   Aggregation(@aggregation.AggregationError)
@@ -39,87 +40,108 @@ pub(all) suberror TaskError {
   Custom(String)
   Causal(@causal.CausalError)
   Protocol(@protocol.ProtocolError)
-} derive(Eq, @debug.Debug)
+}
+pub fn TaskError::equal(Self, Self) -> Bool
+pub fn TaskError::not_equal(Self, Self) -> Bool
+pub fn TaskError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror TaskSetError {
   EmptyJobId
   EmptyOperatorId
   EmptyTaskSet
-  DuplicatePartition(Int)
+  DuplicatePartition(Int32)
   DuplicateTaskId(String)
   OperatorMismatch(expected~ : String, actual~ : String)
   WrongPhase(expected~ : TaskSetPhase, actual~ : TaskSetPhase)
-  UnknownPartition(Int)
-  Task(partition~ : Int, error~ : TaskError)
-} derive(Eq, @debug.Debug)
+  UnknownPartition(Int32)
+  Task(partition~ : Int32, error~ : TaskError)
+}
+pub fn TaskSetError::equal(Self, Self) -> Bool
+pub fn TaskSetError::not_equal(Self, Self) -> Bool
+pub fn TaskSetError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 pub(all) struct CustomOperator {
   kind : OperatorKind
-  validate : (Json) -> Unit raise TaskError
-  process : (TaskInput) -> Array[Json] raise TaskError
+  validate : (@json.Json) -> Unit raise TaskError
+  process : (TaskInput) -> Array[@json.Json] raise TaskError
 }
-pub fn CustomOperator::apply(Self, TaskInput) -> Array[Json] raise TaskError
+pub fn CustomOperator::apply(Self, TaskInput) -> Array[@json.Json] raise TaskError
 pub fn CustomOperator::code_digest(Self) -> String
 pub fn CustomOperator::dependency_digest(Self) -> String
 pub fn CustomOperator::deterministic(Self) -> Bool
 pub fn CustomOperator::id(Self) -> String
 pub fn CustomOperator::input_schema(Self) -> String
 pub fn CustomOperator::kind(Self) -> OperatorKind
-pub fn CustomOperator::new(String, Int, String, String, String, String, String, String, Bool, Bool, (Json) -> Unit raise TaskError, (TaskInput) -> Array[Json] raise TaskError) -> Self raise TaskError
+pub fn CustomOperator::new(String, Int32, String, String, String, String, String, String, Bool, Bool, (@json.Json) -> Unit raise TaskError, (TaskInput) -> Array[@json.Json] raise TaskError) -> Self raise TaskError
 pub fn CustomOperator::output_schema(Self) -> String
 pub fn CustomOperator::runtime_abi(Self) -> String
 pub fn CustomOperator::state_schema(Self) -> String
 pub fn CustomOperator::supports_proof(Self) -> Bool
-pub fn CustomOperator::validate_payload(Self, Json) -> Unit raise TaskError
-pub fn CustomOperator::version(Self) -> Int
+pub fn CustomOperator::validate_payload(Self, @json.Json) -> Unit raise TaskError
+pub fn CustomOperator::version(Self) -> Int32
 
-type CustomStateSnapshot derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type CustomStateSnapshot
+pub fn CustomStateSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CustomStateSnapshot::to_json(Self) -> @json.Json
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum OperatorKind {
   KeyedSum
   Reachability
   SecurityChain
-  Custom(String, Int, String, String, String, String, String, String, Bool, Bool)
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+  Custom(String, Int32, String, String, String, String, String, String, Bool, Bool)
+}
 pub fn OperatorKind::capability(Self) -> String
 pub fn OperatorKind::code_digest(Self) -> String
-pub fn OperatorKind::custom(String, Int, String, String, String, String, String, String, Bool, Bool) -> Self raise TaskError
+pub fn OperatorKind::compare(Self, Self) -> Int32
+pub fn OperatorKind::custom(String, Int32, String, String, String, String, String, String, Bool, Bool) -> Self raise TaskError
 pub fn OperatorKind::dependency_digest(Self) -> String
 pub fn OperatorKind::deterministic(Self) -> Bool
+pub fn OperatorKind::equal(Self, Self) -> Bool
 pub fn OperatorKind::from_id(String) -> Self raise TaskError
+pub fn OperatorKind::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn OperatorKind::id(Self) -> String
 pub fn OperatorKind::input_schema(Self) -> String
+pub fn OperatorKind::not_equal(Self, Self) -> Bool
+pub fn OperatorKind::op_ge(Self, Self) -> Bool
+pub fn OperatorKind::op_gt(Self, Self) -> Bool
+pub fn OperatorKind::op_le(Self, Self) -> Bool
+pub fn OperatorKind::op_lt(Self, Self) -> Bool
 pub fn OperatorKind::output_schema(Self) -> String
 pub fn OperatorKind::runtime_abi(Self) -> String
 pub fn OperatorKind::state_schema(Self) -> String
 pub fn OperatorKind::supports_proof(Self) -> Bool
-pub fn OperatorKind::validate_payload(Self, Json) -> Unit raise TaskError
-pub fn OperatorKind::version(Self) -> Int
+pub fn OperatorKind::to_json(Self) -> @json.Json
+pub fn OperatorKind::to_repr(Self) -> @debug.Repr
+pub fn OperatorKind::validate_payload(Self, @json.Json) -> Unit raise TaskError
+pub fn OperatorKind::version(Self) -> Int32
 
 pub struct Task {
   task_id : String
   operator_id : String
   operator : OperatorKind
-  partition : Int
-  mut epoch : Int
+  partition : Int32
+  mut epoch : Int32
   mut start_offset : Int64
   mut phase : TaskPhase
   mut offset : Int64
   mut frontier : @causal.Frontier
-  mut emitted_outputs : Int
+  mut emitted_outputs : Int32
   mut aggregation : @aggregation.Engine?
   mut reachability : @reachability.Engine?
   mut security : @security.Engine?
   custom_operator : CustomOperator?
   mut custom_log : @causal.CausalLog[TaskEventPayload]?
-  mut custom_outputs : Array[Json]
-  max_state_events : Int
+  mut custom_outputs : Array[@json.Json]
+  max_state_events : Int32
   mut event_time_config : TaskEventTimeConfig?
   mut event_time_log : @causal.CausalLog[TaskEventPayload]?
   mut watermark : Int64
   mut watermark_requested : Int64
-  mut late_events : Int
+  mut late_events : Int32
   mut window_buckets : Array[TaskWindowBucket]
   mut join_left : Array[@protocol.EventRecord]
   mut join_right : Array[@protocol.EventRecord]
@@ -130,22 +152,22 @@ pub struct Task {
 pub fn Task::adopt_assignment(Self, @protocol.Assignment) -> Unit raise TaskError
 pub fn Task::compact(Self, @causal.CausalRetirement) -> Unit raise TaskError
 pub fn Task::drain(Self) -> Unit raise TaskError
-pub fn Task::epoch(Self) -> Int
-pub fn Task::event_count(Self) -> Int
+pub fn Task::epoch(Self) -> Int32
+pub fn Task::event_count(Self) -> Int32
 pub fn Task::fail(Self) -> Unit
 pub fn Task::from_assignment(String, String, OperatorKind, @protocol.AssignmentSpec) -> Self raise TaskError
 pub fn Task::from_spec(TaskSpec) -> Self raise TaskError
 pub fn Task::frontier(Self) -> @causal.Frontier
-pub fn Task::late_events(Self) -> Int
-pub fn Task::max_state_events(Self) -> Int
-pub fn Task::new(String, String, OperatorKind, Int, Int, start_offset? : Int64, max_state_events? : Int) -> Self raise TaskError
-pub fn Task::new_custom(String, String, CustomOperator, Int, Int, start_offset? : Int64, max_state_events? : Int) -> Self raise TaskError
+pub fn Task::late_events(Self) -> Int32
+pub fn Task::max_state_events(Self) -> Int32
+pub fn Task::new(String, String, OperatorKind, Int32, Int32, start_offset? : Int64, max_state_events? : Int32) -> Self raise TaskError
+pub fn Task::new_custom(String, String, CustomOperator, Int32, Int32, start_offset? : Int64, max_state_events? : Int32) -> Self raise TaskError
 pub fn Task::offset(Self) -> Int64
 pub fn Task::operator(Self) -> OperatorKind
 pub fn Task::operator_id(Self) -> String
 pub fn Task::outputs(Self) -> Array[TaskOutput]
-pub fn Task::partition(Self) -> Int
-pub fn Task::pending_count(Self) -> Int
+pub fn Task::partition(Self) -> Int32
+pub fn Task::pending_count(Self) -> Int32
 pub fn Task::phase(Self) -> TaskPhase
 pub fn Task::process(Self, Int64, TaskInput) -> Array[TaskOutput] raise TaskError
 pub fn Task::process_batch(Self, @protocol.EventBatch) -> Array[TaskOutput] raise TaskError
@@ -156,100 +178,164 @@ pub fn Task::restore(Self, TaskSnapshot) -> Unit raise TaskError
 pub fn Task::snapshot(Self) -> TaskSnapshot raise TaskError
 pub fn Task::start(Self) -> Unit raise TaskError
 pub fn Task::start_offset(Self) -> Int64
-pub fn Task::state_event_count(Self) -> Int
-pub fn Task::state_memory_count(Self) -> Int
+pub fn Task::state_event_count(Self) -> Int32
+pub fn Task::state_memory_count(Self) -> Int32
 pub fn Task::stop(Self) -> Unit raise TaskError
 pub fn Task::task_id(Self) -> String
 pub fn Task::validate_assignment(Self, @protocol.Assignment) -> Unit raise TaskError
-pub fn Task::validate_batch(Self, @protocol.EventBatch) -> Int raise TaskError
-pub fn Task::validate_delta(Self, @protocol.DeltaBatch) -> Int raise TaskError
+pub fn Task::validate_batch(Self, @protocol.EventBatch) -> Int32 raise TaskError
+pub fn Task::validate_delta(Self, @protocol.DeltaBatch) -> Int32 raise TaskError
 pub fn Task::validate_watermark(Self, Int64) -> Unit raise TaskError
 pub fn Task::watermark(Self) -> Int64
 pub fn Task::with_event_time(Self, TaskEventTimeConfig) -> Self raise TaskError
 pub fn Task::with_graph_input(Self, TaskGraphConfig) -> Self raise TaskError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskDispatch {
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   outputs : Array[TaskOutput]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn TaskDispatch::epoch(Self) -> Int
+}
+pub fn TaskDispatch::epoch(Self) -> Int32
+pub fn TaskDispatch::equal(Self, Self) -> Bool
+pub fn TaskDispatch::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskDispatch::not_equal(Self, Self) -> Bool
 pub fn TaskDispatch::outputs(Self) -> ArrayView[TaskOutput]
-pub fn TaskDispatch::partition(Self) -> Int
+pub fn TaskDispatch::partition(Self) -> Int32
 pub fn TaskDispatch::task_id(Self) -> String
+pub fn TaskDispatch::to_json(Self) -> @json.Json
+pub fn TaskDispatch::to_repr(Self) -> @debug.Repr
 
-type TaskEventPayload derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type TaskEventPayload
+pub fn TaskEventPayload::equal(Self, Self) -> Bool
+pub fn TaskEventPayload::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskEventPayload::not_equal(Self, Self) -> Bool
+pub fn TaskEventPayload::to_json(Self) -> @json.Json
+pub fn TaskEventPayload::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskEventTimeConfig {
   window_size_ms : Int64
   allowed_lateness_ms : Int64
   join_before_ms : Int64
   join_after_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn TaskEventTimeConfig::allowed_lateness_ms(Self) -> Int64
+pub fn TaskEventTimeConfig::equal(Self, Self) -> Bool
+pub fn TaskEventTimeConfig::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn TaskEventTimeConfig::join_after_ms(Self) -> Int64
 pub fn TaskEventTimeConfig::join_before_ms(Self) -> Int64
 pub fn TaskEventTimeConfig::new(window_size_ms? : Int64, allowed_lateness_ms? : Int64, join_before_ms? : Int64, join_after_ms? : Int64) -> Self raise TaskError
+pub fn TaskEventTimeConfig::not_equal(Self, Self) -> Bool
+pub fn TaskEventTimeConfig::to_json(Self) -> @json.Json
+pub fn TaskEventTimeConfig::to_repr(Self) -> @debug.Repr
 pub fn TaskEventTimeConfig::validate(Self) -> Unit raise TaskError
 pub fn TaskEventTimeConfig::window_size_ms(Self) -> Int64
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskGraphConfig {
-  partition_count : Int
+  partition_count : Int32
   emit_packets : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn TaskGraphConfig::equal(Self, Self) -> Bool
+pub fn TaskGraphConfig::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskGraphConfig::not_equal(Self, Self) -> Bool
+pub fn TaskGraphConfig::to_json(Self) -> @json.Json
+pub fn TaskGraphConfig::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskGraphPacket {
   graph_packet : Bool
   input : @protocol.EventRecord
   outputs : Array[TaskOutput]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn TaskGraphPacket::equal(Self, Self) -> Bool
+pub fn TaskGraphPacket::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskGraphPacket::not_equal(Self, Self) -> Bool
+pub fn TaskGraphPacket::to_json(Self) -> @json.Json
+pub fn TaskGraphPacket::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskInput {
   event : @protocol.EventRecord
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn TaskInput::equal(Self, Self) -> Bool
 pub fn TaskInput::event(Self) -> @protocol.EventRecord
+pub fn TaskInput::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn TaskInput::new(@protocol.EventRecord) -> Self
+pub fn TaskInput::not_equal(Self, Self) -> Bool
+pub fn TaskInput::to_json(Self) -> @json.Json
+pub fn TaskInput::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum TaskOutput {
   WindowedSum(WindowedSum)
   KeyedSum(@aggregation.KeyedSum)
   Reachable(@reachability.Reachable)
   SecurityAlert(@security.SecurityAlert)
-  Custom(Json)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  Custom(@json.Json)
+}
+pub fn TaskOutput::compare(Self, Self) -> Int32
+pub fn TaskOutput::equal(Self, Self) -> Bool
+pub fn TaskOutput::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskOutput::not_equal(Self, Self) -> Bool
+pub fn TaskOutput::op_ge(Self, Self) -> Bool
+pub fn TaskOutput::op_gt(Self, Self) -> Bool
+pub fn TaskOutput::op_le(Self, Self) -> Bool
+pub fn TaskOutput::op_lt(Self, Self) -> Bool
+pub fn TaskOutput::to_json(Self) -> @json.Json
+pub fn TaskOutput::to_repr(Self) -> @debug.Repr
 pub impl Compare for TaskOutput
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum TaskPhase {
   Created
   Running
   Draining
   Stopped
   Failed
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn TaskPhase::compare(Self, Self) -> Int32
+pub fn TaskPhase::equal(Self, Self) -> Bool
+pub fn TaskPhase::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskPhase::not_equal(Self, Self) -> Bool
+pub fn TaskPhase::op_ge(Self, Self) -> Bool
+pub fn TaskPhase::op_gt(Self, Self) -> Bool
+pub fn TaskPhase::op_le(Self, Self) -> Bool
+pub fn TaskPhase::op_lt(Self, Self) -> Bool
+pub fn TaskPhase::to_json(Self) -> @json.Json
+pub fn TaskPhase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskProgress {
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   phase : TaskPhase
   frontier_digest : String
-  emitted_outputs : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn TaskProgress::emitted_outputs(Self) -> Int
-pub fn TaskProgress::epoch(Self) -> Int
+  emitted_outputs : Int32
+}
+pub fn TaskProgress::emitted_outputs(Self) -> Int32
+pub fn TaskProgress::epoch(Self) -> Int32
+pub fn TaskProgress::equal(Self, Self) -> Bool
+pub fn TaskProgress::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn TaskProgress::frontier_digest(Self) -> String
+pub fn TaskProgress::not_equal(Self, Self) -> Bool
 pub fn TaskProgress::offset(Self) -> Int64
-pub fn TaskProgress::partition(Self) -> Int
+pub fn TaskProgress::partition(Self) -> Int32
 pub fn TaskProgress::phase(Self) -> TaskPhase
 pub fn TaskProgress::task_id(Self) -> String
+pub fn TaskProgress::to_json(Self) -> @json.Json
+pub fn TaskProgress::to_repr(Self) -> @debug.Repr
 
 pub struct TaskSet {
   job_id : String
   operator_id : String
-  tasks : Map[Int, Task]
-  task_ids : Map[String, Int]
+  tasks : Map[Int32, Task]
+  task_ids : Map[String, Int32]
 }
 pub fn TaskSet::add(Self, Task) -> Unit raise TaskSetError
 pub fn TaskSet::advance_watermark(Self, Int64) -> Array[TaskDispatch] raise TaskSetError
@@ -258,19 +344,20 @@ pub fn TaskSet::drain_at(Self, Int64) -> Array[TaskDispatch] raise TaskSetError
 pub fn TaskSet::fail(Self) -> Unit
 pub fn TaskSet::from_job(@plan.JobSpec, ArrayView[@protocol.AssignmentSpec]) -> Self raise TaskSetError
 pub fn TaskSet::job_id(Self) -> String
-pub fn TaskSet::length(Self) -> Int
+pub fn TaskSet::length(Self) -> Int32
 pub fn TaskSet::new(String, String) -> Self raise TaskSetError
 pub fn TaskSet::operator_id(Self) -> String
-pub fn TaskSet::partitions(Self) -> Array[Int]
+pub fn TaskSet::partitions(Self) -> Array[Int32]
 pub fn TaskSet::phase(Self) -> TaskSetPhase
 pub fn TaskSet::process_batch(Self, @protocol.EventBatch) -> TaskDispatch raise TaskSetError
 pub fn TaskSet::process_delta(Self, @protocol.DeltaBatch) -> TaskDispatch raise TaskSetError
 pub fn TaskSet::progress(Self) -> Array[TaskProgress]
 pub fn TaskSet::start(Self) -> Unit raise TaskSetError
 pub fn TaskSet::stop(Self) -> Unit raise TaskSetError
-pub fn TaskSet::task(Self, Int) -> Task?
+pub fn TaskSet::task(Self, Int32) -> Task?
 pub fn TaskSet::tasks(Self) -> Array[Task]
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum TaskSetPhase {
   Empty
   Created
@@ -279,88 +366,127 @@ pub(all) enum TaskSetPhase {
   Stopped
   Failed
   Mixed
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn TaskSetPhase::compare(Self, Self) -> Int32
+pub fn TaskSetPhase::equal(Self, Self) -> Bool
+pub fn TaskSetPhase::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskSetPhase::not_equal(Self, Self) -> Bool
+pub fn TaskSetPhase::op_ge(Self, Self) -> Bool
+pub fn TaskSetPhase::op_gt(Self, Self) -> Bool
+pub fn TaskSetPhase::op_le(Self, Self) -> Bool
+pub fn TaskSetPhase::op_lt(Self, Self) -> Bool
+pub fn TaskSetPhase::to_json(Self) -> @json.Json
+pub fn TaskSetPhase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskSnapshot {
   task_id : String
   operator_id : String
   operator : OperatorKind
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   frontier_digest : String
-  emitted_outputs : Int
+  emitted_outputs : Int32
   events : Array[@protocol.EventRecord]
   operator_capability : String
-  materialized_state : Json?
+  materialized_state : @json.Json?
   graph_config : TaskGraphConfig?
-  graph_state : Json?
+  graph_state : @json.Json?
   watermark : Int64?
   watermark_requested : Int64?
-  late_events : Int?
+  late_events : Int32?
   event_time_config : TaskEventTimeConfig?
   window_buckets : Array[TaskWindowBucket]?
   join_left : Array[@protocol.EventRecord]?
   join_right : Array[@protocol.EventRecord]?
   join_emitted : Array[(@causal.EventId, @causal.EventId)]?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn TaskSnapshot::emitted_outputs(Self) -> Int
-pub fn TaskSnapshot::epoch(Self) -> Int
+}
+pub fn TaskSnapshot::emitted_outputs(Self) -> Int32
+pub fn TaskSnapshot::epoch(Self) -> Int32
+pub fn TaskSnapshot::equal(Self, Self) -> Bool
 pub fn TaskSnapshot::event_time_config(Self) -> TaskEventTimeConfig?
 pub fn TaskSnapshot::events(Self) -> ArrayView[@protocol.EventRecord]
+pub fn TaskSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn TaskSnapshot::frontier_digest(Self) -> String
 pub fn TaskSnapshot::join_emitted(Self) -> ArrayView[(@causal.EventId, @causal.EventId)]
 pub fn TaskSnapshot::join_left(Self) -> ArrayView[@protocol.EventRecord]
 pub fn TaskSnapshot::join_right(Self) -> ArrayView[@protocol.EventRecord]
-pub fn TaskSnapshot::late_events(Self) -> Int
+pub fn TaskSnapshot::late_events(Self) -> Int32
+pub fn TaskSnapshot::not_equal(Self, Self) -> Bool
 pub fn TaskSnapshot::offset(Self) -> Int64
 pub fn TaskSnapshot::operator(Self) -> OperatorKind
 pub fn TaskSnapshot::operator_capability(Self) -> String
 pub fn TaskSnapshot::operator_id(Self) -> String
-pub fn TaskSnapshot::partition(Self) -> Int
-pub fn TaskSnapshot::rebind(Self, String, Int) -> Self raise TaskError
+pub fn TaskSnapshot::partition(Self) -> Int32
+pub fn TaskSnapshot::rebind(Self, String, Int32) -> Self raise TaskError
 pub fn TaskSnapshot::state_schema(Self) -> String
 pub fn TaskSnapshot::task_id(Self) -> String
+pub fn TaskSnapshot::to_json(Self) -> @json.Json
+pub fn TaskSnapshot::to_repr(Self) -> @debug.Repr
 pub fn TaskSnapshot::validate_transfer(Self, Int64) -> Unit raise TaskError
 pub fn TaskSnapshot::watermark(Self) -> Int64
 pub fn TaskSnapshot::watermark_requested(Self) -> Int64
 pub fn TaskSnapshot::window_buckets(Self) -> ArrayView[TaskWindowBucket]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskSpec {
   job_id : String
   task_id : String
   operator_id : String
   operator : OperatorKind
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   start_offset : Int64
   event_time_config : TaskEventTimeConfig?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn TaskSpec::epoch(Self) -> Int
+}
+pub fn TaskSpec::epoch(Self) -> Int32
+pub fn TaskSpec::equal(Self, Self) -> Bool
 pub fn TaskSpec::event_time_config(Self) -> TaskEventTimeConfig?
 pub fn TaskSpec::from_job(@plan.JobSpec, @protocol.AssignmentSpec) -> Self raise TaskError
+pub fn TaskSpec::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn TaskSpec::job_id(Self) -> String
+pub fn TaskSpec::not_equal(Self, Self) -> Bool
 pub fn TaskSpec::operator(Self) -> OperatorKind
 pub fn TaskSpec::operator_id(Self) -> String
-pub fn TaskSpec::partition(Self) -> Int
+pub fn TaskSpec::partition(Self) -> Int32
 pub fn TaskSpec::start_offset(Self) -> Int64
 pub fn TaskSpec::task_id(Self) -> String
+pub fn TaskSpec::to_json(Self) -> @json.Json
+pub fn TaskSpec::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskWindowBucket {
   key : String
   start_ms : Int64
   total : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn TaskWindowBucket::equal(Self, Self) -> Bool
+pub fn TaskWindowBucket::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskWindowBucket::not_equal(Self, Self) -> Bool
+pub fn TaskWindowBucket::to_json(Self) -> @json.Json
+pub fn TaskWindowBucket::to_repr(Self) -> @debug.Repr
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WindowedSum {
   key : String
   start_ms : Int64
   end_ms : Int64
   total : Int64
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn WindowedSum::compare(Self, Self) -> Int32
 pub fn WindowedSum::end_ms(Self) -> Int64
+pub fn WindowedSum::equal(Self, Self) -> Bool
+pub fn WindowedSum::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn WindowedSum::key(Self) -> String
+pub fn WindowedSum::not_equal(Self, Self) -> Bool
+pub fn WindowedSum::op_ge(Self, Self) -> Bool
+pub fn WindowedSum::op_gt(Self, Self) -> Bool
+pub fn WindowedSum::op_le(Self, Self) -> Bool
+pub fn WindowedSum::op_lt(Self, Self) -> Bool
 pub fn WindowedSum::start_ms(Self) -> Int64
+pub fn WindowedSum::to_json(Self) -> @json.Json
+pub fn WindowedSum::to_repr(Self) -> @debug.Repr
 pub fn WindowedSum::total(Self) -> Int64
 
 // Type aliases

@@ -1,39 +1,41 @@
 ///|
 /// Errors at the append-only WAL boundary.
+#derive(Debug, Eq)
 pub(all) suberror WalError {
   EmptyPath
-  InvalidMaximumRecordBytes(Int)
+  InvalidMaximumRecordBytes(Int32)
   InvalidMaximumBytes(Int64)
-  RecordTooLarge(actual~ : Int, limit~ : Int)
+  RecordTooLarge(actual~ : Int32, limit~ : Int32)
   CapacityExceeded(limit~ : Int64, actual~ : Int64)
   InvalidRecordLength(position~ : Int64)
   CorruptMagic(position~ : Int64)
-  UnsupportedVersion(version~ : Int, position~ : Int64)
+  UnsupportedVersion(version~ : Int32, position~ : Int64)
   ChecksumMismatch(position~ : Int64)
   InvalidReplayOffset(Int64)
   Closed
   Failed
   Io(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Lifecycle state of a WAL handle. `Failed` is intentionally distinct from
 /// `Closed`: an uncertain write poisons the handle and requires reopening so
 /// recovery can decide which prefix was durable.
+#derive(Debug, Eq)
 pub(all) enum WalLifecycle {
   Open
   Failed
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
 const WAL_MAGIC : Bytes = b"MWAL"
 
 ///|
-const WAL_VERSION : Int = 1
+const WAL_VERSION : Int32 = 1
 
 ///|
-const WAL_HEADER_BYTES : Int = 13
+const WAL_HEADER_BYTES : Int32 = 13
 
 ///|
 /// A finite default keeps an accidentally un-compacted WAL from consuming the
@@ -44,15 +46,16 @@ const WAL_DEFAULT_MAXIMUM_BYTES : Int64 = 256L * 1024L * 1024L
 /// A point-in-time view of the verified WAL contents. `physical_bytes` includes
 /// record headers while `payload_bytes` only counts application payloads.
 /// `repaired_tail_bytes` reports bytes discarded during the most recent open.
+#derive(Debug, Eq)
 pub(all) struct WalStats {
-  record_count : Int
+  record_count : Int32
   physical_bytes : Int64
   payload_bytes : Int64
   repaired_tail_bytes : Int64
-} derive(Debug, Eq)
+}
 
 ///|
-pub fn WalStats::record_count(self : WalStats) -> Int {
+pub fn WalStats::record_count(self : WalStats) -> Int32 {
   self.record_count
 }
 
@@ -79,7 +82,7 @@ pub struct WalReplay {
   records : ReadOnlyArray[Bytes]
   boundaries : ReadOnlyArray[Int64]
   valid_bytes : Int64
-  repaired_tail_bytes : Int
+  repaired_tail_bytes : Int32
 }
 
 ///|
@@ -135,7 +138,7 @@ pub fn WalReplay::records_after(
 pub fn WalReplay::record_count_before(
   self : WalReplay,
   offset : Int64,
-) -> Int raise WalError {
+) -> Int32 raise WalError {
   for index, boundary in self.boundaries {
     if boundary == offset {
       return index
@@ -145,7 +148,7 @@ pub fn WalReplay::record_count_before(
 }
 
 ///|
-pub fn WalReplay::repaired_tail_bytes(self : WalReplay) -> Int {
+pub fn WalReplay::repaired_tail_bytes(self : WalReplay) -> Int32 {
   self.repaired_tail_bytes
 }
 
@@ -157,10 +160,10 @@ pub struct Wal {
   lock_path : String
   mut file : @fs.File
   lock_file : @fs.File
-  maximum_record_bytes : Int
+  maximum_record_bytes : Int32
   maximum_bytes : Int64
   mut write_offset : Int64
-  mut record_count : Int
+  mut record_count : Int32
   mut payload_bytes : Int64
   mut repaired_tail_bytes : Int64
   write_lock : @async.Mutex
@@ -179,7 +182,7 @@ pub fn Wal::write_offset(self : Wal) -> Int64 {
 }
 
 ///|
-pub fn Wal::maximum_record_bytes(self : Wal) -> Int {
+pub fn Wal::maximum_record_bytes(self : Wal) -> Int32 {
   self.maximum_record_bytes
 }
 
@@ -252,8 +255,8 @@ fn Wal::check_writable(self : Wal) -> Unit raise WalError {
 }
 
 ///|
-fn checksum(payload : Bytes) -> UInt {
-  let mut hash : UInt = 2166136261U
+fn checksum(payload : Bytes) -> UInt32 {
+  let mut hash : UInt32 = 2166136261U
   for byte in payload {
     hash = (hash ^ byte.to_int().reinterpret_as_uint()) * 16777619U
   }
@@ -263,7 +266,7 @@ fn checksum(payload : Bytes) -> UInt {
 ///|
 fn encode_record(
   payload : Bytes,
-  maximum_record_bytes : Int,
+  maximum_record_bytes : Int32,
 ) -> Bytes raise WalError {
   if payload.length() > maximum_record_bytes {
     raise WalError::RecordTooLarge(
@@ -283,7 +286,7 @@ fn encode_record(
 ///|
 fn parse_records(
   data : Bytes,
-  maximum_record_bytes : Int,
+  maximum_record_bytes : Int32,
 ) -> WalReplay raise WalError {
   let records = []
   let boundaries = [0L]
@@ -350,7 +353,7 @@ fn parse_records(
 ///|
 fn encode_records(
   records : ArrayView[Bytes],
-  maximum_record_bytes : Int,
+  maximum_record_bytes : Int32,
 ) -> Bytes raise WalError {
   let buffer = Buffer()
   for record in records {
@@ -364,7 +367,7 @@ fn encode_records(
 /// any prefix. Int64 accounting avoids overflowing an Int buffer size.
 fn wal_records_size(
   records : ArrayView[Bytes],
-  maximum_record_bytes : Int,
+  maximum_record_bytes : Int32,
   maximum_bytes : Int64,
   initial_bytes : Int64,
 ) -> Int64 raise WalError {
@@ -407,8 +410,8 @@ async fn open_locked_file(path : String) -> @fs.File raise WalError {
 /// Atomic rewrite temporarily needs room for both the old and new files.
 pub async fn Wal::open(
   path : String,
-  maximum_record_bytes? : Int = 1024 * 1024,
-  maximum_bytes? : Int64 = WAL_DEFAULT_MAXIMUM_BYTES,
+  maximum_record_bytes~ : Int32 = 1024 * 1024,
+  maximum_bytes~ : Int64 = WAL_DEFAULT_MAXIMUM_BYTES,
 ) -> (Wal, WalReplay) raise WalError {
   if path.is_empty() {
     raise WalError::EmptyPath
@@ -580,3 +583,21 @@ pub async fn Wal::rewrite(
     error => raise WalError::Io(@debug.to_string(error))
   }
 }
+
+///|
+pub extend WalError with Debug::{to_repr}
+
+///|
+pub extend WalError with Eq::{not_equal, equal}
+
+///|
+pub extend WalLifecycle with Debug::{to_repr}
+
+///|
+pub extend WalLifecycle with Eq::{not_equal, equal}
+
+///|
+pub extend WalStats with Debug::{to_repr}
+
+///|
+pub extend WalStats with Eq::{not_equal, equal}

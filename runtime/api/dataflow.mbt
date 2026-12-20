@@ -138,10 +138,11 @@ pub fn[T, S, U] KeyedStream::aggregate(
 }
 
 ///|
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum Window {
   Global
-  Count(Int)
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+  Count(Int32)
+}
 
 ///|
 /// Create a global or count-based local window. Event-time windows and
@@ -153,7 +154,7 @@ pub fn Window::global() -> Window {
 ///|
 /// Count windows are keyed and flush a final partial window for finite local
 /// sources after all input records have been processed.
-pub fn Window::count(size : Int) -> Window raise ApiError {
+pub fn Window::count(size : Int32) -> Window raise ApiError {
   if size <= 0 {
     raise ApiError::InvalidWindowSize(size)
   }
@@ -184,7 +185,7 @@ fn[T, S, U] windowed_aggregate_records(
     Window::Global => aggregate_records(records, aggregate)
     Window::Count(size) => {
       let states : Map[String, S] = Map([])
-      let counts : Map[String, Int] = Map([])
+      let counts : Map[String, Int32] = Map([])
       let seen_keys : Set[String] = Set([])
       let key_order : Array[String] = []
       let outputs : Array[U] = []
@@ -230,10 +231,11 @@ pub fn[T, S, U] WindowedKeyedStream::aggregate(
 }
 
 ///|
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum SinkMode {
   Collect
   Discard
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 pub struct Sink[T] {
@@ -252,12 +254,13 @@ pub fn[T] Sink::discard() -> Sink[T] {
 }
 
 ///|
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum RunStatus {
   Created
   Running
   Succeeded
   Closed
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 /// A completed local run handle. This is intentionally synchronous because the
@@ -305,3 +308,48 @@ pub fn[T] RunHandle::outputs(self : RunHandle[T]) -> ArrayView[T] {
 pub fn[T] RunHandle::close(self : RunHandle[T]) -> Unit {
   self.status = RunStatus::Closed
 }
+
+///|
+pub extend Window with Debug::{to_repr}
+
+///|
+pub extend Window with Eq::{not_equal, equal}
+
+///|
+pub extend Window with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+
+///|
+pub extend Window with ToJson::{to_json}
+
+///|
+pub extend Window with FromJson::{from_json}
+
+///|
+pub extend SinkMode with Debug::{to_repr}
+
+///|
+pub extend SinkMode with Eq::{not_equal, equal}
+
+///|
+pub extend SinkMode with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+
+///|
+pub extend SinkMode with ToJson::{to_json}
+
+///|
+pub extend SinkMode with FromJson::{from_json}
+
+///|
+pub extend RunStatus with Debug::{to_repr}
+
+///|
+pub extend RunStatus with Eq::{not_equal, equal}
+
+///|
+pub extend RunStatus with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+
+///|
+pub extend RunStatus with ToJson::{to_json}
+
+///|
+pub extend RunStatus with FromJson::{from_json}

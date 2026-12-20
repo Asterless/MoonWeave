@@ -1,11 +1,12 @@
 ///|
 /// A transform's output carries the new key and preserves input time. The
 /// graph transport supplies stable identities and causal parent witnesses.
+#derive(Debug, Eq, ToJson, FromJson)
 struct GraphValue {
   key : String
   payload : Json
   event_time : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn transform_descriptor(
@@ -105,3 +106,15 @@ fn transform_descriptor(
   registry.register_custom(implementation)
   registry.resolve(definition.operator)
 }
+
+///|
+pub extend GraphValue with Debug::{to_repr}
+
+///|
+pub extend GraphValue with Eq::{not_equal, equal}
+
+///|
+pub extend GraphValue with ToJson::{to_json}
+
+///|
+pub extend GraphValue with FromJson::{from_json}

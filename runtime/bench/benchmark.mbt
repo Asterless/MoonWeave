@@ -1,48 +1,49 @@
 ///|
 /// Metrics intentionally count semantic coordination work rather than wall
 /// time, keeping comparisons deterministic across machines.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BenchmarkMetrics {
-  events : Int
-  candidate_step : Int
-  stable_step : Int
-  barrier_rounds : Int
-  targeted_probes : Int
-  barrier_messages : Int
-  targeted_messages : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  events : Int32
+  candidate_step : Int32
+  stable_step : Int32
+  barrier_rounds : Int32
+  targeted_probes : Int32
+  barrier_messages : Int32
+  targeted_messages : Int32
+}
 
 ///|
-pub fn BenchmarkMetrics::events(self : BenchmarkMetrics) -> Int {
+pub fn BenchmarkMetrics::events(self : BenchmarkMetrics) -> Int32 {
   self.events
 }
 
 ///|
-pub fn BenchmarkMetrics::candidate_step(self : BenchmarkMetrics) -> Int {
+pub fn BenchmarkMetrics::candidate_step(self : BenchmarkMetrics) -> Int32 {
   self.candidate_step
 }
 
 ///|
-pub fn BenchmarkMetrics::stable_step(self : BenchmarkMetrics) -> Int {
+pub fn BenchmarkMetrics::stable_step(self : BenchmarkMetrics) -> Int32 {
   self.stable_step
 }
 
 ///|
-pub fn BenchmarkMetrics::barrier_rounds(self : BenchmarkMetrics) -> Int {
+pub fn BenchmarkMetrics::barrier_rounds(self : BenchmarkMetrics) -> Int32 {
   self.barrier_rounds
 }
 
 ///|
-pub fn BenchmarkMetrics::targeted_probes(self : BenchmarkMetrics) -> Int {
+pub fn BenchmarkMetrics::targeted_probes(self : BenchmarkMetrics) -> Int32 {
   self.targeted_probes
 }
 
 ///|
-pub fn BenchmarkMetrics::barrier_messages(self : BenchmarkMetrics) -> Int {
+pub fn BenchmarkMetrics::barrier_messages(self : BenchmarkMetrics) -> Int32 {
   self.barrier_messages
 }
 
 ///|
-pub fn BenchmarkMetrics::targeted_messages(self : BenchmarkMetrics) -> Int {
+pub fn BenchmarkMetrics::targeted_messages(self : BenchmarkMetrics) -> Int32 {
   self.targeted_messages
 }
 
@@ -50,7 +51,7 @@ pub fn BenchmarkMetrics::targeted_messages(self : BenchmarkMetrics) -> Int {
 /// Compare a full barrier against query-scoped probes for a two-partition
 /// causal chain. The model uses delivery steps, not a wall clock.
 pub fn run_reachability_benchmark(
-  event_count : Int,
+  event_count : Int32,
 ) -> BenchmarkMetrics raise @reachability.QueryError {
   if event_count <= 0 {
     return {
@@ -98,3 +99,15 @@ pub fn run_reachability_benchmark(
     targeted_messages: 3,
   }
 }
+
+///|
+pub extend BenchmarkMetrics with Debug::{to_repr}
+
+///|
+pub extend BenchmarkMetrics with Eq::{not_equal, equal}
+
+///|
+pub extend BenchmarkMetrics with ToJson::{to_json}
+
+///|
+pub extend BenchmarkMetrics with FromJson::{from_json}

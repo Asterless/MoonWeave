@@ -18,7 +18,7 @@ async fn with_coordinator_ha_paths(
       ),
     )
   }
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for path in paths {
       for
         suffix in [
@@ -32,7 +32,7 @@ async fn with_coordinator_ha_paths(
     @fs.rmdir(root) catch {
       _ => ()
     }
-  }
+  })
   f(configs)
 }
 

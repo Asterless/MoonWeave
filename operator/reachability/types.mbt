@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ReachabilityError {
   EmptyNode
   MalformedPayload
-} derive(Debug, Eq)
+}
 
 ///|
 /// One directed input edge.
+#derive(Debug, Eq, Compare, Hash, ToJson, FromJson)
 pub struct Edge {
   source : String
   target : String
-} derive(Debug, Eq, Compare, Hash, ToJson, FromJson)
+}
 
 ///|
 pub fn Edge::new(
@@ -41,10 +43,11 @@ pub fn Edge::to_json(self : Edge) -> Json {
 /// JSON shape used by the first protocol workload. Keeping this adapter next
 /// to the operator makes the wire format explicit without coupling the
 /// protocol package to a particular operator.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EdgePayload {
   source : String
   target : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn EdgePayload::new(source : String, target : String) -> EdgePayload {
@@ -71,10 +74,11 @@ pub fn Edge::from_json(value : Json) -> Edge raise ReachabilityError {
 
 ///|
 /// A non-empty directed path derived from the input edge set.
+#derive(Debug, Eq, Compare, Hash, ToJson, FromJson)
 pub struct Reachable {
   source : String
   target : String
-} derive(Debug, Eq, Compare, Hash, ToJson, FromJson)
+}
 
 ///|
 pub fn Reachable::new(source : String, target : String) -> Reachable {
@@ -90,3 +94,51 @@ pub fn Reachable::source(self : Reachable) -> String {
 pub fn Reachable::target(self : Reachable) -> String {
   self.target
 }
+
+///|
+pub extend ReachabilityError with Debug::{to_repr}
+
+///|
+pub extend ReachabilityError with Eq::{not_equal, equal}
+
+///|
+pub extend Edge with Debug::{to_repr}
+
+///|
+pub extend Edge with Eq::{not_equal, equal}
+
+///|
+pub extend Edge with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+
+///|
+pub extend Edge with Hash::{hash, hash_combine}
+
+///|
+pub extend EdgePayload with Debug::{to_repr}
+
+///|
+pub extend EdgePayload with Eq::{not_equal, equal}
+
+///|
+pub extend EdgePayload with ToJson::{to_json}
+
+///|
+pub extend EdgePayload with FromJson::{from_json}
+
+///|
+pub extend Reachable with Debug::{to_repr}
+
+///|
+pub extend Reachable with Eq::{not_equal, equal}
+
+///|
+pub extend Reachable with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+
+///|
+pub extend Reachable with Hash::{hash, hash_combine}
+
+///|
+pub extend Reachable with ToJson::{to_json}
+
+///|
+pub extend Reachable with FromJson::{from_json}

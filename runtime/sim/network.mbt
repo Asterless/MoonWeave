@@ -4,8 +4,8 @@
 pub struct Network {
   replicas : Map[String, Replica]
   queue : Array[Envelope]
-  mut delivered : Int
-  mut dropped : Int
+  mut delivered : Int32
+  mut dropped : Int32
 }
 
 ///|
@@ -30,17 +30,17 @@ pub fn Network::replica(self : Network, id : String) -> Replica? {
 }
 
 ///|
-pub fn Network::queued_count(self : Network) -> Int {
+pub fn Network::queued_count(self : Network) -> Int32 {
   self.queue.length()
 }
 
 ///|
-pub fn Network::delivered_count(self : Network) -> Int {
+pub fn Network::delivered_count(self : Network) -> Int32 {
   self.delivered
 }
 
 ///|
-pub fn Network::dropped_count(self : Network) -> Int {
+pub fn Network::dropped_count(self : Network) -> Int32 {
   self.dropped
 }
 
@@ -63,7 +63,7 @@ pub fn Network::enqueue(
 ///|
 fn Network::checked_envelope(
   self : Network,
-  index : Int,
+  index : Int32,
 ) -> Envelope raise SimulationError {
   match self.queue.get(index) {
     Some(envelope) => envelope
@@ -75,7 +75,7 @@ fn Network::checked_envelope(
 /// Queue one additional copy without delivering either copy.
 pub fn Network::duplicate(
   self : Network,
-  index : Int,
+  index : Int32,
 ) -> Unit raise SimulationError {
   self.queue.push(self.checked_envelope(index))
 }
@@ -84,7 +84,7 @@ pub fn Network::duplicate(
 /// Remove an envelope without delivering it.
 pub fn Network::drop(
   self : Network,
-  index : Int,
+  index : Int32,
 ) -> Envelope raise SimulationError {
   ignore(self.checked_envelope(index))
   self.dropped += 1
@@ -95,7 +95,7 @@ pub fn Network::drop(
 /// Deliver an explicitly selected envelope.
 pub fn Network::deliver(
   self : Network,
-  index : Int,
+  index : Int32,
 ) -> ReceiveReport raise SimulationError {
   let envelope = self.checked_envelope(index)
   let receiver = match self.replicas.get(envelope.receiver()) {

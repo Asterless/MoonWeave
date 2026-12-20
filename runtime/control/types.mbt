@@ -1,55 +1,59 @@
 ///|
 /// Lifecycle observed by the static Coordinator membership table.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum WorkerLifecycle {
   Active
   Suspect
   Fenced
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RegisterStatus {
   Added
   Duplicate
   Refreshed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Failures raised by the synchronous Coordinator control state.
+#derive(Debug, Eq)
 pub(all) suberror CoordinatorError {
   EmptyClusterId
   EmptyCoordinatorId
   EmptyWorkerId
-  InvalidPartition(Int)
+  InvalidPartition(Int32)
   InvalidOffset(Int64)
   InvalidEventCount(Int64)
   UnknownWorker(String)
   EmptyWorkerSet
-  InvalidSnapshotVersion(Int)
+  InvalidSnapshotVersion(Int32)
   InvalidTick(Int64)
   InvalidHeartbeatTimeout(Int64)
   HeartbeatRegression(expected_at_least~ : Int64, actual~ : Int64)
-  UnknownPartition(Int)
+  UnknownPartition(Int32)
   WorkerNotActive(String)
   IncarnationMismatch
   IncarnationConflict
   StaleIncarnation
-  StaleEpoch(expected~ : Int, actual~ : Int)
-  AssignmentConflict(Int)
+  StaleEpoch(expected~ : Int32, actual~ : Int32)
+  AssignmentConflict(Int32)
   InvalidSendOffset(expected~ : Int64, actual~ : Int64)
   OffsetRegression(expected_at_least~ : Int64, actual~ : Int64)
   AppliedAheadOfPersisted
   ProgressAheadOfSent
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable view of one registered Worker.
+#derive(Debug, Eq)
 pub struct WorkerInfo {
   worker_id : String
   incarnation : @protocol.Incarnation
   capabilities : ReadOnlyArray[String]
   lifecycle : WorkerLifecycle
   last_heartbeat_tick : Int64?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn WorkerInfo::worker_id(self : WorkerInfo) -> String {
@@ -78,16 +82,17 @@ pub fn WorkerInfo::last_heartbeat_tick(self : WorkerInfo) -> Int64? {
 
 ///|
 /// A partition lease and its monotone source/application cursors.
+#derive(Debug, Eq)
 pub struct PartitionAssignment {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   worker_id : String
   incarnation : @protocol.Incarnation
   start_offset : Int64
   mut next_offset : Int64
   mut persisted_offset : Int64
   mut applied_offset : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// Rehydrate one lease from a durable Coordinator snapshot. The async store
@@ -109,12 +114,12 @@ pub fn PartitionAssignment::from_snapshot(
 }
 
 ///|
-pub fn PartitionAssignment::partition(self : PartitionAssignment) -> Int {
+pub fn PartitionAssignment::partition(self : PartitionAssignment) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn PartitionAssignment::epoch(self : PartitionAssignment) -> Int {
+pub fn PartitionAssignment::epoch(self : PartitionAssignment) -> Int32 {
   self.epoch
 }
 
@@ -156,43 +161,47 @@ pub fn PartitionAssignment::applied_offset(self : PartitionAssignment) -> Int64 
 /// Durable membership record used by the async Coordinator store. The control
 /// package exposes snapshots as data, while file and journal concerns remain
 /// in `runtime/async`.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct WorkerSnapshot {
   worker_id : String
   incarnation : String
   capabilities : Array[String]
   lifecycle : WorkerLifecycle
   last_heartbeat_tick : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AssignmentSnapshot {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   worker_id : String
   incarnation : String
   start_offset : Int64
   next_offset : Int64
   persisted_offset : Int64
   applied_offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EpochSnapshot {
-  partition : Int
-  epoch : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  partition : Int32
+  epoch : Int32
+}
 
 ///|
 /// Complete deterministic view of Coordinator control state. Epoch counters
 /// are included even for revoked partitions so fencing survives a restart.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CoordinatorSnapshot {
-  version : Int
+  version : Int32
   cluster_id : String
   coordinator_id : String
   workers : Array[WorkerSnapshot]
   assignments : Array[AssignmentSnapshot]
   epochs : Array[EpochSnapshot]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn CoordinatorSnapshot::workers(
@@ -226,12 +235,12 @@ pub fn WorkerSnapshot::lifecycle(self : WorkerSnapshot) -> WorkerLifecycle {
 }
 
 ///|
-pub fn AssignmentSnapshot::partition(self : AssignmentSnapshot) -> Int {
+pub fn AssignmentSnapshot::partition(self : AssignmentSnapshot) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn AssignmentSnapshot::epoch(self : AssignmentSnapshot) -> Int {
+pub fn AssignmentSnapshot::epoch(self : AssignmentSnapshot) -> Int32 {
   self.epoch
 }
 
@@ -259,3 +268,87 @@ pub fn AssignmentSnapshot::persisted_offset(self : AssignmentSnapshot) -> Int64 
 pub fn AssignmentSnapshot::applied_offset(self : AssignmentSnapshot) -> Int64 {
   self.applied_offset
 }
+
+///|
+pub extend WorkerLifecycle with Debug::{to_repr}
+
+///|
+pub extend WorkerLifecycle with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerLifecycle with ToJson::{to_json}
+
+///|
+pub extend WorkerLifecycle with FromJson::{from_json}
+
+///|
+pub extend RegisterStatus with Debug::{to_repr}
+
+///|
+pub extend RegisterStatus with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorError with Debug::{to_repr}
+
+///|
+pub extend CoordinatorError with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerInfo with Debug::{to_repr}
+
+///|
+pub extend WorkerInfo with Eq::{not_equal, equal}
+
+///|
+pub extend PartitionAssignment with Debug::{to_repr}
+
+///|
+pub extend PartitionAssignment with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerSnapshot with Debug::{to_repr}
+
+///|
+pub extend WorkerSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerSnapshot with ToJson::{to_json}
+
+///|
+pub extend WorkerSnapshot with FromJson::{from_json}
+
+///|
+pub extend AssignmentSnapshot with Debug::{to_repr}
+
+///|
+pub extend AssignmentSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend AssignmentSnapshot with ToJson::{to_json}
+
+///|
+pub extend AssignmentSnapshot with FromJson::{from_json}
+
+///|
+pub extend EpochSnapshot with Debug::{to_repr}
+
+///|
+pub extend EpochSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend EpochSnapshot with ToJson::{to_json}
+
+///|
+pub extend EpochSnapshot with FromJson::{from_json}
+
+///|
+pub extend CoordinatorSnapshot with Debug::{to_repr}
+
+///|
+pub extend CoordinatorSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorSnapshot with ToJson::{to_json}
+
+///|
+pub extend CoordinatorSnapshot with FromJson::{from_json}

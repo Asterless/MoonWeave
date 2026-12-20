@@ -86,7 +86,7 @@ async fn replay_reconciliation_unlocked(
   log : ReconciliationLog,
   coordinator : CoordinatorStore,
   job : JobStore,
-) -> (Int, Int) raise ReconciliationError {
+) -> (Int32, Int32) raise ReconciliationError {
   let mut recovered = 0
   let mut repaired_partitions = 0
   for transaction_id in log.pending_ids() {

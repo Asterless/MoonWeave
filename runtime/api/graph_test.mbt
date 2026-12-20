@@ -40,17 +40,21 @@ test "graph compilation is canonical and rejects cycles" {
   let job = test_graph("/tmp/graph-unused")
   assert_eq(job.submission().compile().plan_digest(), job.plan_digest())
   let stage = GraphStage::new("self", JobDefinition::transform("map", []))
-  let result = try? JobDefinition::dataflow(
-    "cycle",
-    GraphDefinition::new([stage], [GraphEdge::new("self", "self")]),
-  ).compile()
+  let result = Ok(
+    JobDefinition::dataflow(
+      "cycle",
+      GraphDefinition::new([stage], [GraphEdge::new("self", "self")]),
+    ).compile(),
+  ) catch {
+    e => Err(e)
+  }
   assert_true(result is Err(_))
 }
 
 ///|
 async test "distributed graph rekeys branches merges and preserves filtered causal parents" {
   let root = @fs.tmpdir(prefix="moonweave-graph")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(30000, () => {
     let job = test_graph(root)
     let service = CoordinatorService::bind(

@@ -2,8 +2,9 @@
 /// One durable Driver command. Input events are retained here until the
 /// Coordinator has lowered them into its SourceLog; this makes a Driver retry
 /// independent from the network connection that carried the first attempt.
+#derive(Debug, Eq, ToJson, FromJson)
 struct DriverJournalEntry {
-  version : Int
+  version : Int32
   kind : String
   submission : JobSubmission?
   events : Array[Event]
@@ -14,11 +15,11 @@ struct DriverJournalEntry {
   update_submission : JobSubmission?
   rescale_workers : Array[String]?
   rescale_resume : Bool?
-  parallelism : Int?
-  rescale_parallelism : Int?
+  parallelism : Int32?
+  rescale_parallelism : Int32?
   graph_update : JobSubmission?
   authority : DriverAuthoritySnapshot?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Async durable state for one submitted Job. It is intentionally separate
@@ -38,13 +39,13 @@ pub struct DriverStore {
   mut paused : Bool
   mut rescale_workers : Array[String]?
   mut rescale_resume : Bool
-  mut parallelism : Int
-  mut rescale_parallelism : Int?
+  mut parallelism : Int32
+  mut rescale_parallelism : Int32?
   mut graph_update : JobSubmission?
   inputs : Array[Event]
   mut event_index : Map[@causal.EventId, Event]
   mut retired : Array[@causal.EventRange]
-  maximum_events : Int
+  maximum_events : Int32
   write_lock : @async_runtime.Mutex
 }
 
@@ -381,9 +382,9 @@ fn DriverStore::install_entry(
 ///|
 pub async fn DriverStore::open(
   path : String,
-  registry? : OperatorRegistry = OperatorRegistry::builtins(),
+  registry~ : OperatorRegistry = OperatorRegistry::builtins(),
   maximum_bytes? : Int64,
-  maximum_events? : Int = 100000,
+  maximum_events~ : Int32 = 100000,
 ) -> DriverStore raise ApiError {
   if path.is_empty() {
     raise ApiError::Cluster("Driver store path is empty")
@@ -988,3 +989,15 @@ pub async fn DriverStore::handle(
     error => Err(@debug.to_string(error))
   }
 }
+
+///|
+pub extend DriverJournalEntry with Debug::{to_repr}
+
+///|
+pub extend DriverJournalEntry with Eq::{not_equal, equal}
+
+///|
+pub extend DriverJournalEntry with ToJson::{to_json}
+
+///|
+pub extend DriverJournalEntry with FromJson::{from_json}

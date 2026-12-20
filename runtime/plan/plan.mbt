@@ -1,40 +1,43 @@
 ///|
 /// Errors raised while constructing a deterministic job topology.
+#derive(Debug, Eq)
 pub(all) suberror PlanError {
   EmptyJobId
   EmptyOperatorId
   EmptyWorkerId
   DuplicateWorker(String)
-  InvalidPartitionCount(Int)
-  InvalidPartition(Int)
+  InvalidPartitionCount(Int32)
+  InvalidPartition(Int32)
   InvalidOffset(Int64)
-  InvalidExchangeRoute(source~ : Int, target~ : Int)
-  MissingExchangeRoute(source~ : Int, target~ : Int)
-} derive(Debug, Eq)
+  InvalidExchangeRoute(source~ : Int32, target~ : Int32)
+  MissingExchangeRoute(source~ : Int32, target~ : Int32)
+}
 
 ///|
 /// A deterministic source partition lease before an assignment epoch is
 /// installed by the Coordinator control plane.
+#derive(Debug, Eq)
 pub(all) struct PartitionPlan {
-  partition : Int
+  partition : Int32
   worker_id : String
   start_offset : Int64
-} derive(Debug, Eq)
+}
 
 ///|
-pub fn PartitionPlan::partition(self : PartitionPlan) -> Int {
+pub fn PartitionPlan::partition(self : PartitionPlan) -> Int32 {
   self.partition
 }
 
 ///|
 /// Result of routing one input key through a JobSpec.
+#derive(Debug, Eq)
 pub(all) struct RouteTarget {
-  partition : Int
+  partition : Int32
   worker_id : String
-} derive(Debug, Eq)
+}
 
 ///|
-pub fn RouteTarget::partition(self : RouteTarget) -> Int {
+pub fn RouteTarget::partition(self : RouteTarget) -> Int32 {
   self.partition
 }
 
@@ -56,15 +59,16 @@ pub fn PartitionPlan::start_offset(self : PartitionPlan) -> Int64 {
 ///|
 /// One explicit cross-partition route. Routes are data, not implicit remote
 /// state access, so a job can be audited before any Worker is started.
+#derive(Debug, Eq, Compare, Hash, ToJson, FromJson)
 pub(all) struct ExchangeRoute {
-  source_partition : Int
-  target_partition : Int
-} derive(Debug, Eq, Compare, Hash, ToJson, FromJson)
+  source_partition : Int32
+  target_partition : Int32
+}
 
 ///|
 pub fn ExchangeRoute::new(
-  source_partition : Int,
-  target_partition : Int,
+  source_partition : Int32,
+  target_partition : Int32,
 ) -> ExchangeRoute raise PlanError {
   if source_partition < 0 ||
     target_partition < 0 ||
@@ -78,34 +82,35 @@ pub fn ExchangeRoute::new(
 }
 
 ///|
-pub fn ExchangeRoute::source_partition(self : ExchangeRoute) -> Int {
+pub fn ExchangeRoute::source_partition(self : ExchangeRoute) -> Int32 {
   self.source_partition
 }
 
 ///|
-pub fn ExchangeRoute::target_partition(self : ExchangeRoute) -> Int {
+pub fn ExchangeRoute::target_partition(self : ExchangeRoute) -> Int32 {
   self.target_partition
 }
 
 ///|
 /// The pure, deterministic part of a distributed job plan.
+#derive(Debug, Eq)
 pub(all) struct JobSpec {
   job_id : String
   operator_id : String
-  partition_count : Int
-  parallelism : Int
+  partition_count : Int32
+  parallelism : Int32
   workers : ReadOnlyArray[String]
   routes : ReadOnlyArray[ExchangeRoute]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn JobSpec::new(
   job_id : String,
   operator_id : String,
-  partition_count : Int,
+  partition_count : Int32,
   worker_ids : ArrayView[String],
   routes : ArrayView[ExchangeRoute],
-  parallelism? : Int = partition_count,
+  parallelism~ : Int32 = partition_count,
 ) -> JobSpec raise PlanError {
   if job_id.is_empty() {
     raise PlanError::EmptyJobId
@@ -172,12 +177,12 @@ pub fn JobSpec::operator_id(self : JobSpec) -> String {
 }
 
 ///|
-pub fn JobSpec::partition_count(self : JobSpec) -> Int {
+pub fn JobSpec::partition_count(self : JobSpec) -> Int32 {
   self.partition_count
 }
 
 ///|
-pub fn JobSpec::parallelism(self : JobSpec) -> Int {
+pub fn JobSpec::parallelism(self : JobSpec) -> Int32 {
   self.parallelism
 }
 
@@ -194,7 +199,7 @@ pub fn JobSpec::routes(self : JobSpec) -> ArrayView[ExchangeRoute] {
 ///|
 pub fn JobSpec::owner(
   self : JobSpec,
-  partition : Int,
+  partition : Int32,
 ) -> String raise PlanError {
   if partition < 0 || partition >= self.partition_count {
     raise PlanError::InvalidPartition(partition)
@@ -204,15 +209,15 @@ pub fn JobSpec::owner(
 
 ///|
 /// Stable FNV-1a routing. This is a placement function, not a security hash.
-pub fn JobSpec::partition_for_key(self : JobSpec, key : String) -> Int {
+pub fn JobSpec::partition_for_key(self : JobSpec, key : String) -> Int32 {
   key_partition(key, self.partition_count)
 }
 
 ///|
 /// Stable key placement shared by the planner and graph stage admission.
 /// `partition_count` must be positive, as validated by JobSpec/TaskGraphConfig.
-pub fn key_partition(key : String, partition_count : Int) -> Int {
-  let mut hash : UInt = 2166136261U
+pub fn key_partition(key : String, partition_count : Int32) -> Int32 {
+  let mut hash : UInt32 = 2166136261U
   for byte in @utf8.encode(key) {
     hash = (hash ^ byte.to_int().reinterpret_as_uint()) * 16777619U
   }
@@ -240,7 +245,7 @@ pub fn JobSpec::route_event(
 /// Return all explicitly declared targets for one source partition.
 pub fn JobSpec::exchange_targets(
   self : JobSpec,
-  source_partition : Int,
+  source_partition : Int32,
 ) -> Array[RouteTarget] raise PlanError {
   if source_partition < 0 || source_partition >= self.partition_count {
     raise PlanError::InvalidPartition(source_partition)
@@ -256,7 +261,7 @@ pub fn JobSpec::exchange_targets(
         self.workers.length()],
       }
     })
-    .view()
+    .exact_view()
     .to_owned()
   targets.sort_by((left, right) => left.partition.compare(right.partition))
   targets
@@ -265,7 +270,7 @@ pub fn JobSpec::exchange_targets(
 ///|
 pub fn JobSpec::plan_partitions(
   self : JobSpec,
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> Array[PartitionPlan] raise PlanError {
   if start_offset < 0L {
     raise PlanError::InvalidOffset(start_offset)
@@ -284,8 +289,8 @@ pub fn JobSpec::plan_partitions(
 ///|
 fn JobSpec::has_route(
   self : JobSpec,
-  source_partition : Int,
-  target_partition : Int,
+  source_partition : Int32,
+  target_partition : Int32,
 ) -> Bool {
   self.routes.any(route => {
     route.source_partition() == source_partition &&
@@ -297,10 +302,10 @@ fn JobSpec::has_route(
 fn stable_delta_id(
   job_id : String,
   operator_id : String,
-  source_partition : Int,
-  source_epoch : Int,
-  target_partition : Int,
-  target_epoch : Int,
+  source_partition : Int32,
+  source_epoch : Int32,
+  target_partition : Int32,
+  target_epoch : Int32,
   events : ArrayView[@protocol.EventRecord],
 ) -> String {
   let material = job_id +
@@ -328,10 +333,10 @@ fn stable_delta_id(
 /// must be declared in the job topology before data can cross partitions.
 pub fn JobSpec::delta(
   self : JobSpec,
-  source_partition : Int,
-  source_epoch : Int,
-  target_partition : Int,
-  target_epoch : Int,
+  source_partition : Int32,
+  source_epoch : Int32,
+  target_partition : Int32,
+  target_epoch : Int32,
   events : ArrayView[@protocol.EventRecord],
 ) -> @protocol.DeltaBatch raise PlanError {
   if source_partition < 0 || source_partition >= self.partition_count {
@@ -383,9 +388,9 @@ pub fn JobSpec::delta(
 /// returned order is deterministic by target partition.
 pub fn JobSpec::route_batch(
   self : JobSpec,
-  source_partition : Int,
-  source_epoch : Int,
-  target_epoch : Int,
+  source_partition : Int32,
+  source_epoch : Int32,
+  target_epoch : Int32,
   events : ArrayView[@protocol.EventRecord],
 ) -> Array[@protocol.DeltaBatch] raise PlanError {
   let targets = self.exchange_targets(source_partition)
@@ -403,3 +408,45 @@ pub fn JobSpec::route_batch(
   }
   result
 }
+
+///|
+pub extend PlanError with Debug::{to_repr}
+
+///|
+pub extend PlanError with Eq::{not_equal, equal}
+
+///|
+pub extend PartitionPlan with Debug::{to_repr}
+
+///|
+pub extend PartitionPlan with Eq::{not_equal, equal}
+
+///|
+pub extend RouteTarget with Debug::{to_repr}
+
+///|
+pub extend RouteTarget with Eq::{not_equal, equal}
+
+///|
+pub extend ExchangeRoute with Debug::{to_repr}
+
+///|
+pub extend ExchangeRoute with Eq::{not_equal, equal}
+
+///|
+pub extend ExchangeRoute with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+
+///|
+pub extend ExchangeRoute with Hash::{hash, hash_combine}
+
+///|
+pub extend ExchangeRoute with ToJson::{to_json}
+
+///|
+pub extend ExchangeRoute with FromJson::{from_json}
+
+///|
+pub extend JobSpec with Debug::{to_repr}
+
+///|
+pub extend JobSpec with Eq::{not_equal, equal}

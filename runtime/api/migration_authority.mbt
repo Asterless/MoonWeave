@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct MigrationAuthoritySnapshot {
   intent : NodeMigrationIntent
   bundle : @runtime.WorkerMigration?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 async fn SourceBackedExecution::migration_authority(
@@ -88,3 +89,15 @@ async fn restore_migration_authority(
     error => raise driver_error("restore migration authority", error)
   }
 }
+
+///|
+pub extend MigrationAuthoritySnapshot with Debug::{to_repr}
+
+///|
+pub extend MigrationAuthoritySnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend MigrationAuthoritySnapshot with ToJson::{to_json}
+
+///|
+pub extend MigrationAuthoritySnapshot with FromJson::{from_json}

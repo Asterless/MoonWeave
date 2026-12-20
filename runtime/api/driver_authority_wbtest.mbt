@@ -1,7 +1,7 @@
 ///|
 async test "Driver authority replaces unconfirmed inputs and preserves retirement and rescale" {
   let root = @fs.tmpdir(prefix="moonweave-driver-authority")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let submission = JobDefinition::new("authority", OperatorRef::keyed_sum())
     .with_partition_count(4)
     .with_parallelism(2)

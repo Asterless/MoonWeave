@@ -22,8 +22,8 @@ async fn send_pending_deltas(
   outbound : @protocol.FrameBuilder,
   pending : Array[@protocol.DeltaBatch],
   sent_ids : Map[String, Bool],
-  maximum_frame_bytes : Int,
-) -> Int raise FrameIoError {
+  maximum_frame_bytes : Int32,
+) -> Int32 raise FrameIoError {
   let mut sent = 0
   while !pending.is_empty() {
     let delta = pending[0]
@@ -56,10 +56,10 @@ pub async fn run_managed_exchange_outbox(
   control : @control.CoordinatorState,
   worker_id : String,
   session_id : String,
-  partition : Int,
+  partition : Int32,
   outbox : ExchangeOutbox,
-  poll_interval_ms? : Int = 10,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  poll_interval_ms~ : Int32 = 10,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> ExchangeRunSummary raise FrameIoError {
   if poll_interval_ms <= 0 {

@@ -1,13 +1,14 @@
 ///|
 /// One append-only outbox command. A `put` records the Delta payload; an `ack`
 /// records that the target Worker durably admitted it.
+#derive(Debug, Eq, ToJson, FromJson)
 struct DurableOutboxEntry {
-  version : Int
+  version : Int32
   kind : String
   delta_id : String
   delta : @protocol.DeltaBatch?
   delta_digest : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn durable_outbox_key(delta_id : String) -> String {
@@ -15,7 +16,7 @@ fn durable_outbox_key(delta_id : String) -> String {
 }
 
 ///|
-fn outbox_copy_json(value : Json, normalize_numbers? : Bool = false) -> Json {
+fn outbox_copy_json(value : Json, normalize_numbers~ : Bool = false) -> Json {
   match value {
     Object(fields) => {
       let keys = fields.keys().to_array()
@@ -86,7 +87,7 @@ fn validate_durable_digest(digest : String) -> Unit raise DurableOutboxError {
     raise DurableOutboxError::Malformed
   }
   for character in digest[6:] {
-    if !(character is ('0'..='9' | 'a'..='f')) {
+    if !(character is ('0'..<='9' | 'a'..<='f')) {
       raise DurableOutboxError::Malformed
     }
   }
@@ -235,3 +236,15 @@ fn apply_durable_outbox_entry(
     _ => raise DurableOutboxError::Malformed
   }
 }
+
+///|
+pub extend DurableOutboxEntry with Debug::{to_repr}
+
+///|
+pub extend DurableOutboxEntry with Eq::{not_equal, equal}
+
+///|
+pub extend DurableOutboxEntry with ToJson::{to_json}
+
+///|
+pub extend DurableOutboxEntry with FromJson::{from_json}

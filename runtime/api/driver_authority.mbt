@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct DriverAuthoritySnapshot {
   submission : JobSubmission
   phase : JobRunPhase
@@ -9,10 +10,10 @@ struct DriverAuthoritySnapshot {
   failure : String?
   rescale_workers : Array[String]?
   rescale_resume : Bool
-  parallelism : Int
-  rescale_parallelism : Int?
+  parallelism : Int32
+  rescale_parallelism : Int32?
   graph_update : JobSubmission?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn DriverStore::authority_snapshot(
@@ -139,3 +140,15 @@ async fn DriverStore::replace_authority_snapshot(
   }
   self.install_authority_snapshot(snapshot)
 }
+
+///|
+pub extend DriverAuthoritySnapshot with Debug::{to_repr}
+
+///|
+pub extend DriverAuthoritySnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend DriverAuthoritySnapshot with ToJson::{to_json}
+
+///|
+pub extend DriverAuthoritySnapshot with FromJson::{from_json}

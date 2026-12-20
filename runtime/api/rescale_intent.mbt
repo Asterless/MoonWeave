@@ -2,7 +2,7 @@
 async fn DriverStore::begin_rescale(
   self : DriverStore,
   workers : Array[String],
-  parallelism? : Int,
+  parallelism? : Int32,
 ) -> Unit raise ApiError {
   self.write_lock.acquire() catch {
     error => raise driver_error("lock rescale intent", error)

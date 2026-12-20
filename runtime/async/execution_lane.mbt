@@ -3,7 +3,7 @@
 /// sessions can wait concurrently; durable admission and operator evaluation
 /// enter this slot before advancing a shard. Different slots run independently.
 pub struct ExecutionLane {
-  id : Int
+  id : Int32
   mutex : @async.Mutex
   mut admissions : Int64
 }
@@ -15,7 +15,7 @@ pub struct ExecutionPermit {
 }
 
 ///|
-pub fn ExecutionLane::new(id : Int) -> ExecutionLane raise FrameIoError {
+pub fn ExecutionLane::new(id : Int32) -> ExecutionLane raise FrameIoError {
   if id < 0 {
     raise FrameIoError::Handler("negative execution slot")
   }
@@ -23,7 +23,7 @@ pub fn ExecutionLane::new(id : Int) -> ExecutionLane raise FrameIoError {
 }
 
 ///|
-pub fn ExecutionLane::id(self : ExecutionLane) -> Int {
+pub fn ExecutionLane::id(self : ExecutionLane) -> Int32 {
   self.id
 }
 

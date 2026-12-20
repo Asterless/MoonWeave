@@ -19,25 +19,25 @@ import {
 // Values
 pub async fn commit_worker_migration(CoordinatorStore, JobStore, WorkerMigration, reconcile_path? : String) -> Unit raise WorkerMigrationError
 
-pub async fn coordinator_handshake(@socket.Tcp, String, String, String, String, assignment? : @protocol.AssignmentSpec, maximum_frame_bytes? : Int, auth_token? : String) -> (@protocol.CoordinatorSession, @protocol.FrameBuilder) raise FrameIoError
+pub async fn coordinator_handshake(@socket.Tcp, String, String, String, String, assignment? : @protocol.AssignmentSpec, maximum_frame_bytes? : Int32, auth_token? : String) -> (@protocol.CoordinatorSession, @protocol.FrameBuilder) raise FrameIoError
 
-pub async fn coordinator_handshake_after_hello(@socket.Tcp, @protocol.Frame, String, String, String, String, assignment? : @protocol.AssignmentSpec, maximum_frame_bytes? : Int, auth_token? : String) -> (@protocol.CoordinatorSession, @protocol.FrameBuilder) raise FrameIoError
+pub async fn coordinator_handshake_after_hello(@socket.Tcp, @protocol.Frame, String, String, String, String, assignment? : @protocol.AssignmentSpec, maximum_frame_bytes? : Int32, auth_token? : String) -> (@protocol.CoordinatorSession, @protocol.FrameBuilder) raise FrameIoError
 
-pub async fn coordinator_send_batch(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, @protocol.EventBatch, Int64, maximum_frame_bytes? : Int) -> Unit raise FrameIoError
+pub async fn coordinator_send_batch(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, @protocol.EventBatch, Int64, maximum_frame_bytes? : Int32) -> Unit raise FrameIoError
 
-pub async fn coordinator_send_delta(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, @protocol.DeltaBatch, Int64, maximum_frame_bytes? : Int) -> String raise FrameIoError
+pub async fn coordinator_send_delta(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, @protocol.DeltaBatch, Int64, maximum_frame_bytes? : Int32) -> String raise FrameIoError
 
-pub async fn coordinator_send_probe(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, @protocol.Probe, maximum_frame_bytes? : Int) -> Unit raise FrameIoError
+pub async fn coordinator_send_probe(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, @protocol.Probe, maximum_frame_bytes? : Int32) -> Unit raise FrameIoError
 
-pub async fn coordinator_send_seal(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, @protocol.Seal, maximum_frame_bytes? : Int) -> Unit raise FrameIoError
+pub async fn coordinator_send_seal(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, @protocol.Seal, maximum_frame_bytes? : Int32) -> Unit raise FrameIoError
 
-pub async fn coordinator_send_watermark(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, Int, Int, Int64, maximum_frame_bytes? : Int) -> Unit raise FrameIoError
+pub async fn coordinator_send_watermark(@socket.Tcp, @protocol.CoordinatorSession, @protocol.FrameBuilder, Int32, Int32, Int64, maximum_frame_bytes? : Int32) -> Unit raise FrameIoError
 
 pub async fn migrated_task_id(String) -> String? raise WorkerMigrationError
 
-pub async fn[R : @io.Reader] read_frame(R, maximum_frame_bytes? : Int) -> @protocol.Frame raise FrameIoError
+pub async fn[R : @io.Reader] read_frame(R, maximum_frame_bytes? : Int32) -> @protocol.Frame raise FrameIoError
 
-pub async fn[R : @io.Reader] read_optional_frame(R, maximum_frame_bytes? : Int) -> @protocol.Frame?
+pub async fn[R : @io.Reader] read_optional_frame(R, maximum_frame_bytes? : Int32) -> @protocol.Frame?
 
 pub async fn reconcile_job_coordinator(CoordinatorStore, JobStore, reconcile_path? : String, replay_only? : Bool) -> ReconciliationSummary raise ReconciliationError
 
@@ -47,78 +47,87 @@ pub async fn resolve_worker_storage_paths(String, String?, String?, String?) -> 
 
 pub async fn[X, Y] retry_transport(async () -> X, async (X) -> Y raise FrameIoError, RetryPolicy) -> Y raise FrameIoError
 
-pub async fn run_coordinator(@socket.Tcp, String, String, String, String, @protocol.AssignmentSpec, Array[@protocol.EventBatch], maximum_frame_bytes? : Int, auth_token? : String) -> CoordinatorRunSummary raise FrameIoError
+pub async fn run_coordinator(@socket.Tcp, String, String, String, String, @protocol.AssignmentSpec, Array[@protocol.EventBatch], maximum_frame_bytes? : Int32, auth_token? : String) -> CoordinatorRunSummary raise FrameIoError
 
-pub async fn run_durable_job_supervisor(@socket.TcpServer, CoordinatorStore, JobStore, Array[SupervisorWork], maximum_frame_bytes? : Int, drain_timeout_ms? : Int, output_manifest? : JobOutputManifest, reconcile_path? : String, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
+pub async fn run_durable_job_supervisor(@socket.TcpServer, CoordinatorStore, JobStore, Array[SupervisorWork], maximum_frame_bytes? : Int32, drain_timeout_ms? : Int32, output_manifest? : JobOutputManifest, reconcile_path? : String, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
 
 pub async fn run_durable_liveness_scan(CoordinatorStore, Int64, LivenessPolicy, job_store? : JobStore) -> Array[String] raise FrameIoError
 
-pub async fn run_durable_managed_coordinator(@socket.Tcp, CoordinatorStore, String, String, Int, Array[@protocol.EventBatch], maximum_frame_bytes? : Int, probe? : @protocol.Probe, auth_token? : String) -> CoordinatorRunSummary raise FrameIoError
+pub async fn run_durable_managed_coordinator(@socket.Tcp, CoordinatorStore, String, String, Int32, Array[@protocol.EventBatch], maximum_frame_bytes? : Int32, probe? : @protocol.Probe, auth_token? : String) -> CoordinatorRunSummary raise FrameIoError
 
-pub async fn run_durable_supervisor(@socket.TcpServer, CoordinatorStore, Array[SupervisorWork], maximum_frame_bytes? : Int, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
+pub async fn run_durable_supervisor(@socket.TcpServer, CoordinatorStore, Array[SupervisorWork], maximum_frame_bytes? : Int32, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
 
-pub async fn run_durable_supervisor_with_retry(@socket.TcpServer, CoordinatorStore, Array[SupervisorWork], RetryPolicy, maximum_frame_bytes? : Int, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
+pub async fn run_durable_supervisor_with_retry(@socket.TcpServer, CoordinatorStore, Array[SupervisorWork], RetryPolicy, maximum_frame_bytes? : Int32, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
 
-pub async fn run_job_supervisor(@socket.TcpServer, @control.CoordinatorState, JobStore, Array[SupervisorWork], maximum_frame_bytes? : Int, drain_timeout_ms? : Int, output_manifest? : JobOutputManifest, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
+pub async fn run_job_supervisor(@socket.TcpServer, @control.CoordinatorState, JobStore, Array[SupervisorWork], maximum_frame_bytes? : Int32, drain_timeout_ms? : Int32, output_manifest? : JobOutputManifest, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
 
-pub async fn run_live_source_supervisor(@socket.TcpServer, SourceBackedJob, maximum_frame_bytes? : Int, poll_interval_ms? : Int, drain_timeout_ms? : Int, output_manifest? : JobOutputManifest, reconnect_attempts? : Int, reconnect_backoff_ms? : Int, reconnect_timeout_ms? : Int, auth_token? : String) -> LiveSupervisorSummary raise FrameIoError
+pub async fn run_live_source_supervisor(@socket.TcpServer, SourceBackedJob, maximum_frame_bytes? : Int32, poll_interval_ms? : Int32, drain_timeout_ms? : Int32, output_manifest? : JobOutputManifest, reconnect_attempts? : Int32, reconnect_backoff_ms? : Int32, reconnect_timeout_ms? : Int32, auth_token? : String) -> LiveSupervisorSummary raise FrameIoError
 
 pub async fn run_liveness_scan(@control.CoordinatorState, CoordinatorStore?, Int64, LivenessPolicy, job_store? : JobStore) -> Array[String] raise FrameIoError
 
 pub async fn run_liveness_watchdog(@control.CoordinatorState, CoordinatorStore?, LivenessPolicy, job_store? : JobStore) -> Unit raise FrameIoError
 
-pub async fn run_managed_coordinator(@socket.Tcp, @control.CoordinatorState, String, String, Int, Array[@protocol.EventBatch], maximum_frame_bytes? : Int, probe? : @protocol.Probe, auth_token? : String) -> CoordinatorRunSummary raise FrameIoError
+pub async fn run_managed_coordinator(@socket.Tcp, @control.CoordinatorState, String, String, Int32, Array[@protocol.EventBatch], maximum_frame_bytes? : Int32, probe? : @protocol.Probe, auth_token? : String) -> CoordinatorRunSummary raise FrameIoError
 
-pub async fn run_managed_durable_exchange_outbox(@socket.Tcp, @control.CoordinatorState, String, String, Int, DurableExchangeOutbox, poll_interval_ms? : Int, maximum_frame_bytes? : Int, auth_token? : String) -> ExchangeRunSummary raise FrameIoError
+pub async fn run_managed_durable_exchange_outbox(@socket.Tcp, @control.CoordinatorState, String, String, Int32, DurableExchangeOutbox, poll_interval_ms? : Int32, maximum_frame_bytes? : Int32, auth_token? : String) -> ExchangeRunSummary raise FrameIoError
 
-pub async fn run_managed_exchange(@socket.Tcp, @control.CoordinatorState, String, String, Int, Array[@protocol.DeltaBatch], maximum_frame_bytes? : Int, auth_token? : String) -> ExchangeRunSummary raise FrameIoError
+pub async fn run_managed_exchange(@socket.Tcp, @control.CoordinatorState, String, String, Int32, Array[@protocol.DeltaBatch], maximum_frame_bytes? : Int32, auth_token? : String) -> ExchangeRunSummary raise FrameIoError
 
-pub async fn run_managed_exchange_outbox(@socket.Tcp, @control.CoordinatorState, String, String, Int, ExchangeOutbox, poll_interval_ms? : Int, maximum_frame_bytes? : Int, auth_token? : String) -> ExchangeRunSummary raise FrameIoError
+pub async fn run_managed_exchange_outbox(@socket.Tcp, @control.CoordinatorState, String, String, Int32, ExchangeOutbox, poll_interval_ms? : Int32, maximum_frame_bytes? : Int32, auth_token? : String) -> ExchangeRunSummary raise FrameIoError
 
-pub async fn run_supervisor(@socket.TcpServer, @control.CoordinatorState, Array[SupervisorWork], maximum_frame_bytes? : Int, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
+pub async fn run_supervisor(@socket.TcpServer, @control.CoordinatorState, Array[SupervisorWork], maximum_frame_bytes? : Int32, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
 
-pub async fn run_supervisor_with_retry(@socket.TcpServer, @control.CoordinatorState, Array[SupervisorWork], RetryPolicy, maximum_frame_bytes? : Int, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
+pub async fn run_supervisor_with_retry(@socket.TcpServer, @control.CoordinatorState, Array[SupervisorWork], RetryPolicy, maximum_frame_bytes? : Int32, auth_token? : String) -> SupervisorRunSummary raise FrameIoError
 
-pub async fn run_worker(@socket.Tcp, String, String, String, String, Array[String], String, (@protocol.EventBatch) -> Unit raise, checkpoint_path? : String, maximum_frame_bytes? : Int, initial_credit_events? : Int64, initial_credit_bytes? : Int64, heartbeat_interval_ms? : Int, delta_handler? : (@protocol.DeltaBatch) -> Unit raise, delta_wal_path? : String, requested_partition? : Int, auth_token? : String) -> WorkerRunSummary raise FrameIoError
+pub async fn run_worker(@socket.Tcp, String, String, String, String, Array[String], String, (@protocol.EventBatch) -> Unit raise, checkpoint_path? : String, maximum_frame_bytes? : Int32, initial_credit_events? : Int64, initial_credit_bytes? : Int64, heartbeat_interval_ms? : Int32, delta_handler? : (@protocol.DeltaBatch) -> Unit raise, delta_wal_path? : String, requested_partition? : Int32, auth_token? : String) -> WorkerRunSummary raise FrameIoError
 
-pub async fn run_worker_task(@socket.Tcp, String, String, String, String, Array[String], String, @task.Task, (@task.TaskOutput) -> Unit raise, checkpoint_path? : String, maximum_frame_bytes? : Int, initial_credit_events? : Int64, initial_credit_bytes? : Int64, heartbeat_interval_ms? : Int, delta_wal_path? : String, output_log_path? : String, dynamic_assignment? : Bool, auth_token? : String, job_id? : String, output_delivery? : async (TaskOutputRecord) -> Unit, output_consumer_checkpoint_prefix? : String, output_consumer_id? : String, storage_budget_bytes? : Int64, execution_lane? : ExecutionLane) -> WorkerRunSummary raise FrameIoError
+pub async fn run_worker_task(@socket.Tcp, String, String, String, String, Array[String], String, @task.Task, (@task.TaskOutput) -> Unit raise, checkpoint_path? : String, maximum_frame_bytes? : Int32, initial_credit_events? : Int64, initial_credit_bytes? : Int64, heartbeat_interval_ms? : Int32, delta_wal_path? : String, output_log_path? : String, dynamic_assignment? : Bool, auth_token? : String, job_id? : String, output_delivery? : async (TaskOutputRecord) -> Unit, output_consumer_checkpoint_prefix? : String, output_consumer_id? : String, storage_budget_bytes? : Int64, execution_lane? : ExecutionLane) -> WorkerRunSummary raise FrameIoError
 
-pub async fn run_worker_task_set(Array[WorkerTaskWork], (String, Int, @task.TaskOutput) -> Unit raise) -> WorkerTaskSetSummary raise FrameIoError
+pub async fn run_worker_task_set(Array[WorkerTaskWork], (String, Int32, @task.TaskOutput) -> Unit raise) -> WorkerTaskSetSummary raise FrameIoError
 
-pub async fn serve_echo(@socket.Tcp, maximum_frame_bytes? : Int) -> Unit raise FrameIoError
+pub async fn serve_echo(@socket.Tcp, maximum_frame_bytes? : Int32) -> Unit raise FrameIoError
 
 pub fn task_snapshot_digest(@task.TaskSnapshot) -> String
 
-pub async fn validate_migration_target(String, String, String, String, String, Int, String) -> Unit raise WorkerMigrationError
+pub async fn validate_migration_target(String, String, String, String, String, Int32, String) -> Unit raise WorkerMigrationError
 
-pub async fn worker_handshake(@socket.Tcp, String, String, String, String, Array[String], maximum_frame_bytes? : Int, requested_partition? : Int, auth_token? : String, job_id? : String) -> (@protocol.WorkerSession, @protocol.FrameBuilder) raise FrameIoError
+pub async fn worker_handshake(@socket.Tcp, String, String, String, String, Array[String], maximum_frame_bytes? : Int32, requested_partition? : Int32, auth_token? : String, job_id? : String) -> (@protocol.WorkerSession, @protocol.FrameBuilder) raise FrameIoError
 
-pub async fn[W : @io.Writer] write_frame(W, @protocol.Frame, maximum_frame_bytes? : Int) -> Unit raise FrameIoError
+pub async fn[W : @io.Writer] write_frame(W, @protocol.Frame, maximum_frame_bytes? : Int32) -> Unit raise FrameIoError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CheckpointError {
   EmptyPath
   InvalidField
   Malformed
   Io(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn CheckpointError::equal(Self, Self) -> Bool
+pub fn CheckpointError::not_equal(Self, Self) -> Bool
+pub fn CheckpointError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror CoordinatorHaError {
-  InvalidReplicaCount(Int)
-  InvalidQuorum(Int)
+  InvalidReplicaCount(Int32)
+  InvalidQuorum(Int32)
   EmptyReplicaId
   DuplicateReplica(String)
   DuplicatePath(String)
-  NoQuorum(required~ : Int, available~ : Int)
+  NoQuorum(required~ : Int32, available~ : Int32)
   Closed
-  Replica(index~ : Int, reason~ : String)
+  Replica(index~ : Int32, reason~ : String)
   Store(CoordinatorStoreError)
-} derive(Eq, @debug.Debug)
+}
+pub fn CoordinatorHaError::equal(Self, Self) -> Bool
+pub fn CoordinatorHaError::not_equal(Self, Self) -> Bool
+pub fn CoordinatorHaError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror CoordinatorHaNodeError {
   InvalidCluster
   InvalidNode
-  InvalidReplicaCount(Int)
+  InvalidReplicaCount(Int32)
   DuplicateNode(String)
   InvalidLease(Int64)
   Io(String)
@@ -127,41 +136,53 @@ pub(all) suberror CoordinatorHaNodeError {
   Closed
   NotLeader(expected~ : String, actual~ : String)
   StaleTerm(expected~ : Int64, actual~ : Int64)
-  NoQuorum(required~ : Int, available~ : Int)
+  NoQuorum(required~ : Int32, available~ : Int32)
   CommandMissing(Int64)
   CommandGap(expected~ : Int64, actual~ : Int64)
-} derive(Eq, @debug.Debug)
+}
+pub fn CoordinatorHaNodeError::equal(Self, Self) -> Bool
+pub fn CoordinatorHaNodeError::not_equal(Self, Self) -> Bool
+pub fn CoordinatorHaNodeError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror CoordinatorStoreError {
   EmptyPath
   InvalidJournalOffset(Int64)
   InvalidJournalGeneration(Int64)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Io(String)
   Coordinator(@control.CoordinatorError)
   Protocol(@protocol.ProtocolError)
-} derive(Eq, @debug.Debug)
+}
+pub fn CoordinatorStoreError::equal(Self, Self) -> Bool
+pub fn CoordinatorStoreError::not_equal(Self, Self) -> Bool
+pub fn CoordinatorStoreError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror DurableOutboxError {
   EmptyPath
-  InvalidCapacity(Int)
-  InvalidAckedLimit(Int)
-  InvalidCompactionLimit(Int)
+  InvalidCapacity(Int32)
+  InvalidAckedLimit(Int32)
+  InvalidCompactionLimit(Int32)
   Closed
-  Full(Int)
-  AckRetentionLimitExceeded(limit~ : Int, actual~ : Int)
+  Full(Int32)
+  AckRetentionLimitExceeded(limit~ : Int32, actual~ : Int32)
   UnknownDelta(String)
   IdentityConflict(String)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Wal(WalError)
   Io(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn DurableOutboxError::equal(Self, Self) -> Bool
+pub fn DurableOutboxError::not_equal(Self, Self) -> Bool
+pub fn DurableOutboxError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror FrameIoError {
-  InvalidMaximumFrameBytes(Int)
-  FrameTooLarge(actual~ : Int, limit~ : Int)
+  InvalidMaximumFrameBytes(Int32)
+  FrameTooLarge(actual~ : Int32, limit~ : Int32)
   Io(String)
   Protocol(@protocol.ProtocolError)
   Session(@protocol.SessionError)
@@ -184,13 +205,17 @@ pub(all) suberror FrameIoError {
   UnknownDeltaAck(String)
   DeltaMismatch
   DrainMismatch
-  PendingEvents(Int)
-  StateLimitExceeded(limit~ : Int, actual~ : Int)
+  PendingEvents(Int32)
+  StateLimitExceeded(limit~ : Int32, actual~ : Int32)
   Reconciliation(ReconciliationError)
   JobOutputManifest(JobOutputManifestError)
   Handler(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn FrameIoError::equal(Self, Self) -> Bool
+pub fn FrameIoError::not_equal(Self, Self) -> Bool
+pub fn FrameIoError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror JobOutputManifestError {
   EmptyPath
   EmptyJobId
@@ -198,44 +223,52 @@ pub(all) suberror JobOutputManifestError {
   EmptyTaskId
   EmptyWorkerId
   EmptyConsumerId
-  InvalidPartition(Int)
-  InvalidPartitionCount(Int)
-  InvalidEpoch(Int)
+  InvalidPartition(Int32)
+  InvalidPartitionCount(Int32)
+  InvalidEpoch(Int32)
   InvalidSequence(Int64)
   InvalidDigest
   InvalidCertificate
-  InvalidProof(Int)
+  InvalidProof(Int32)
   InvalidQuery
   DigestMismatch
   NotComplete
   FrontierMismatch
-  UnknownPartition(Int)
-  MissingSummary(Int)
+  UnknownPartition(Int32)
+  MissingSummary(Int32)
   IdentityConflict(String)
   Job(@control.JobError)
   CursorRegression(String)
   CursorAhead(String)
-  RetentionNotSafe(Int)
-  DuplicatePartition(Int)
+  RetentionNotSafe(Int32)
+  DuplicatePartition(Int32)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Wal(WalError)
   OutputLog(OutputLogError)
-} derive(Eq, @debug.Debug)
+}
+pub fn JobOutputManifestError::equal(Self, Self) -> Bool
+pub fn JobOutputManifestError::not_equal(Self, Self) -> Bool
+pub fn JobOutputManifestError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror JobStoreError {
   EmptyPath
   InvalidJournalOffset(Int64)
   InvalidJournalGeneration(Int64)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Io(String)
   Job(@control.JobError)
   Wal(WalError)
-  PlanMismatch(Int)
+  PlanMismatch(Int32)
   AlreadyRunning
-} derive(Eq, @debug.Debug)
+}
+pub fn JobStoreError::equal(Self, Self) -> Bool
+pub fn JobStoreError::not_equal(Self, Self) -> Bool
+pub fn JobStoreError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror JsonLinesSinkError {
   EmptyPath
   Malformed
@@ -243,37 +276,49 @@ pub(all) suberror JsonLinesSinkError {
   Io(String)
   OutputLog(String)
   Consumer(String)
-  IndexLimit(Int)
-  RecordTooLarge(Int)
+  IndexLimit(Int32)
+  RecordTooLarge(Int32)
   Closed
-} derive(Eq, @debug.Debug)
+}
+pub fn JsonLinesSinkError::equal(Self, Self) -> Bool
+pub fn JsonLinesSinkError::not_equal(Self, Self) -> Bool
+pub fn JsonLinesSinkError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror NetworkHaError {
   InvalidConfig
   InvalidPeer(String)
   DuplicatePeer(String)
   Closed
   NotLeader(expected~ : String, actual~ : String)
-  NoQuorum(required~ : Int, available~ : Int)
+  NoQuorum(required~ : Int32, available~ : Int32)
   StaleTerm(expected~ : Int64, actual~ : Int64)
   CommitGap(expected~ : Int64, actual~ : Int64)
   Malformed
   Io(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn NetworkHaError::equal(Self, Self) -> Bool
+pub fn NetworkHaError::not_equal(Self, Self) -> Bool
+pub fn NetworkHaError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror OutboxError {
-  InvalidCapacity(Int)
+  InvalidCapacity(Int32)
   Closed(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn OutboxError::equal(Self, Self) -> Bool
+pub fn OutboxError::not_equal(Self, Self) -> Bool
+pub fn OutboxError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror OutputConsumerError {
   EmptyPath
   EmptyConsumerId
   EmptyTaskId
-  InvalidPartition(Int)
-  InvalidEpoch(Int)
-  InvalidBatchSize(Int)
-  InvalidCompactionLimit(Int)
+  InvalidPartition(Int32)
+  InvalidEpoch(Int32)
+  InvalidBatchSize(Int32)
+  InvalidCompactionLimit(Int32)
   PathConflict
   IdentityMismatch
   MissingOutput(Int64)
@@ -281,107 +326,135 @@ pub(all) suberror OutputConsumerError {
   SequenceGap(expected~ : Int64, actual~ : Int64)
   Busy
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Wal(WalError)
   Source(OutputLogError)
-} derive(Eq, @debug.Debug)
+}
+pub fn OutputConsumerError::equal(Self, Self) -> Bool
+pub fn OutputConsumerError::not_equal(Self, Self) -> Bool
+pub fn OutputConsumerError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror OutputLogError {
   EmptyPath
   EmptyTaskId
-  InvalidPartition(Int)
-  InvalidEpoch(Int)
+  InvalidPartition(Int32)
+  InvalidEpoch(Int32)
   InvalidSequence(Int64)
   SequenceGap(expected~ : Int64, actual~ : Int64)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   IdentityConflict(String)
   InvalidRetention(Int64)
   RetentionConflict(String)
   Wal(WalError)
   Io(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn OutputLogError::equal(Self, Self) -> Bool
+pub fn OutputLogError::not_equal(Self, Self) -> Bool
+pub fn OutputLogError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror ReconciliationError {
   EmptyPath
   PathConflict
   EmptyTransactionId
   EmptyJobId
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   IdentityMismatch
-  AssignmentMismatch(Int)
-  MissingAssignment(Int)
-  MissingPlan(Int)
-  CursorRegression(Int)
-  CursorConflict(Int)
-  EpochMismatch(Int)
-  PhaseConflict(Int)
+  AssignmentMismatch(Int32)
+  MissingAssignment(Int32)
+  MissingPlan(Int32)
+  CursorRegression(Int32)
+  CursorConflict(Int32)
+  EpochMismatch(Int32)
+  PhaseConflict(Int32)
   StaleIntent(String)
   UnknownTransaction(String)
   TransactionConflict(String)
   JobStore(JobStoreError)
   CoordinatorStore(CoordinatorStoreError)
   Wal(WalError)
-} derive(Eq, @debug.Debug)
+}
+pub fn ReconciliationError::equal(Self, Self) -> Bool
+pub fn ReconciliationError::not_equal(Self, Self) -> Bool
+pub fn ReconciliationError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror RetryError {
-  InvalidAttempts(Int)
-  InvalidBackoff(Int)
-  InvalidBackoffLimit(Int)
-} derive(Eq, @debug.Debug)
+  InvalidAttempts(Int32)
+  InvalidBackoff(Int32)
+  InvalidBackoffLimit(Int32)
+}
+pub fn RetryError::equal(Self, Self) -> Bool
+pub fn RetryError::not_equal(Self, Self) -> Bool
+pub fn RetryError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror SourceLogError {
   EmptyPath
-  InvalidPartition(Int)
+  InvalidPartition(Int32)
   InvalidOffset(Int64)
-  InvalidBatchSize(Int)
+  InvalidBatchSize(Int32)
   EmptySessionPrefix
   DuplicateWorkerConnection(String)
-  DuplicateOutbox(Int)
-  MissingOutbox(Int)
-  ClosedOutbox(Int)
-  StateLimitExceeded(limit~ : Int, actual~ : Int)
-  OffsetRetired(partition~ : Int, offset~ : Int64)
+  DuplicateOutbox(Int32)
+  MissingOutbox(Int32)
+  ClosedOutbox(Int32)
+  StateLimitExceeded(limit~ : Int32, actual~ : Int32)
+  OffsetRetired(partition~ : Int32, offset~ : Int64)
   OffsetGap(expected~ : Int64, actual~ : Int64)
   IdentityConflict(@causal.EventId)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Plan(@plan.PlanError)
   Protocol(@protocol.ProtocolError)
   DurableOutbox(DurableOutboxError)
   Wal(WalError)
   Io(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn SourceLogError::equal(Self, Self) -> Bool
+pub fn SourceLogError::not_equal(Self, Self) -> Bool
+pub fn SourceLogError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror SupervisorPlanError {
-  InvalidMaximumFrameBytes(Int)
+  InvalidMaximumFrameBytes(Int32)
   EmptyWorkerId
   EmptySessionId
-  InvalidPartition(Int)
+  InvalidPartition(Int32)
   DuplicateWorker(String)
-  DuplicatePartition(Int)
+  DuplicatePartition(Int32)
   DuplicateSession(String)
   DuplicateDelta(String)
   MissingCapability(worker~ : String, capability~ : String)
-} derive(Eq, @debug.Debug)
+}
+pub fn SupervisorPlanError::equal(Self, Self) -> Bool
+pub fn SupervisorPlanError::not_equal(Self, Self) -> Bool
+pub fn SupervisorPlanError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror WalError {
   EmptyPath
-  InvalidMaximumRecordBytes(Int)
+  InvalidMaximumRecordBytes(Int32)
   InvalidMaximumBytes(Int64)
-  RecordTooLarge(actual~ : Int, limit~ : Int)
+  RecordTooLarge(actual~ : Int32, limit~ : Int32)
   CapacityExceeded(limit~ : Int64, actual~ : Int64)
   InvalidRecordLength(position~ : Int64)
   CorruptMagic(position~ : Int64)
-  UnsupportedVersion(version~ : Int, position~ : Int64)
+  UnsupportedVersion(version~ : Int32, position~ : Int64)
   ChecksumMismatch(position~ : Int64)
   InvalidReplayOffset(Int64)
   Closed
   Failed
   Io(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn WalError::equal(Self, Self) -> Bool
+pub fn WalError::not_equal(Self, Self) -> Bool
+pub fn WalError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror WorkerMigrationError {
   InvalidIdentity
   PathConflict
@@ -392,40 +465,49 @@ pub(all) suberror WorkerMigrationError {
   OutputConflict
   TargetConflict
   MissingCheckpoint
-  InvalidMaximumBundleBytes(Int)
-  BundleTooLarge(actual~ : Int64, limit~ : Int)
+  InvalidMaximumBundleBytes(Int32)
+  BundleTooLarge(actual~ : Int64, limit~ : Int32)
   Io(String)
   Wal(WalError)
   Task(@task.TaskError)
   CoordinatorStore(CoordinatorStoreError)
   JobStore(JobStoreError)
   Reconciliation(ReconciliationError)
-} derive(Eq, @debug.Debug)
+}
+pub fn WorkerMigrationError::equal(Self, Self) -> Bool
+pub fn WorkerMigrationError::not_equal(Self, Self) -> Bool
+pub fn WorkerMigrationError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Checkpoint {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   wal_offset : Int64
   delta_wal_offset : Int64
   persisted_offset : Int64
   applied_offset : Int64
   frontier_digest : String
   state_schema : String
-  operator_state : Json?
+  operator_state : @json.Json?
   watermark : Int64?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn Checkpoint::applied_offset(Self) -> Int64
 pub fn Checkpoint::delta_wal_offset(Self) -> Int64
-pub fn Checkpoint::epoch(Self) -> Int
+pub fn Checkpoint::epoch(Self) -> Int32
+pub fn Checkpoint::equal(Self, Self) -> Bool
+pub fn Checkpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn Checkpoint::frontier_digest(Self) -> String
 pub async fn Checkpoint::load(String) -> Self? raise CheckpointError
-pub fn Checkpoint::new(Int, Int, Int64, Int64, Int64, String, delta_wal_offset? : Int64, state_schema~ : String, operator_state? : Json, watermark? : Int64) -> Self raise CheckpointError
-pub fn Checkpoint::operator_state(Self) -> Json?
-pub fn Checkpoint::partition(Self) -> Int
+pub fn Checkpoint::new(Int32, Int32, Int64, Int64, Int64, String, delta_wal_offset? : Int64, state_schema~ : String, operator_state? : @json.Json, watermark? : Int64) -> Self raise CheckpointError
+pub fn Checkpoint::not_equal(Self, Self) -> Bool
+pub fn Checkpoint::operator_state(Self) -> @json.Json?
+pub fn Checkpoint::partition(Self) -> Int32
 pub fn Checkpoint::persisted_offset(Self) -> Int64
 pub async fn Checkpoint::save(Self, String) -> Unit raise CheckpointError
 pub fn Checkpoint::state_schema(Self) -> String
+pub fn Checkpoint::to_json(Self) -> @json.Json
+pub fn Checkpoint::to_repr(Self) -> @debug.Repr
 pub fn Checkpoint::wal_offset(Self) -> Int64
 pub fn Checkpoint::watermark(Self) -> Int64
 
@@ -435,32 +517,50 @@ pub struct CoordinatorHa {
   configs : Array[CoordinatorReplicaConfig]
   stores : Array[CoordinatorStore]
   active : Array[Bool]
-  quorum : Int
-  mut leader : Int
+  quorum : Int32
+  mut leader : Int32
   mut closed : Bool
 }
-pub async fn CoordinatorHa::assign(Self, Int, String, start_offset? : Int64) -> @control.PartitionAssignment raise CoordinatorHaError
-pub fn CoordinatorHa::available_replicas(Self) -> Int
+pub async fn CoordinatorHa::assign(Self, Int32, String, start_offset? : Int64) -> @control.PartitionAssignment raise CoordinatorHaError
+pub fn CoordinatorHa::available_replicas(Self) -> Int32
 pub async fn CoordinatorHa::checkpoint(Self, compact? : Bool) -> Unit raise CoordinatorHaError
 pub fn CoordinatorHa::close(Self) -> Unit
 pub fn CoordinatorHa::cluster_id(Self) -> String
 pub fn CoordinatorHa::coordinator_id(Self) -> String
-pub fn CoordinatorHa::deactivate_replica(Self, Int) -> Unit raise CoordinatorHaError
+pub fn CoordinatorHa::deactivate_replica(Self, Int32) -> Unit raise CoordinatorHaError
 pub async fn CoordinatorHa::fence_and_reassign(Self, String, @protocol.Incarnation, String) -> Array[@control.PartitionAssignment] raise CoordinatorHaError
 pub fn CoordinatorHa::leader_id(Self) -> String raise CoordinatorHaError
-pub fn CoordinatorHa::leader_index(Self) -> Int raise CoordinatorHaError
-pub async fn CoordinatorHa::open(String, String, ArrayView[CoordinatorReplicaConfig], quorum? : Int, maximum_bytes? : Int64) -> Self raise CoordinatorHaError
-pub fn CoordinatorHa::quorum(Self) -> Int
-pub async fn CoordinatorHa::recover_replica(Self, Int, maximum_bytes? : Int64) -> Unit raise CoordinatorHaError
+pub fn CoordinatorHa::leader_index(Self) -> Int32 raise CoordinatorHaError
+pub async fn CoordinatorHa::open(String, String, ArrayView[CoordinatorReplicaConfig], quorum? : Int32, maximum_bytes? : Int64) -> Self raise CoordinatorHaError
+pub fn CoordinatorHa::quorum(Self) -> Int32
+pub async fn CoordinatorHa::recover_replica(Self, Int32, maximum_bytes? : Int64) -> Unit raise CoordinatorHaError
 pub async fn CoordinatorHa::register_worker(Self, String, @protocol.Incarnation, ArrayView[String]) -> @control.RegisterStatus raise CoordinatorHaError
 pub fn CoordinatorHa::snapshot(Self) -> @control.CoordinatorSnapshot raise CoordinatorHaError
 pub fn CoordinatorHa::statuses(Self) -> Array[CoordinatorReplicaStatus]
 
-type CoordinatorHaAck derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CoordinatorHaAck
+pub fn CoordinatorHaAck::equal(Self, Self) -> Bool
+pub fn CoordinatorHaAck::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaAck::not_equal(Self, Self) -> Bool
+pub fn CoordinatorHaAck::to_json(Self) -> @json.Json
+pub fn CoordinatorHaAck::to_repr(Self) -> @debug.Repr
 
-type CoordinatorHaCommand derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CoordinatorHaCommand
+pub fn CoordinatorHaCommand::equal(Self, Self) -> Bool
+pub fn CoordinatorHaCommand::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaCommand::not_equal(Self, Self) -> Bool
+pub fn CoordinatorHaCommand::to_json(Self) -> @json.Json
+pub fn CoordinatorHaCommand::to_repr(Self) -> @debug.Repr
 
-type CoordinatorHaHeartbeat derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CoordinatorHaHeartbeat
+pub fn CoordinatorHaHeartbeat::equal(Self, Self) -> Bool
+pub fn CoordinatorHaHeartbeat::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaHeartbeat::not_equal(Self, Self) -> Bool
+pub fn CoordinatorHaHeartbeat::to_json(Self) -> @json.Json
+pub fn CoordinatorHaHeartbeat::to_repr(Self) -> @debug.Repr
 
 pub struct CoordinatorHaNode {
   config : CoordinatorHaNodeConfig
@@ -470,7 +570,7 @@ pub struct CoordinatorHaNode {
   mut state_bundle : CoordinatorHaStateBundle?
   mut closed : Bool
 }
-pub async fn CoordinatorHaNode::assign(Self, Int, String, start_offset? : Int64) -> @control.PartitionAssignment raise CoordinatorHaNodeError
+pub async fn CoordinatorHaNode::assign(Self, Int32, String, start_offset? : Int64) -> @control.PartitionAssignment raise CoordinatorHaNodeError
 pub fn CoordinatorHaNode::close(Self) -> Unit
 pub async fn CoordinatorHaNode::is_leader(Self) -> Bool raise CoordinatorHaNodeError
 pub async fn CoordinatorHaNode::leader_id(Self) -> String raise CoordinatorHaNodeError
@@ -483,6 +583,7 @@ pub fn CoordinatorHaNode::snapshot(Self) -> @control.CoordinatorSnapshot
 pub fn CoordinatorHaNode::term(Self) -> Int64
 pub async fn CoordinatorHaNode::tick(Self) -> Unit raise CoordinatorHaNodeError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CoordinatorHaNodeConfig {
   cluster_id : String
   coordinator_id : String
@@ -491,48 +592,85 @@ pub(all) struct CoordinatorHaNodeConfig {
   root : String
   lease_ms : Int64
   maximum_bytes : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn CoordinatorHaNodeConfig::cluster_id(Self) -> String
 pub fn CoordinatorHaNodeConfig::coordinator_id(Self) -> String
+pub fn CoordinatorHaNodeConfig::equal(Self, Self) -> Bool
+pub fn CoordinatorHaNodeConfig::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorHaNodeConfig::lease_ms(Self) -> Int64
 pub fn CoordinatorHaNodeConfig::new(String, String, String, ArrayView[String], String, lease_ms? : Int64, maximum_bytes? : Int64) -> Self raise CoordinatorHaNodeError
 pub fn CoordinatorHaNodeConfig::node_id(Self) -> String
 pub fn CoordinatorHaNodeConfig::node_ids(Self) -> ArrayView[String]
+pub fn CoordinatorHaNodeConfig::not_equal(Self, Self) -> Bool
 pub fn CoordinatorHaNodeConfig::root(Self) -> String
+pub fn CoordinatorHaNodeConfig::to_json(Self) -> @json.Json
+pub fn CoordinatorHaNodeConfig::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CoordinatorHaStateBundle {
-  coordinator : Json
-  job : Json
-  driver : Json
-  source : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  coordinator : @json.Json
+  job : @json.Json
+  driver : @json.Json
+  source : @json.Json
+}
+pub fn CoordinatorHaStateBundle::equal(Self, Self) -> Bool
+pub fn CoordinatorHaStateBundle::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaStateBundle::not_equal(Self, Self) -> Bool
+pub fn CoordinatorHaStateBundle::to_json(Self) -> @json.Json
+pub fn CoordinatorHaStateBundle::to_repr(Self) -> @debug.Repr
 
-type CoordinatorHaTerm derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CoordinatorHaTerm
+pub fn CoordinatorHaTerm::equal(Self, Self) -> Bool
+pub fn CoordinatorHaTerm::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaTerm::not_equal(Self, Self) -> Bool
+pub fn CoordinatorHaTerm::to_json(Self) -> @json.Json
+pub fn CoordinatorHaTerm::to_repr(Self) -> @debug.Repr
 
-type CoordinatorJournalEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CoordinatorJournalEntry
+pub fn CoordinatorJournalEntry::equal(Self, Self) -> Bool
+pub fn CoordinatorJournalEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorJournalEntry::not_equal(Self, Self) -> Bool
+pub fn CoordinatorJournalEntry::to_json(Self) -> @json.Json
+pub fn CoordinatorJournalEntry::to_repr(Self) -> @debug.Repr
 
-type CoordinatorJournalGenerationMarker derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CoordinatorJournalGenerationMarker
+pub fn CoordinatorJournalGenerationMarker::equal(Self, Self) -> Bool
+pub fn CoordinatorJournalGenerationMarker::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorJournalGenerationMarker::not_equal(Self, Self) -> Bool
+pub fn CoordinatorJournalGenerationMarker::to_json(Self) -> @json.Json
+pub fn CoordinatorJournalGenerationMarker::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CoordinatorReplicaConfig {
   replica_id : String
   journal_path : String
   checkpoint_path : String?
-} derive(Eq, @debug.Debug)
+}
 pub fn CoordinatorReplicaConfig::checkpoint_path(Self) -> String?
+pub fn CoordinatorReplicaConfig::equal(Self, Self) -> Bool
 pub fn CoordinatorReplicaConfig::journal_path(Self) -> String
 pub fn CoordinatorReplicaConfig::new(String, String, checkpoint_path? : String) -> Self raise CoordinatorHaError
+pub fn CoordinatorReplicaConfig::not_equal(Self, Self) -> Bool
 pub fn CoordinatorReplicaConfig::replica_id(Self) -> String
+pub fn CoordinatorReplicaConfig::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CoordinatorReplicaStatus {
   replica_id : String
   available : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn CoordinatorReplicaStatus::available(Self) -> Bool
+pub fn CoordinatorReplicaStatus::equal(Self, Self) -> Bool
+pub fn CoordinatorReplicaStatus::not_equal(Self, Self) -> Bool
 pub fn CoordinatorReplicaStatus::replica_id(Self) -> String
+pub fn CoordinatorReplicaStatus::to_repr(Self) -> @debug.Repr
 
 pub struct CoordinatorRunSummary {
-  sent_batches : Int
-  sent_deltas : Int
+  sent_batches : Int32
+  sent_deltas : Int32
   persisted_offset : Int64
   applied_offset : Int64
   probe_reply : @protocol.ProbeReply?
@@ -540,8 +678,8 @@ pub struct CoordinatorRunSummary {
 pub fn CoordinatorRunSummary::applied_offset(Self) -> Int64
 pub fn CoordinatorRunSummary::persisted_offset(Self) -> Int64
 pub fn CoordinatorRunSummary::probe_reply(Self) -> @protocol.ProbeReply?
-pub fn CoordinatorRunSummary::sent_batches(Self) -> Int
-pub fn CoordinatorRunSummary::sent_deltas(Self) -> Int
+pub fn CoordinatorRunSummary::sent_batches(Self) -> Int32
+pub fn CoordinatorRunSummary::sent_deltas(Self) -> Int32
 
 pub struct CoordinatorStore {
   mut state : @control.CoordinatorState
@@ -552,7 +690,7 @@ pub struct CoordinatorStore {
   mut journal_offset : Int64
   mut journal_generation : Int64
 }
-pub async fn CoordinatorStore::assign(Self, Int, String, start_offset? : Int64) -> @control.PartitionAssignment raise CoordinatorStoreError
+pub async fn CoordinatorStore::assign(Self, Int32, String, start_offset? : Int64) -> @control.PartitionAssignment raise CoordinatorStoreError
 pub async fn CoordinatorStore::checkpoint(Self) -> Unit raise CoordinatorStoreError
 pub async fn CoordinatorStore::checkpoint_and_compact(Self) -> Unit raise CoordinatorStoreError
 pub fn CoordinatorStore::checkpoint_path(Self) -> String
@@ -563,30 +701,48 @@ pub fn CoordinatorStore::journal_generation(Self) -> Int64
 pub fn CoordinatorStore::journal_offset(Self) -> Int64
 pub fn CoordinatorStore::journal_path(Self) -> String
 pub async fn CoordinatorStore::mark_suspect(Self, String) -> Unit raise CoordinatorStoreError
-pub async fn CoordinatorStore::move_partition(Self, Int, String, @protocol.Incarnation, String) -> @control.PartitionAssignment raise CoordinatorStoreError
+pub async fn CoordinatorStore::move_partition(Self, Int32, String, @protocol.Incarnation, String) -> @control.PartitionAssignment raise CoordinatorStoreError
 pub async fn CoordinatorStore::open(String, String, String, checkpoint_path? : String, maximum_bytes? : Int64) -> Self raise CoordinatorStoreError
-pub async fn CoordinatorStore::reassign(Self, Int, String, start_offset? : Int64) -> @control.PartitionAssignment raise CoordinatorStoreError
-pub async fn CoordinatorStore::record_batch_sent(Self, Int, String, @protocol.Incarnation, Int, Int64, Int64) -> Int64 raise CoordinatorStoreError
+pub async fn CoordinatorStore::reassign(Self, Int32, String, start_offset? : Int64) -> @control.PartitionAssignment raise CoordinatorStoreError
+pub async fn CoordinatorStore::record_batch_sent(Self, Int32, String, @protocol.Incarnation, Int32, Int64, Int64) -> Int64 raise CoordinatorStoreError
 pub async fn CoordinatorStore::record_heartbeat(Self, String, @protocol.Incarnation, Int64) -> Unit raise CoordinatorStoreError
-pub async fn CoordinatorStore::record_progress(Self, Int, String, @protocol.Incarnation, Int, Int64, Int64) -> Unit raise CoordinatorStoreError
-pub async fn CoordinatorStore::record_resume(Self, Int, String, @protocol.Incarnation, Int, Int64) -> Unit raise CoordinatorStoreError
+pub async fn CoordinatorStore::record_progress(Self, Int32, String, @protocol.Incarnation, Int32, Int64, Int64) -> Unit raise CoordinatorStoreError
+pub async fn CoordinatorStore::record_resume(Self, Int32, String, @protocol.Incarnation, Int32, Int64) -> Unit raise CoordinatorStoreError
 pub async fn CoordinatorStore::register_worker(Self, String, @protocol.Incarnation, ArrayView[String]) -> @control.RegisterStatus raise CoordinatorStoreError
 pub async fn CoordinatorStore::replace_snapshot(Self, @control.CoordinatorSnapshot) -> Unit raise CoordinatorStoreError
-pub async fn CoordinatorStore::revoke(Self, Int) -> Unit raise CoordinatorStoreError
+pub async fn CoordinatorStore::revoke(Self, Int32) -> Unit raise CoordinatorStoreError
 pub async fn CoordinatorStore::set_suspect(Self, String) -> Unit raise CoordinatorStoreError
 pub fn CoordinatorStore::snapshot(Self) -> @control.CoordinatorSnapshot
 
-type CoordinatorStoreCheckpoint derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CoordinatorStoreCheckpoint
+pub fn CoordinatorStoreCheckpoint::equal(Self, Self) -> Bool
+pub fn CoordinatorStoreCheckpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorStoreCheckpoint::not_equal(Self, Self) -> Bool
+pub fn CoordinatorStoreCheckpoint::to_json(Self) -> @json.Json
+pub fn CoordinatorStoreCheckpoint::to_repr(Self) -> @debug.Repr
 
-type DeltaOrderWalRecord derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type DeltaOrderWalRecord
+pub fn DeltaOrderWalRecord::equal(Self, Self) -> Bool
+pub fn DeltaOrderWalRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DeltaOrderWalRecord::not_equal(Self, Self) -> Bool
+pub fn DeltaOrderWalRecord::to_json(Self) -> @json.Json
+pub fn DeltaOrderWalRecord::to_repr(Self) -> @debug.Repr
 
-type DeltaWalRecord derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type DeltaWalRecord
+pub fn DeltaWalRecord::equal(Self, Self) -> Bool
+pub fn DeltaWalRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DeltaWalRecord::not_equal(Self, Self) -> Bool
+pub fn DeltaWalRecord::to_json(Self) -> @json.Json
+pub fn DeltaWalRecord::to_repr(Self) -> @debug.Repr
 
 pub struct DurableExchangeOutbox {
   wal : Wal
-  capacity : Int
-  maximum_acked : Int
-  compaction_record_limit : Int
+  capacity : Int32
+  maximum_acked : Int32
+  compaction_record_limit : Int32
   pending : Array[@protocol.DeltaBatch]
   known : Map[String, @protocol.DeltaBatch]
   acked : @set.Set[String]
@@ -597,19 +753,19 @@ pub struct DurableExchangeOutbox {
   known_digests : Map[String, String]
 }
 pub async fn DurableExchangeOutbox::ack(Self, String) -> Unit raise DurableOutboxError
-pub fn DurableExchangeOutbox::acked_count(Self) -> Int
+pub fn DurableExchangeOutbox::acked_count(Self) -> Int32
 pub fn DurableExchangeOutbox::acked_delta_ids(Self) -> Array[String]
-pub fn DurableExchangeOutbox::capacity(Self) -> Int
+pub fn DurableExchangeOutbox::capacity(Self) -> Int32
 pub fn DurableExchangeOutbox::close(Self) -> Unit
 pub async fn DurableExchangeOutbox::compact(Self) -> Unit raise DurableOutboxError
-pub fn DurableExchangeOutbox::compaction_record_limit(Self) -> Int
-pub fn DurableExchangeOutbox::inflight_count(Self) -> Int
+pub fn DurableExchangeOutbox::compaction_record_limit(Self) -> Int32
+pub fn DurableExchangeOutbox::inflight_count(Self) -> Int32
 pub fn DurableExchangeOutbox::is_closed(Self) -> Bool
-pub fn DurableExchangeOutbox::maximum_acked(Self) -> Int
-pub async fn DurableExchangeOutbox::open(String, Int, maximum_bytes? : Int64, maximum_acked? : Int, compaction_record_limit? : Int) -> Self raise DurableOutboxError
+pub fn DurableExchangeOutbox::maximum_acked(Self) -> Int32
+pub async fn DurableExchangeOutbox::open(String, Int32, maximum_bytes? : Int64, maximum_acked? : Int32, compaction_record_limit? : Int32) -> Self raise DurableOutboxError
 pub fn DurableExchangeOutbox::path(Self) -> String
 pub fn DurableExchangeOutbox::pending(Self) -> Array[@protocol.DeltaBatch]
-pub fn DurableExchangeOutbox::pending_count(Self) -> Int
+pub fn DurableExchangeOutbox::pending_count(Self) -> Int32
 pub async fn DurableExchangeOutbox::pop(Self) -> @protocol.DeltaBatch raise DurableOutboxError
 pub async fn DurableExchangeOutbox::push(Self, @protocol.DeltaBatch) -> Unit raise DurableOutboxError
 pub fn DurableExchangeOutbox::requeue(Self, String) -> Unit
@@ -619,19 +775,28 @@ pub fn DurableExchangeOutbox::seal(Self) -> Unit
 pub fn DurableExchangeOutbox::try_pop(Self) -> @protocol.DeltaBatch?
 pub async fn DurableExchangeOutbox::try_push(Self, @protocol.DeltaBatch) -> Bool raise DurableOutboxError
 
-type DurableOutboxEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type DurableOutboxEntry
+pub fn DurableOutboxEntry::equal(Self, Self) -> Bool
+pub fn DurableOutboxEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DurableOutboxEntry::not_equal(Self, Self) -> Bool
+pub fn DurableOutboxEntry::to_json(Self) -> @json.Json
+pub fn DurableOutboxEntry::to_repr(Self) -> @debug.Repr
 
-type EmbeddedDeltaRecord derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type EmbeddedDeltaRecord
+pub fn EmbeddedDeltaRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EmbeddedDeltaRecord::to_json(Self) -> @json.Json
 
 pub struct ExchangeOutbox {
   queue : @aqueue.Queue[@protocol.DeltaBatch]
-  capacity : Int
+  capacity : Int32
   mut closed : Bool
 }
-pub fn ExchangeOutbox::capacity(Self) -> Int
+pub fn ExchangeOutbox::capacity(Self) -> Int32
 pub fn ExchangeOutbox::close(Self) -> Unit
 pub fn ExchangeOutbox::is_closed(Self) -> Bool
-pub fn ExchangeOutbox::new(Int) -> Self raise OutboxError
+pub fn ExchangeOutbox::new(Int32) -> Self raise OutboxError
 pub async fn ExchangeOutbox::pop(Self) -> @protocol.DeltaBatch raise OutboxError
 pub async fn ExchangeOutbox::push(Self, @protocol.DeltaBatch) -> Unit raise OutboxError
 pub async fn ExchangeOutbox::push_all(Self, ArrayView[@protocol.DeltaBatch]) -> Unit raise OutboxError
@@ -639,21 +804,21 @@ pub fn ExchangeOutbox::try_pop(Self) -> @protocol.DeltaBatch? raise OutboxError
 pub fn ExchangeOutbox::try_push(Self, @protocol.DeltaBatch) -> Bool raise OutboxError
 
 pub struct ExchangeRunSummary {
-  sent_deltas : Int
-  acked_deltas : Int
+  sent_deltas : Int32
+  acked_deltas : Int32
 }
-pub fn ExchangeRunSummary::acked_deltas(Self) -> Int
-pub fn ExchangeRunSummary::sent_deltas(Self) -> Int
+pub fn ExchangeRunSummary::acked_deltas(Self) -> Int32
+pub fn ExchangeRunSummary::sent_deltas(Self) -> Int32
 
 pub struct ExecutionLane {
-  id : Int
+  id : Int32
   mutex : @moonbitlang/async.Mutex
   mut admissions : Int64
 }
 pub async fn ExecutionLane::acquire(Self) -> ExecutionPermit raise FrameIoError
 pub fn ExecutionLane::admissions(Self) -> Int64
-pub fn ExecutionLane::id(Self) -> Int
-pub fn ExecutionLane::new(Int) -> Self raise FrameIoError
+pub fn ExecutionLane::id(Self) -> Int32
+pub fn ExecutionLane::new(Int32) -> Self raise FrameIoError
 
 pub struct ExecutionPermit {
   lane : ExecutionLane
@@ -674,35 +839,60 @@ pub struct IngressRouter {
   plan : @plan.JobSpec
   control : @control.CoordinatorState
   source : SourceLog
-  outboxes : Map[Int, ExchangeOutbox]
-  durable_outboxes : Map[Int, DurableExchangeOutbox]
+  outboxes : Map[Int32, ExchangeOutbox]
+  durable_outboxes : Map[Int32, DurableExchangeOutbox]
 }
 pub fn IngressRouter::close(Self) -> Unit
 pub async fn IngressRouter::compact_completed(Self) -> Unit raise SourceLogError
 pub async fn IngressRouter::dispatch(Self, @protocol.EventRecord) -> IngressDispatch raise SourceLogError
 pub async fn IngressRouter::dispatch_and_enqueue(Self, @protocol.EventRecord) -> IngressDispatch raise SourceLogError
-pub fn IngressRouter::durable_outbox(Self, Int) -> DurableExchangeOutbox?
+pub fn IngressRouter::durable_outbox(Self, Int32) -> DurableExchangeOutbox?
 pub async fn IngressRouter::open(@plan.JobSpec, @control.CoordinatorState, String, maximum_bytes? : Int64) -> Self raise SourceLogError
-pub fn IngressRouter::outbox(Self, Int) -> ExchangeOutbox?
-pub fn IngressRouter::register_durable_outbox(Self, Int, DurableExchangeOutbox) -> Unit raise SourceLogError
-pub fn IngressRouter::register_outbox(Self, Int, ExchangeOutbox) -> Unit raise SourceLogError
+pub fn IngressRouter::outbox(Self, Int32) -> ExchangeOutbox?
+pub fn IngressRouter::register_durable_outbox(Self, Int32, DurableExchangeOutbox) -> Unit raise SourceLogError
+pub fn IngressRouter::register_outbox(Self, Int32, ExchangeOutbox) -> Unit raise SourceLogError
 pub async fn IngressRouter::route(Self, @protocol.EventRecord) -> RoutedIngress raise SourceLogError
-pub fn IngressRouter::supervisor_work(Self, Int, String, maximum_batch_events? : Int, probe? : @protocol.Probe) -> SupervisorWork raise SourceLogError
-pub fn IngressRouter::supervisor_works(Self, String, maximum_batch_events? : Int) -> Array[SupervisorWork] raise SourceLogError
+pub fn IngressRouter::supervisor_work(Self, Int32, String, maximum_batch_events? : Int32, probe? : @protocol.Probe) -> SupervisorWork raise SourceLogError
+pub fn IngressRouter::supervisor_works(Self, String, maximum_batch_events? : Int32) -> Array[SupervisorWork] raise SourceLogError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct InputWatermark {
   input_id : String
   source_id : String?
   maximum_timestamp : Int64
   last_activity : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn InputWatermark::equal(Self, Self) -> Bool
+pub fn InputWatermark::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn InputWatermark::not_equal(Self, Self) -> Bool
+pub fn InputWatermark::to_json(Self) -> @json.Json
+pub fn InputWatermark::to_repr(Self) -> @debug.Repr
 
-type JobExecutionPlan derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type JobExecutionPlan
+pub fn JobExecutionPlan::equal(Self, Self) -> Bool
+pub fn JobExecutionPlan::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobExecutionPlan::not_equal(Self, Self) -> Bool
+pub fn JobExecutionPlan::to_json(Self) -> @json.Json
+pub fn JobExecutionPlan::to_repr(Self) -> @debug.Repr
 
-type JobJournalEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type JobJournalEntry
+pub fn JobJournalEntry::equal(Self, Self) -> Bool
+pub fn JobJournalEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobJournalEntry::not_equal(Self, Self) -> Bool
+pub fn JobJournalEntry::to_json(Self) -> @json.Json
+pub fn JobJournalEntry::to_repr(Self) -> @debug.Repr
 
-type JobJournalGenerationMarker derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type JobJournalGenerationMarker
+pub fn JobJournalGenerationMarker::equal(Self, Self) -> Bool
+pub fn JobJournalGenerationMarker::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobJournalGenerationMarker::not_equal(Self, Self) -> Bool
+pub fn JobJournalGenerationMarker::to_json(Self) -> @json.Json
+pub fn JobJournalGenerationMarker::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobOutputCertificate {
   query_id : String
   job_id : String
@@ -712,41 +902,52 @@ pub(all) struct JobOutputCertificate {
   frontier_digest : String
   output_digest : String
   task_state_digest : String
-  payload : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  payload : @json.Json
+}
 pub fn JobOutputCertificate::digest(Self) -> String
+pub fn JobOutputCertificate::equal(Self, Self) -> Bool
+pub fn JobOutputCertificate::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn JobOutputCertificate::frontier_digest(Self) -> String
 pub fn JobOutputCertificate::job_id(Self) -> String
-pub fn JobOutputCertificate::new(String, String, String, String, String, String, String, String, Json) -> Self raise JobOutputManifestError
+pub fn JobOutputCertificate::new(String, String, String, String, String, String, String, String, @json.Json) -> Self raise JobOutputManifestError
+pub fn JobOutputCertificate::not_equal(Self, Self) -> Bool
 pub fn JobOutputCertificate::operator_id(Self) -> String
 pub fn JobOutputCertificate::output_digest(Self) -> String
-pub fn JobOutputCertificate::payload(Self) -> Json
+pub fn JobOutputCertificate::payload(Self) -> @json.Json
 pub fn JobOutputCertificate::query_id(Self) -> String
 pub fn JobOutputCertificate::result_digest(Self) -> String
 pub fn JobOutputCertificate::status(Self) -> String
 pub fn JobOutputCertificate::task_state_digest(Self) -> String
+pub fn JobOutputCertificate::to_json(Self) -> @json.Json
+pub fn JobOutputCertificate::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobOutputConsumerSummary {
   consumer_id : String
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   checkpoint_path : String
   acked_sequence : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn JobOutputConsumerSummary::acked_sequence(Self) -> Int64
 pub fn JobOutputConsumerSummary::checkpoint_path(Self) -> String
 pub fn JobOutputConsumerSummary::consumer_id(Self) -> String
-pub fn JobOutputConsumerSummary::epoch(Self) -> Int
-pub fn JobOutputConsumerSummary::partition(Self) -> Int
+pub fn JobOutputConsumerSummary::epoch(Self) -> Int32
+pub fn JobOutputConsumerSummary::equal(Self, Self) -> Bool
+pub fn JobOutputConsumerSummary::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputConsumerSummary::not_equal(Self, Self) -> Bool
+pub fn JobOutputConsumerSummary::partition(Self) -> Int32
 pub fn JobOutputConsumerSummary::task_id(Self) -> String
+pub fn JobOutputConsumerSummary::to_json(Self) -> @json.Json
+pub fn JobOutputConsumerSummary::to_repr(Self) -> @debug.Repr
 
 pub struct JobOutputManifest {
   wal : Wal
   job_id : String
   operator_id : String
-  partition_count : Int
-  mut partitions : Map[Int, JobOutputPartitionSummary]
+  partition_count : Int32
+  mut partitions : Map[Int32, JobOutputPartitionSummary]
   mut consumers : Map[String, JobOutputConsumerSummary]
   mut certificate : JobOutputCertificate?
   write_lock : @moonbitlang/async.Mutex
@@ -754,7 +955,7 @@ pub struct JobOutputManifest {
 pub async fn JobOutputManifest::authority_snapshot(Self) -> JobOutputManifestSnapshot raise JobOutputManifestError
 pub fn JobOutputManifest::certificate(Self) -> JobOutputCertificate?
 pub fn JobOutputManifest::close(Self) -> Unit
-pub async fn JobOutputManifest::compact_partition_for_retention(Self, Int, TaskOutputLog) -> Unit raise JobOutputManifestError
+pub async fn JobOutputManifest::compact_partition_for_retention(Self, Int32, TaskOutputLog) -> Unit raise JobOutputManifestError
 pub fn JobOutputManifest::consumers(Self) -> Array[JobOutputConsumerSummary]
 pub fn JobOutputManifest::final_digest(Self) -> String
 pub fn JobOutputManifest::frontier_digest(Self) -> String
@@ -762,52 +963,65 @@ pub fn JobOutputManifest::is_complete(Self) -> Bool
 pub fn JobOutputManifest::is_fully_consumed(Self) -> Bool
 pub fn JobOutputManifest::is_retention_safe(Self) -> Bool
 pub fn JobOutputManifest::job_id(Self) -> String
-pub async fn JobOutputManifest::open(String, String, String, Int, maximum_bytes? : Int64) -> Self raise JobOutputManifestError
+pub async fn JobOutputManifest::open(String, String, String, Int32, maximum_bytes? : Int64) -> Self raise JobOutputManifestError
 pub async fn JobOutputManifest::open_for_job(String, JobStore, maximum_bytes? : Int64) -> Self raise JobOutputManifestError
 pub fn JobOutputManifest::operator_id(Self) -> String
 pub fn JobOutputManifest::output_digest(Self) -> String
-pub fn JobOutputManifest::partition(Self, Int) -> JobOutputPartitionSummary?
-pub fn JobOutputManifest::partition_count(Self) -> Int
+pub fn JobOutputManifest::partition(Self, Int32) -> JobOutputPartitionSummary?
+pub fn JobOutputManifest::partition_count(Self) -> Int32
 pub fn JobOutputManifest::partitions(Self) -> Array[JobOutputPartitionSummary]
 pub fn JobOutputManifest::path(Self) -> String
 pub async fn JobOutputManifest::publish_certificate(Self, JobOutputCertificate) -> Unit raise JobOutputManifestError
 pub async fn JobOutputManifest::publish_verified_certificate(Self, String, JobOutputQuery, ArrayView[JobOutputTaskProof]) -> JobOutputCertificate raise JobOutputManifestError
-pub async fn JobOutputManifest::record_job_partition(Self, JobStore, Int, String, TaskOutputLog, String, String, Bool) -> Unit raise JobOutputManifestError
-pub async fn JobOutputManifest::record_partition(Self, Int, String, String, Int, TaskOutputLog, String, String, Bool, applied_offset? : Int64) -> Unit raise JobOutputManifestError
-pub async fn JobOutputManifest::record_partition_summary(Self, Int, String, String, Int, Int64, String, String, String, Bool, applied_offset? : Int64, consumer_id? : String, acked_sequence? : Int64, retained_from? : Int64) -> Unit raise JobOutputManifestError
+pub async fn JobOutputManifest::record_job_partition(Self, JobStore, Int32, String, TaskOutputLog, String, String, Bool) -> Unit raise JobOutputManifestError
+pub async fn JobOutputManifest::record_partition(Self, Int32, String, String, Int32, TaskOutputLog, String, String, Bool, applied_offset? : Int64) -> Unit raise JobOutputManifestError
+pub async fn JobOutputManifest::record_partition_summary(Self, Int32, String, String, Int32, Int64, String, String, String, Bool, applied_offset? : Int64, consumer_id? : String, acked_sequence? : Int64, retained_from? : Int64) -> Unit raise JobOutputManifestError
 pub async fn JobOutputManifest::replace_snapshot(Self, JobOutputManifestSnapshot) -> Unit raise JobOutputManifestError
-pub async fn JobOutputManifest::seal_partition_for_retention(Self, Int, TaskOutputLog) -> TaskOutputRetentionBarrier raise JobOutputManifestError
+pub async fn JobOutputManifest::seal_partition_for_retention(Self, Int32, TaskOutputLog) -> TaskOutputRetentionBarrier raise JobOutputManifestError
 pub fn JobOutputManifest::snapshot(Self) -> JobOutputManifestSnapshot
 pub async fn JobOutputManifest::sync_consumer(Self, TaskOutputConsumer) -> Unit raise JobOutputManifestError
 pub fn JobOutputManifest::task_state_digest(Self) -> String
 pub fn JobOutputManifest::verify_certificate(Self, JobOutputCertificate) -> Bool
 
-type JobOutputManifestEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type JobOutputManifestEntry
+pub fn JobOutputManifestEntry::equal(Self, Self) -> Bool
+pub fn JobOutputManifestEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputManifestEntry::not_equal(Self, Self) -> Bool
+pub fn JobOutputManifestEntry::to_json(Self) -> @json.Json
+pub fn JobOutputManifestEntry::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobOutputManifestSnapshot {
-  version : Int
+  version : Int32
   job_id : String
   operator_id : String
-  partition_count : Int
+  partition_count : Int32
   partitions : Array[JobOutputPartitionSummary]
   consumers : Array[JobOutputConsumerSummary]
   certificate : JobOutputCertificate?
   final_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn JobOutputManifestSnapshot::certificate(Self) -> JobOutputCertificate?
 pub fn JobOutputManifestSnapshot::consumers(Self) -> ArrayView[JobOutputConsumerSummary]
+pub fn JobOutputManifestSnapshot::equal(Self, Self) -> Bool
 pub fn JobOutputManifestSnapshot::final_digest(Self) -> String
+pub fn JobOutputManifestSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn JobOutputManifestSnapshot::job_id(Self) -> String
+pub fn JobOutputManifestSnapshot::not_equal(Self, Self) -> Bool
 pub fn JobOutputManifestSnapshot::operator_id(Self) -> String
-pub fn JobOutputManifestSnapshot::partition_count(Self) -> Int
+pub fn JobOutputManifestSnapshot::partition_count(Self) -> Int32
 pub fn JobOutputManifestSnapshot::partitions(Self) -> ArrayView[JobOutputPartitionSummary]
-pub fn JobOutputManifestSnapshot::version(Self) -> Int
+pub fn JobOutputManifestSnapshot::to_json(Self) -> @json.Json
+pub fn JobOutputManifestSnapshot::to_repr(Self) -> @debug.Repr
+pub fn JobOutputManifestSnapshot::version(Self) -> Int32
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobOutputPartitionSummary {
-  partition : Int
+  partition : Int32
   task_id : String
   worker_id : String
-  epoch : Int
+  epoch : Int32
   output_log_path : String
   output_count : Int64
   output_digest : String
@@ -816,37 +1030,54 @@ pub(all) struct JobOutputPartitionSummary {
   applied_offset : Int64
   complete : Bool
   retained_from : Int64?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn JobOutputPartitionSummary::applied_offset(Self) -> Int64
 pub fn JobOutputPartitionSummary::complete(Self) -> Bool
-pub fn JobOutputPartitionSummary::epoch(Self) -> Int
+pub fn JobOutputPartitionSummary::epoch(Self) -> Int32
+pub fn JobOutputPartitionSummary::equal(Self, Self) -> Bool
+pub fn JobOutputPartitionSummary::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn JobOutputPartitionSummary::frontier_digest(Self) -> String
+pub fn JobOutputPartitionSummary::not_equal(Self, Self) -> Bool
 pub fn JobOutputPartitionSummary::output_count(Self) -> Int64
 pub fn JobOutputPartitionSummary::output_digest(Self) -> String
 pub fn JobOutputPartitionSummary::output_log_path(Self) -> String
-pub fn JobOutputPartitionSummary::partition(Self) -> Int
+pub fn JobOutputPartitionSummary::partition(Self) -> Int32
 pub fn JobOutputPartitionSummary::retained_from(Self) -> Int64?
 pub fn JobOutputPartitionSummary::task_id(Self) -> String
 pub fn JobOutputPartitionSummary::task_state_digest(Self) -> String
+pub fn JobOutputPartitionSummary::to_json(Self) -> @json.Json
+pub fn JobOutputPartitionSummary::to_repr(Self) -> @debug.Repr
 pub fn JobOutputPartitionSummary::worker_id(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum JobOutputQuery {
   KeyedSum(String, Int64)
   Reachable(String, String)
   SecurityAlert(String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn JobOutputQuery::equal(Self, Self) -> Bool
+pub fn JobOutputQuery::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputQuery::not_equal(Self, Self) -> Bool
+pub fn JobOutputQuery::to_json(Self) -> @json.Json
+pub fn JobOutputQuery::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobOutputTaskProof {
-  partition : Int
+  partition : Int32
   task_id : String
   snapshot : @task.TaskSnapshot
   outputs : Array[TaskOutputRecord]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn JobOutputTaskProof::new(Int, String, @task.TaskSnapshot, ArrayView[TaskOutputRecord]) -> Self
+}
+pub fn JobOutputTaskProof::equal(Self, Self) -> Bool
+pub fn JobOutputTaskProof::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputTaskProof::new(Int32, String, @task.TaskSnapshot, ArrayView[TaskOutputRecord]) -> Self
+pub fn JobOutputTaskProof::not_equal(Self, Self) -> Bool
 pub fn JobOutputTaskProof::outputs(Self) -> ArrayView[TaskOutputRecord]
-pub fn JobOutputTaskProof::partition(Self) -> Int
+pub fn JobOutputTaskProof::partition(Self) -> Int32
 pub fn JobOutputTaskProof::snapshot(Self) -> @task.TaskSnapshot
 pub fn JobOutputTaskProof::task_id(Self) -> String
+pub fn JobOutputTaskProof::to_json(Self) -> @json.Json
+pub fn JobOutputTaskProof::to_repr(Self) -> @debug.Repr
 
 pub struct JobStore {
   mut state : @control.JobState
@@ -856,11 +1087,11 @@ pub struct JobStore {
   write_lock : @moonbitlang/async.Mutex
   mut journal_offset : Int64
   mut journal_generation : Int64
-  mut work_plans : Map[Int, JobExecutionPlan]
+  mut work_plans : Map[Int32, JobExecutionPlan]
   supervisor_lock : @moonbitlang/async.Mutex
 }
 pub async fn JobStore::allow_worker(Self, String) -> Unit raise JobStoreError
-pub async fn JobStore::assign(Self, Int, String, Int, Int64) -> @control.JobPartition raise JobStoreError
+pub async fn JobStore::assign(Self, Int32, String, Int32, Int64) -> @control.JobPartition raise JobStoreError
 pub fn JobStore::authority_snapshot(Self) -> JobStoreAuthoritySnapshot
 pub async fn JobStore::cancel(Self) -> Unit raise JobStoreError
 pub async fn JobStore::checkpoint(Self) -> Unit raise JobStoreError
@@ -869,98 +1100,123 @@ pub fn JobStore::checkpoint_path(Self) -> String
 pub fn JobStore::close(Self) -> Unit
 pub async fn JobStore::compact_completed(Self) -> Unit raise JobStoreError
 pub async fn JobStore::drain(Self) -> Unit raise JobStoreError
-pub async fn JobStore::drain_partition(Self, Int, String, Int) -> Unit raise JobStoreError
+pub async fn JobStore::drain_partition(Self, Int32, String, Int32) -> Unit raise JobStoreError
 pub async fn JobStore::fail(Self, String) -> Unit raise JobStoreError
-pub async fn JobStore::fail_partition(Self, Int, String, Int, String) -> Unit raise JobStoreError
+pub async fn JobStore::fail_partition(Self, Int32, String, Int32, String) -> Unit raise JobStoreError
 pub fn JobStore::job_id(Self) -> String
 pub fn JobStore::journal_generation(Self) -> Int64
 pub fn JobStore::journal_offset(Self) -> Int64
 pub fn JobStore::journal_path(Self) -> String
-pub async fn JobStore::move_partition(Self, Int, String, Int, String) -> @control.JobPartition raise JobStoreError
+pub async fn JobStore::move_partition(Self, Int32, String, Int32, String) -> @control.JobPartition raise JobStoreError
 pub async fn JobStore::open(@plan.JobSpec, String, checkpoint_path? : String, maximum_bytes? : Int64) -> Self raise JobStoreError
 pub fn JobStore::phase(Self) -> @control.JobPhase
-pub async fn JobStore::reassign(Self, Int, String, Int, Int64) -> @control.JobPartition raise JobStoreError
+pub async fn JobStore::reassign(Self, Int32, String, Int32, Int64) -> @control.JobPartition raise JobStoreError
 pub async fn JobStore::reassign_many(Self, ArrayView[@control.JobReassignment]) -> Array[@control.JobPartition] raise JobStoreError
-pub async fn JobStore::record_batch_sent(Self, Int, String, Int, Int64, Int64) -> Int64 raise JobStoreError
-pub async fn JobStore::record_progress(Self, Int, String, Int, Int64, Int64) -> Unit raise JobStoreError
+pub async fn JobStore::record_batch_sent(Self, Int32, String, Int32, Int64, Int64) -> Int64 raise JobStoreError
+pub async fn JobStore::record_progress(Self, Int32, String, Int32, Int64, Int64) -> Unit raise JobStoreError
 pub async fn JobStore::replace_authority_snapshot(Self, JobStoreAuthoritySnapshot) -> Unit raise JobStoreError
 pub fn JobStore::snapshot(Self) -> @control.JobSnapshot
 pub async fn JobStore::start(Self) -> Unit raise JobStoreError
-pub async fn JobStore::stop_partition(Self, Int, String, Int, Int) -> Unit raise JobStoreError
+pub async fn JobStore::stop_partition(Self, Int32, String, Int32, Int32) -> Unit raise JobStoreError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobStoreAuthoritySnapshot {
-  version : Int
+  version : Int32
   snapshot : @control.JobSnapshot
-  work_plans : Array[Json]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  work_plans : Array[@json.Json]
+}
+pub fn JobStoreAuthoritySnapshot::equal(Self, Self) -> Bool
+pub fn JobStoreAuthoritySnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobStoreAuthoritySnapshot::not_equal(Self, Self) -> Bool
+pub fn JobStoreAuthoritySnapshot::to_json(Self) -> @json.Json
+pub fn JobStoreAuthoritySnapshot::to_repr(Self) -> @debug.Repr
 
-type JobStoreCheckpoint derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type JobStoreCheckpoint
+pub fn JobStoreCheckpoint::equal(Self, Self) -> Bool
+pub fn JobStoreCheckpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobStoreCheckpoint::not_equal(Self, Self) -> Bool
+pub fn JobStoreCheckpoint::to_json(Self) -> @json.Json
+pub fn JobStoreCheckpoint::to_repr(Self) -> @debug.Repr
 
 pub struct JsonLinesSink {
   path : String
   known : Map[String, TaskOutputRecord]
-  sizes : Map[String, Int]
-  mut known_bytes : Int
+  sizes : Map[String, Int32]
+  mut known_bytes : Int32
   mut ranges : Array[@causal.EventRange]
   mut count : Int64
-  maximum_index_ranges : Int
-  maximum_record_bytes : Int
+  maximum_index_ranges : Int32
+  maximum_record_bytes : Int32
   owner : @fs.File
   mut next_offset : Int64
   mut closed : Bool
   write_lock : @moonbitlang/async.Mutex
 }
 pub fn JsonLinesSink::close(Self) -> Unit
-pub async fn JsonLinesSink::consume(Self, TaskOutputConsumer, maximum_records? : Int) -> Int raise JsonLinesSinkError
+pub async fn JsonLinesSink::consume(Self, TaskOutputConsumer, maximum_records? : Int32) -> Int32 raise JsonLinesSinkError
 pub fn JsonLinesSink::contains(Self, String) -> Bool
-pub async fn JsonLinesSink::open(String, maximum_index_ranges? : Int, maximum_record_bytes? : Int) -> Self raise JsonLinesSinkError
+pub async fn JsonLinesSink::open(String, maximum_index_ranges? : Int32, maximum_record_bytes? : Int32) -> Self raise JsonLinesSinkError
 pub fn JsonLinesSink::path(Self) -> String
 pub async fn JsonLinesSink::write(Self, TaskOutputRecord) -> Unit raise JsonLinesSinkError
 pub fn JsonLinesSink::written_count(Self) -> Int64
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LiveJobAuthoritySnapshot {
-  version : Int
+  version : Int32
   coordinator : @control.CoordinatorSnapshot
   job : JobStoreAuthoritySnapshot
   source : SourceLogSnapshot
   watermark : SourceWatermarkSnapshot?
   graph_watermark : SourceWatermarkSnapshot?
-  confirmed_watermarks : Array[(Int, Int64)]
-  acknowledged_cuts : Array[(Int, Array[Int64])]
+  confirmed_watermarks : Array[(Int32, Int64)]
+  acknowledged_cuts : Array[(Int32, Array[Int64])]
   retirement : @causal.CausalRetirement?
-  retirement_acks : Array[(Int, String)]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  retirement_acks : Array[(Int32, String)]
+}
+pub fn LiveJobAuthoritySnapshot::equal(Self, Self) -> Bool
+pub fn LiveJobAuthoritySnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn LiveJobAuthoritySnapshot::not_equal(Self, Self) -> Bool
+pub fn LiveJobAuthoritySnapshot::to_json(Self) -> @json.Json
+pub fn LiveJobAuthoritySnapshot::to_repr(Self) -> @debug.Repr
 
 type LiveJobControl
 
-type LiveJobPhase derive(Eq)
+#derive(Eq)
+type LiveJobPhase
+pub fn LiveJobPhase::equal(Self, Self) -> Bool
+pub fn LiveJobPhase::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LiveSupervisorSummary {
-  completed_partitions : Int
-  failed_partitions : Int
-  sent_batches : Int
-  sent_deltas : Int
+  completed_partitions : Int32
+  failed_partitions : Int32
+  sent_batches : Int32
+  sent_deltas : Int32
   failures : Array[SupervisorFailure]
   recoverable_failures : Bool
-} derive(Eq, @debug.Debug)
-pub fn LiveSupervisorSummary::completed_partitions(Self) -> Int
-pub fn LiveSupervisorSummary::failed_partitions(Self) -> Int
+}
+pub fn LiveSupervisorSummary::completed_partitions(Self) -> Int32
+pub fn LiveSupervisorSummary::equal(Self, Self) -> Bool
+pub fn LiveSupervisorSummary::failed_partitions(Self) -> Int32
 pub fn LiveSupervisorSummary::failures(Self) -> ArrayView[SupervisorFailure]
+pub fn LiveSupervisorSummary::not_equal(Self, Self) -> Bool
 pub fn LiveSupervisorSummary::recoverable_failures(Self) -> Bool
-pub fn LiveSupervisorSummary::sent_batches(Self) -> Int
-pub fn LiveSupervisorSummary::sent_deltas(Self) -> Int
+pub fn LiveSupervisorSummary::sent_batches(Self) -> Int32
+pub fn LiveSupervisorSummary::sent_deltas(Self) -> Int32
+pub fn LiveSupervisorSummary::to_repr(Self) -> @debug.Repr
 
 type LiveWorkCut
 
 pub struct LivenessPolicy {
   heartbeat_timeout_ms : Int64
-  scan_interval_ms : Int
+  scan_interval_ms : Int32
   replacement_workers : Array[String]
 }
 pub fn LivenessPolicy::heartbeat_timeout_ms(Self) -> Int64
-pub fn LivenessPolicy::new(Int64, Int, ArrayView[String]) -> Self raise FrameIoError
+pub fn LivenessPolicy::new(Int64, Int32, ArrayView[String]) -> Self raise FrameIoError
 pub fn LivenessPolicy::replacement_workers(Self) -> ArrayView[String]
-pub fn LivenessPolicy::scan_interval_ms(Self) -> Int
+pub fn LivenessPolicy::scan_interval_ms(Self) -> Int32
 
 pub struct NetworkHaClient {
   cluster_id : String
@@ -968,11 +1224,17 @@ pub struct NetworkHaClient {
   seeds : Array[NetworkHaPeer]
 }
 pub fn NetworkHaClient::new(String, String, ArrayView[NetworkHaPeer]) -> Self raise NetworkHaError
-pub async fn NetworkHaClient::propose(Self, Json) -> Unit raise NetworkHaError
-pub async fn NetworkHaClient::read(Self) -> Json? raise NetworkHaError
+pub async fn NetworkHaClient::propose(Self, @json.Json) -> Unit raise NetworkHaError
+pub async fn NetworkHaClient::read(Self) -> @json.Json? raise NetworkHaError
 
-type NetworkHaCommand derive(Eq, ToJson, @json.FromJson)
+#derive(Eq, @json.FromJson, @json.ToJson)
+type NetworkHaCommand
+pub fn NetworkHaCommand::equal(Self, Self) -> Bool
+pub fn NetworkHaCommand::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaCommand::not_equal(Self, Self) -> Bool
+pub fn NetworkHaCommand::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NetworkHaConfig {
   cluster_id : String
   coordinator_id : String
@@ -982,25 +1244,41 @@ pub(all) struct NetworkHaConfig {
   storage_dir : String
   lease_ms : Int64
   maximum_bytes : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn NetworkHaConfig::bind(Self) -> NetworkHaEndpoint
 pub fn NetworkHaConfig::cluster_id(Self) -> String
 pub fn NetworkHaConfig::coordinator_id(Self) -> String
+pub fn NetworkHaConfig::equal(Self, Self) -> Bool
+pub fn NetworkHaConfig::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaConfig::lease_ms(Self) -> Int64
 pub fn NetworkHaConfig::new(String, String, String, NetworkHaEndpoint, ArrayView[NetworkHaPeer], String, lease_ms? : Int64, maximum_bytes? : Int64) -> Self raise NetworkHaError
 pub fn NetworkHaConfig::node_id(Self) -> String
+pub fn NetworkHaConfig::not_equal(Self, Self) -> Bool
 pub fn NetworkHaConfig::peers(Self) -> ArrayView[NetworkHaPeer]
 pub fn NetworkHaConfig::storage_dir(Self) -> String
+pub fn NetworkHaConfig::to_json(Self) -> @json.Json
+pub fn NetworkHaConfig::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NetworkHaEndpoint {
   host : String
-  port : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  port : Int32
+}
+pub fn NetworkHaEndpoint::equal(Self, Self) -> Bool
+pub fn NetworkHaEndpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaEndpoint::host(Self) -> String
-pub fn NetworkHaEndpoint::new(String, Int) -> Self raise NetworkHaError
-pub fn NetworkHaEndpoint::port(Self) -> Int
+pub fn NetworkHaEndpoint::new(String, Int32) -> Self raise NetworkHaError
+pub fn NetworkHaEndpoint::not_equal(Self, Self) -> Bool
+pub fn NetworkHaEndpoint::port(Self) -> Int32
+pub fn NetworkHaEndpoint::to_json(Self) -> @json.Json
+pub fn NetworkHaEndpoint::to_repr(Self) -> @debug.Repr
 
-type NetworkHaMeta derive(Eq, ToJson, @json.FromJson)
+#derive(Eq, @json.FromJson, @json.ToJson)
+type NetworkHaMeta
+pub fn NetworkHaMeta::equal(Self, Self) -> Bool
+pub fn NetworkHaMeta::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaMeta::not_equal(Self, Self) -> Bool
+pub fn NetworkHaMeta::to_json(Self) -> @json.Json
 
 pub struct NetworkHaNode {
   config : NetworkHaConfig
@@ -1010,7 +1288,7 @@ pub struct NetworkHaNode {
   mut leader : String
   mut commit_index : Int64
   mut lease_until : Int64
-  mut state : Json?
+  mut state : @json.Json?
   mut state_term : Int64
   mut voted_for : String
   mut closed : Bool
@@ -1022,102 +1300,166 @@ pub fn NetworkHaNode::commit_index(Self) -> Int64
 pub fn NetworkHaNode::endpoint(Self) -> NetworkHaEndpoint
 pub fn NetworkHaNode::node_id(Self) -> String
 pub async fn NetworkHaNode::open(NetworkHaConfig) -> Self raise NetworkHaError
-pub async fn NetworkHaNode::propose(Self, Json, expected_index? : Int64, expected_term? : Int64) -> Unit raise NetworkHaError
+pub async fn NetworkHaNode::propose(Self, @json.Json, expected_index? : Int64, expected_term? : Int64) -> Unit raise NetworkHaError
 pub async fn NetworkHaNode::serve(Self) -> Unit raise NetworkHaError
-pub fn NetworkHaNode::state(Self) -> Json?
+pub fn NetworkHaNode::state(Self) -> @json.Json?
 pub fn NetworkHaNode::state_term(Self) -> Int64
 pub async fn NetworkHaNode::tick(Self) -> NetworkHaStatus raise NetworkHaError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NetworkHaPeer {
   node_id : String
   endpoint : NetworkHaEndpoint
   storage_dir : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn NetworkHaPeer::endpoint(Self) -> NetworkHaEndpoint
+pub fn NetworkHaPeer::equal(Self, Self) -> Bool
+pub fn NetworkHaPeer::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaPeer::new(String, NetworkHaEndpoint, String) -> Self raise NetworkHaError
 pub fn NetworkHaPeer::node_id(Self) -> String
+pub fn NetworkHaPeer::not_equal(Self, Self) -> Bool
 pub fn NetworkHaPeer::storage_dir(Self) -> String
+pub fn NetworkHaPeer::to_json(Self) -> @json.Json
+pub fn NetworkHaPeer::to_repr(Self) -> @debug.Repr
 
-type NetworkHaReply derive(Eq, ToJson, @json.FromJson)
+#derive(Eq, @json.FromJson, @json.ToJson)
+type NetworkHaReply
+pub fn NetworkHaReply::equal(Self, Self) -> Bool
+pub fn NetworkHaReply::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaReply::not_equal(Self, Self) -> Bool
+pub fn NetworkHaReply::to_json(Self) -> @json.Json
 
-type NetworkHaRequest derive(Eq, ToJson, @json.FromJson)
+#derive(Eq, @json.FromJson, @json.ToJson)
+type NetworkHaRequest
+pub fn NetworkHaRequest::equal(Self, Self) -> Bool
+pub fn NetworkHaRequest::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaRequest::not_equal(Self, Self) -> Bool
+pub fn NetworkHaRequest::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NetworkHaStatus {
   node_id : String
   term : Int64
   leader : String
   commit_index : Int64
-  available_peers : Int
-  quorum : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn NetworkHaStatus::available_peers(Self) -> Int
+  available_peers : Int32
+  quorum : Int32
+}
+pub fn NetworkHaStatus::available_peers(Self) -> Int32
 pub fn NetworkHaStatus::commit_index(Self) -> Int64
+pub fn NetworkHaStatus::equal(Self, Self) -> Bool
+pub fn NetworkHaStatus::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaStatus::leader(Self) -> String
 pub fn NetworkHaStatus::node_id(Self) -> String
-pub fn NetworkHaStatus::quorum(Self) -> Int
+pub fn NetworkHaStatus::not_equal(Self, Self) -> Bool
+pub fn NetworkHaStatus::quorum(Self) -> Int32
 pub fn NetworkHaStatus::term(Self) -> Int64
+pub fn NetworkHaStatus::to_json(Self) -> @json.Json
+pub fn NetworkHaStatus::to_repr(Self) -> @debug.Repr
 
-type OutputConsumerEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type OutputConsumerEntry
+pub fn OutputConsumerEntry::equal(Self, Self) -> Bool
+pub fn OutputConsumerEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn OutputConsumerEntry::not_equal(Self, Self) -> Bool
+pub fn OutputConsumerEntry::to_json(Self) -> @json.Json
+pub fn OutputConsumerEntry::to_repr(Self) -> @debug.Repr
 
-type OutputRetentionMarker derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type OutputRetentionMarker
+pub fn OutputRetentionMarker::equal(Self, Self) -> Bool
+pub fn OutputRetentionMarker::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn OutputRetentionMarker::not_equal(Self, Self) -> Bool
+pub fn OutputRetentionMarker::to_json(Self) -> @json.Json
+pub fn OutputRetentionMarker::to_repr(Self) -> @debug.Repr
 
-type OutputRetentionMetadata derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OutputRetentionMetadata
+pub fn OutputRetentionMetadata::equal(Self, Self) -> Bool
+pub fn OutputRetentionMetadata::not_equal(Self, Self) -> Bool
+pub fn OutputRetentionMetadata::to_repr(Self) -> @debug.Repr
 
-type OutputTaskIdentity derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OutputTaskIdentity
+pub fn OutputTaskIdentity::equal(Self, Self) -> Bool
+pub fn OutputTaskIdentity::not_equal(Self, Self) -> Bool
+pub fn OutputTaskIdentity::to_repr(Self) -> @debug.Repr
 
-type ReconciliationEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ReconciliationEntry
+pub fn ReconciliationEntry::equal(Self, Self) -> Bool
+pub fn ReconciliationEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ReconciliationEntry::not_equal(Self, Self) -> Bool
+pub fn ReconciliationEntry::to_json(Self) -> @json.Json
+pub fn ReconciliationEntry::to_repr(Self) -> @debug.Repr
 
-type ReconciliationPartition derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ReconciliationPartition
+pub fn ReconciliationPartition::equal(Self, Self) -> Bool
+pub fn ReconciliationPartition::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ReconciliationPartition::not_equal(Self, Self) -> Bool
+pub fn ReconciliationPartition::to_json(Self) -> @json.Json
+pub fn ReconciliationPartition::to_repr(Self) -> @debug.Repr
 
-type ReconciliationPlan derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ReconciliationPlan
+pub fn ReconciliationPlan::equal(Self, Self) -> Bool
+pub fn ReconciliationPlan::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ReconciliationPlan::not_equal(Self, Self) -> Bool
+pub fn ReconciliationPlan::to_json(Self) -> @json.Json
+pub fn ReconciliationPlan::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ReconciliationSummary {
-  repaired_transactions : Int
-  recovered_transactions : Int
-  repaired_partitions : Int
-} derive(Eq, @debug.Debug)
-pub fn ReconciliationSummary::recovered_transactions(Self) -> Int
-pub fn ReconciliationSummary::repaired_partitions(Self) -> Int
-pub fn ReconciliationSummary::repaired_transactions(Self) -> Int
+  repaired_transactions : Int32
+  recovered_transactions : Int32
+  repaired_partitions : Int32
+}
+pub fn ReconciliationSummary::equal(Self, Self) -> Bool
+pub fn ReconciliationSummary::not_equal(Self, Self) -> Bool
+pub fn ReconciliationSummary::recovered_transactions(Self) -> Int32
+pub fn ReconciliationSummary::repaired_partitions(Self) -> Int32
+pub fn ReconciliationSummary::repaired_transactions(Self) -> Int32
+pub fn ReconciliationSummary::to_repr(Self) -> @debug.Repr
 
 pub struct RetryPolicy {
-  max_attempts : Int
-  initial_backoff_ms : Int
-  max_backoff_ms : Int
+  max_attempts : Int32
+  initial_backoff_ms : Int32
+  max_backoff_ms : Int32
 }
-pub fn RetryPolicy::backoff_ms(Self, Int) -> Int
-pub fn RetryPolicy::initial_backoff_ms(Self) -> Int
-pub fn RetryPolicy::max_attempts(Self) -> Int
-pub fn RetryPolicy::max_backoff_ms(Self) -> Int
-pub fn RetryPolicy::new(Int, Int, Int) -> Self raise RetryError
+pub fn RetryPolicy::backoff_ms(Self, Int32) -> Int32
+pub fn RetryPolicy::initial_backoff_ms(Self) -> Int32
+pub fn RetryPolicy::max_attempts(Self) -> Int32
+pub fn RetryPolicy::max_backoff_ms(Self) -> Int32
+pub fn RetryPolicy::new(Int32, Int32, Int32) -> Self raise RetryError
 
 pub struct RoutedIngress {
   worker_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   event : @protocol.EventRecord
 }
-pub fn RoutedIngress::epoch(Self) -> Int
+pub fn RoutedIngress::epoch(Self) -> Int32
 pub fn RoutedIngress::event(Self) -> @protocol.EventRecord
 pub fn RoutedIngress::offset(Self) -> Int64
-pub fn RoutedIngress::partition(Self) -> Int
+pub fn RoutedIngress::partition(Self) -> Int32
 pub fn RoutedIngress::worker_id(Self) -> String
 
 pub struct SourceBackedJob {
   source : SourceLog
   watermark_store : SourceWatermarkStore?
   external_watermark_store : SourceWatermarkStore?
-  confirmed_watermarks : Map[Int, Int64]
+  confirmed_watermarks : Map[Int32, Int64]
   plan : @plan.JobSpec
   coordinator : CoordinatorStore
   job_store : JobStore
   required_capability : String?
   ingress_lock : @moonbitlang/async.Mutex
   ingress_gate : @moonbitlang/async.Mutex
-  acknowledged_cuts : Map[Int, Array[Int64]]
+  acknowledged_cuts : Map[Int32, Array[Int64]]
   mut retirement : @causal.CausalRetirement?
-  retirement_acks : Map[Int, String]
+  retirement_acks : Map[Int32, String]
   lifecycle : LiveJobControl
   mut failed : Bool
   mut closed : Bool
@@ -1134,7 +1476,7 @@ pub fn SourceBackedJob::close(Self) -> Unit
 pub async fn SourceBackedJob::compact_completed_source(Self) -> Unit raise FrameIoError
 pub fn SourceBackedJob::confirmed_watermark(Self) -> Int64
 pub fn SourceBackedJob::coordinator(Self) -> CoordinatorStore
-pub fn SourceBackedJob::event_count(Self) -> Int
+pub fn SourceBackedJob::event_count(Self) -> Int32
 pub async fn SourceBackedJob::ingest(Self, @protocol.EventRecord) -> Int64 raise FrameIoError
 pub async fn SourceBackedJob::ingest_all(Self, ArrayView[@protocol.EventRecord]) -> Unit raise FrameIoError
 pub fn SourceBackedJob::job_store(Self) -> JobStore
@@ -1147,85 +1489,136 @@ pub fn SourceBackedJob::retired_inputs(Self) -> Array[@causal.EventRange]
 pub async fn SourceBackedJob::seal(Self) -> Unit raise FrameIoError
 pub fn SourceBackedJob::set_authority_barrier(Self, async () -> Unit raise FrameIoError) -> Unit
 
-type SourceEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type SourceEntry
+pub fn SourceEntry::equal(Self, Self) -> Bool
+pub fn SourceEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceEntry::not_equal(Self, Self) -> Bool
+pub fn SourceEntry::to_json(Self) -> @json.Json
+pub fn SourceEntry::to_repr(Self) -> @debug.Repr
 
-type SourceIdentityRetirement derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type SourceIdentityRetirement
+pub fn SourceIdentityRetirement::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceIdentityRetirement::to_json(Self) -> @json.Json
 
 type SourceLocation
 
 pub struct SourceLog {
   wal : Wal
-  mut entries : Map[Int, Array[SourceEntry]]
+  mut entries : Map[Int32, Array[SourceEntry]]
   mut locations : Map[@causal.EventId, SourceLocation]
-  mut next_offsets : Map[Int, Int64]
-  mut retention : Map[Int, SourceRetentionMarker]
+  mut next_offsets : Map[Int32, Int64]
+  mut retention : Map[Int32, SourceRetentionMarker]
   mut retired : Array[@causal.EventRange]
-  maximum_entries : Int
+  maximum_entries : Int32
   write_lock : @moonbitlang/async.Mutex
 }
-pub async fn SourceLog::append(Self, Int, Int64, @protocol.EventRecord) -> Int64 raise SourceLogError
-pub fn SourceLog::batches(Self, Int, Int, Int64, maximum_batch_events? : Int) -> Array[@protocol.EventBatch] raise SourceLogError
+pub async fn SourceLog::append(Self, Int32, Int64, @protocol.EventRecord) -> Int64 raise SourceLogError
+pub fn SourceLog::batches(Self, Int32, Int32, Int64, maximum_batch_events? : Int32) -> Array[@protocol.EventBatch] raise SourceLogError
 pub fn SourceLog::close(Self) -> Unit
 pub async fn SourceLog::compact(Self, SourceRetentionBarrier) -> Unit raise SourceLogError
 pub fn SourceLog::contains(Self, @causal.EventId) -> Bool
-pub fn SourceLog::event_count(Self) -> Int
-pub fn SourceLog::next_offset(Self, Int) -> Int64?
-pub async fn SourceLog::open(String, maximum_bytes? : Int64, maximum_entries? : Int) -> Self raise SourceLogError
+pub fn SourceLog::event_count(Self) -> Int32
+pub fn SourceLog::next_offset(Self, Int32) -> Int64?
+pub async fn SourceLog::open(String, maximum_bytes? : Int64, maximum_entries? : Int32) -> Self raise SourceLogError
 pub async fn SourceLog::replace_snapshot(Self, SourceLogSnapshot) -> Unit raise SourceLogError
-pub fn SourceLog::retention_barrier(Self, Int, Int64) -> SourceRetentionBarrier raise SourceLogError
+pub fn SourceLog::retention_barrier(Self, Int32, Int64) -> SourceRetentionBarrier raise SourceLogError
 pub fn SourceLog::snapshot(Self) -> SourceLogSnapshot
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SourceLogEntrySnapshot {
-  partition : Int
+  partition : Int32
   offset : Int64
   event : @protocol.EventRecord
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SourceLogEntrySnapshot::equal(Self, Self) -> Bool
+pub fn SourceLogEntrySnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceLogEntrySnapshot::not_equal(Self, Self) -> Bool
+pub fn SourceLogEntrySnapshot::to_json(Self) -> @json.Json
+pub fn SourceLogEntrySnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SourceLogOffsetSnapshot {
-  partition : Int
+  partition : Int32
   next_offset : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SourceLogOffsetSnapshot::equal(Self, Self) -> Bool
+pub fn SourceLogOffsetSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceLogOffsetSnapshot::not_equal(Self, Self) -> Bool
+pub fn SourceLogOffsetSnapshot::to_json(Self) -> @json.Json
+pub fn SourceLogOffsetSnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SourceLogRetentionSnapshot {
-  partition : Int
+  partition : Int32
   retain_from : Int64
   covered_to : Int64
-  event_count : Int
+  event_count : Int32
   event_digest : String
   event_hash : UInt64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SourceLogRetentionSnapshot::equal(Self, Self) -> Bool
+pub fn SourceLogRetentionSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceLogRetentionSnapshot::not_equal(Self, Self) -> Bool
+pub fn SourceLogRetentionSnapshot::to_json(Self) -> @json.Json
+pub fn SourceLogRetentionSnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SourceLogSnapshot {
-  version : Int
+  version : Int32
   entries : Array[SourceLogEntrySnapshot]
   offsets : Array[SourceLogOffsetSnapshot]
   retention : Array[SourceLogRetentionSnapshot]
   retired : Array[@causal.EventRange]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SourceLogSnapshot::equal(Self, Self) -> Bool
+pub fn SourceLogSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceLogSnapshot::not_equal(Self, Self) -> Bool
+pub fn SourceLogSnapshot::to_json(Self) -> @json.Json
+pub fn SourceLogSnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SourceRetentionBarrier {
-  partition : Int
+  partition : Int32
   retain_from : Int64
   covered_to : Int64
-  event_count : Int
+  event_count : Int32
   event_digest : String
   event_hash : UInt64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SourceRetentionBarrier::covered_to(Self) -> Int64
-pub fn SourceRetentionBarrier::event_count(Self) -> Int
+pub fn SourceRetentionBarrier::equal(Self, Self) -> Bool
+pub fn SourceRetentionBarrier::event_count(Self) -> Int32
 pub fn SourceRetentionBarrier::event_digest(Self) -> String
 pub fn SourceRetentionBarrier::event_hash(Self) -> UInt64
-pub fn SourceRetentionBarrier::new(Int, Int64, Int64, Int, String, UInt64) -> Self raise SourceLogError
-pub fn SourceRetentionBarrier::partition(Self) -> Int
+pub fn SourceRetentionBarrier::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceRetentionBarrier::new(Int32, Int64, Int64, Int32, String, UInt64) -> Self raise SourceLogError
+pub fn SourceRetentionBarrier::not_equal(Self, Self) -> Bool
+pub fn SourceRetentionBarrier::partition(Self) -> Int32
 pub fn SourceRetentionBarrier::retain_from(Self) -> Int64
+pub fn SourceRetentionBarrier::to_json(Self) -> @json.Json
+pub fn SourceRetentionBarrier::to_repr(Self) -> @debug.Repr
 
-type SourceRetentionMarker derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type SourceRetentionMarker
+pub fn SourceRetentionMarker::equal(Self, Self) -> Bool
+pub fn SourceRetentionMarker::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceRetentionMarker::not_equal(Self, Self) -> Bool
+pub fn SourceRetentionMarker::to_json(Self) -> @json.Json
+pub fn SourceRetentionMarker::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SourceWatermarkSnapshot {
   inputs : Array[InputWatermark]
   watermark : Int64
   idle_timeout_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SourceWatermarkSnapshot::equal(Self, Self) -> Bool
+pub fn SourceWatermarkSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceWatermarkSnapshot::not_equal(Self, Self) -> Bool
+pub fn SourceWatermarkSnapshot::to_json(Self) -> @json.Json
+pub fn SourceWatermarkSnapshot::to_repr(Self) -> @debug.Repr
 
 type SourceWatermarkStore
 
@@ -1241,36 +1634,40 @@ pub fn SourceWatermarks::observe(Self, String, Int64, Int64, source_id? : String
 pub fn SourceWatermarks::restore(SourceWatermarkSnapshot) -> Self raise FrameIoError
 pub fn SourceWatermarks::snapshot(Self) -> SourceWatermarkSnapshot
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SupervisorFailure {
   worker_id : String
-  partition : Int?
-  attempts : Int
+  partition : Int32?
+  attempts : Int32
   reason : String
-} derive(Eq, @debug.Debug)
-pub fn SupervisorFailure::attempts(Self) -> Int
-pub fn SupervisorFailure::partition(Self) -> Int?
+}
+pub fn SupervisorFailure::attempts(Self) -> Int32
+pub fn SupervisorFailure::equal(Self, Self) -> Bool
+pub fn SupervisorFailure::not_equal(Self, Self) -> Bool
+pub fn SupervisorFailure::partition(Self) -> Int32?
 pub fn SupervisorFailure::reason(Self) -> String
+pub fn SupervisorFailure::to_repr(Self) -> @debug.Repr
 pub fn SupervisorFailure::worker_id(Self) -> String
 
 pub struct SupervisorRunSummary {
-  completed_workers : Int
-  failed_workers : Int
-  retried_connections : Int
+  completed_workers : Int32
+  failed_workers : Int32
+  retried_connections : Int32
   failures : Array[SupervisorFailure]
-  sent_batches : Int
-  sent_deltas : Int
+  sent_batches : Int32
+  sent_deltas : Int32
 }
-pub fn SupervisorRunSummary::completed_workers(Self) -> Int
-pub fn SupervisorRunSummary::failed_workers(Self) -> Int
+pub fn SupervisorRunSummary::completed_workers(Self) -> Int32
+pub fn SupervisorRunSummary::failed_workers(Self) -> Int32
 pub fn SupervisorRunSummary::failures(Self) -> ArrayView[SupervisorFailure]
-pub fn SupervisorRunSummary::retried_connections(Self) -> Int
-pub fn SupervisorRunSummary::sent_batches(Self) -> Int
-pub fn SupervisorRunSummary::sent_deltas(Self) -> Int
+pub fn SupervisorRunSummary::retried_connections(Self) -> Int32
+pub fn SupervisorRunSummary::sent_batches(Self) -> Int32
+pub fn SupervisorRunSummary::sent_deltas(Self) -> Int32
 
 pub struct SupervisorWork {
   worker_id : String
   session_id : String
-  partition : Int
+  partition : Int32
   batches : Array[@protocol.EventBatch]
   deltas : Array[@protocol.DeltaBatch]
   probe : @protocol.Probe?
@@ -1278,8 +1675,8 @@ pub struct SupervisorWork {
 }
 pub fn SupervisorWork::batches(Self) -> ArrayView[@protocol.EventBatch]
 pub fn SupervisorWork::deltas(Self) -> ArrayView[@protocol.DeltaBatch]
-pub fn SupervisorWork::new(String, String, Int, Array[@protocol.EventBatch], probe? : @protocol.Probe, deltas? : Array[@protocol.DeltaBatch], required_capability? : String) -> Self
-pub fn SupervisorWork::partition(Self) -> Int
+pub fn SupervisorWork::new(String, String, Int32, Array[@protocol.EventBatch], probe? : @protocol.Probe, deltas? : Array[@protocol.DeltaBatch], required_capability? : String) -> Self
+pub fn SupervisorWork::partition(Self) -> Int32
 pub fn SupervisorWork::probe(Self) -> @protocol.Probe?
 pub fn SupervisorWork::required_capability(Self) -> String?
 pub fn SupervisorWork::session_id(Self) -> String
@@ -1290,7 +1687,7 @@ pub struct TaskOutputConsumer {
   journal : Wal
   binding : OutputConsumerEntry
   operation_lock : @moonbitlang/async.Mutex
-  compaction_record_limit : Int
+  compaction_record_limit : Int32
   mut next_sequence : Int64
 }
 pub async fn TaskOutputConsumer::ack(Self, TaskOutputRecord) -> Unit raise OutputConsumerError
@@ -1298,14 +1695,14 @@ pub fn TaskOutputConsumer::checkpoint_path(Self) -> String
 pub fn TaskOutputConsumer::checkpoint_stats(Self) -> WalStats
 pub fn TaskOutputConsumer::close(Self) -> Unit
 pub async fn TaskOutputConsumer::compact(Self) -> Unit raise OutputConsumerError
-pub fn TaskOutputConsumer::compaction_record_limit(Self) -> Int
-pub async fn TaskOutputConsumer::consume(Self, async (TaskOutputRecord) -> Unit, maximum_records? : Int) -> Int
+pub fn TaskOutputConsumer::compaction_record_limit(Self) -> Int32
+pub async fn TaskOutputConsumer::consume(Self, async (TaskOutputRecord) -> Unit, maximum_records? : Int32) -> Int32
 pub fn TaskOutputConsumer::consumer_id(Self) -> String
-pub fn TaskOutputConsumer::epoch(Self) -> Int
+pub fn TaskOutputConsumer::epoch(Self) -> Int32
 pub fn TaskOutputConsumer::next_sequence(Self) -> Int64
-pub async fn TaskOutputConsumer::open(TaskOutputLog, String, String, String, Int, Int, maximum_bytes? : Int64, compaction_record_limit? : Int) -> Self raise OutputConsumerError
-pub fn TaskOutputConsumer::partition(Self) -> Int
-pub fn TaskOutputConsumer::read(Self, maximum_records? : Int) -> Array[TaskOutputRecord] raise OutputConsumerError
+pub async fn TaskOutputConsumer::open(TaskOutputLog, String, String, String, Int32, Int32, maximum_bytes? : Int64, compaction_record_limit? : Int32) -> Self raise OutputConsumerError
+pub fn TaskOutputConsumer::partition(Self) -> Int32
+pub fn TaskOutputConsumer::read(Self, maximum_records? : Int32) -> Array[TaskOutputRecord] raise OutputConsumerError
 pub fn TaskOutputConsumer::retention_barrier(Self) -> TaskOutputRetentionBarrier raise OutputConsumerError
 pub fn TaskOutputConsumer::task_id(Self) -> String
 
@@ -1318,7 +1715,7 @@ pub struct TaskOutputLog {
   next_sequences : Map[String, Int64]
   write_lock : @moonbitlang/async.Mutex
 }
-pub async fn TaskOutputLog::append(Self, String, Int, Int, Int64, ArrayView[@task.TaskOutput]) -> Unit raise OutputLogError
+pub async fn TaskOutputLog::append(Self, String, Int32, Int32, Int64, ArrayView[@task.TaskOutput]) -> Unit raise OutputLogError
 pub fn TaskOutputLog::close(Self) -> Unit
 pub async fn TaskOutputLog::compact(Self, TaskOutputRetentionBarrier, continuing? : Bool) -> Unit raise OutputLogError
 pub fn TaskOutputLog::is_trimmed(Self, String, Int64) -> Bool
@@ -1332,47 +1729,57 @@ pub fn TaskOutputLog::records_for(Self, String) -> Array[TaskOutputRecord]
 pub fn TaskOutputLog::retained_from(Self, String) -> Int64
 pub fn TaskOutputLog::stats(Self) -> WalStats
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TaskOutputRecord {
-  version : Int
+  version : Int32
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   sequence : Int64
   output : @task.TaskOutput
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn TaskOutputRecord::epoch(Self) -> Int
+}
+pub fn TaskOutputRecord::epoch(Self) -> Int32
+pub fn TaskOutputRecord::equal(Self, Self) -> Bool
+pub fn TaskOutputRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn TaskOutputRecord::idempotency_key(Self) -> String
+pub fn TaskOutputRecord::not_equal(Self, Self) -> Bool
 pub fn TaskOutputRecord::output(Self) -> @task.TaskOutput
-pub fn TaskOutputRecord::partition(Self) -> Int
+pub fn TaskOutputRecord::partition(Self) -> Int32
 pub fn TaskOutputRecord::sequence(Self) -> Int64
 pub fn TaskOutputRecord::task_id(Self) -> String
-pub fn TaskOutputRecord::version(Self) -> Int
+pub fn TaskOutputRecord::to_json(Self) -> @json.Json
+pub fn TaskOutputRecord::to_repr(Self) -> @debug.Repr
+pub fn TaskOutputRecord::version(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TaskOutputRetentionBarrier {
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   retain_from : Int64
   output_count : Int64
   output_digest : String
-} derive(Eq, @debug.Debug)
-pub fn TaskOutputRetentionBarrier::epoch(Self) -> Int
-pub fn TaskOutputRetentionBarrier::new(String, Int, Int, Int64, Int64, String) -> Self raise OutputLogError
+}
+pub fn TaskOutputRetentionBarrier::epoch(Self) -> Int32
+pub fn TaskOutputRetentionBarrier::equal(Self, Self) -> Bool
+pub fn TaskOutputRetentionBarrier::new(String, Int32, Int32, Int64, Int64, String) -> Self raise OutputLogError
+pub fn TaskOutputRetentionBarrier::not_equal(Self, Self) -> Bool
 pub fn TaskOutputRetentionBarrier::output_count(Self) -> Int64
 pub fn TaskOutputRetentionBarrier::output_digest(Self) -> String
-pub fn TaskOutputRetentionBarrier::partition(Self) -> Int
+pub fn TaskOutputRetentionBarrier::partition(Self) -> Int32
 pub fn TaskOutputRetentionBarrier::retain_from(Self) -> Int64
 pub fn TaskOutputRetentionBarrier::task_id(Self) -> String
+pub fn TaskOutputRetentionBarrier::to_repr(Self) -> @debug.Repr
 
 pub struct Wal {
   path : String
   lock_path : String
   mut file : @fs.File
   lock_file : @fs.File
-  maximum_record_bytes : Int
+  maximum_record_bytes : Int32
   maximum_bytes : Int64
   mut write_offset : Int64
-  mut record_count : Int
+  mut record_count : Int32
   mut payload_bytes : Int64
   mut repaired_tail_bytes : Int64
   write_lock : @moonbitlang/async.Mutex
@@ -1384,159 +1791,227 @@ pub async fn Wal::append_all(Self, ArrayView[Bytes]) -> Int64 raise WalError
 pub fn Wal::close(Self) -> Unit
 pub fn Wal::lifecycle(Self) -> WalLifecycle
 pub fn Wal::maximum_bytes(Self) -> Int64
-pub fn Wal::maximum_record_bytes(Self) -> Int
-pub async fn Wal::open(String, maximum_record_bytes? : Int, maximum_bytes? : Int64) -> (Self, WalReplay) raise WalError
+pub fn Wal::maximum_record_bytes(Self) -> Int32
+pub async fn Wal::open(String, maximum_record_bytes? : Int32, maximum_bytes? : Int64) -> (Self, WalReplay) raise WalError
 pub fn Wal::path(Self) -> String
 pub fn Wal::remaining_bytes(Self) -> Int64
 pub async fn Wal::rewrite(Self, ArrayView[Bytes]) -> Unit raise WalError
 pub fn Wal::stats(Self) -> WalStats
 pub fn Wal::write_offset(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WalLifecycle {
   Open
   Failed
   Closed
-} derive(Eq, @debug.Debug)
+}
+pub fn WalLifecycle::equal(Self, Self) -> Bool
+pub fn WalLifecycle::not_equal(Self, Self) -> Bool
+pub fn WalLifecycle::to_repr(Self) -> @debug.Repr
 
 pub struct WalReplay {
   records : ReadOnlyArray[Bytes]
   boundaries : ReadOnlyArray[Int64]
   valid_bytes : Int64
-  repaired_tail_bytes : Int
+  repaired_tail_bytes : Int32
 }
 pub fn WalReplay::is_valid_offset(Self, Int64) -> Bool
-pub fn WalReplay::record_count_before(Self, Int64) -> Int raise WalError
+pub fn WalReplay::record_count_before(Self, Int64) -> Int32 raise WalError
 pub fn WalReplay::records(Self) -> ArrayView[Bytes]
 pub fn WalReplay::records_after(Self, Int64) -> Array[Bytes] raise WalError
-pub fn WalReplay::repaired_tail_bytes(Self) -> Int
+pub fn WalReplay::repaired_tail_bytes(Self) -> Int32
 pub fn WalReplay::stats(Self) -> WalStats
 pub fn WalReplay::valid_bytes(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) struct WalStats {
-  record_count : Int
+  record_count : Int32
   physical_bytes : Int64
   payload_bytes : Int64
   repaired_tail_bytes : Int64
-} derive(Eq, @debug.Debug)
+}
+pub fn WalStats::equal(Self, Self) -> Bool
+pub fn WalStats::not_equal(Self, Self) -> Bool
 pub fn WalStats::payload_bytes(Self) -> Int64
 pub fn WalStats::physical_bytes(Self) -> Int64
-pub fn WalStats::record_count(Self) -> Int
+pub fn WalStats::record_count(Self) -> Int32
 pub fn WalStats::repaired_tail_bytes(Self) -> Int64
+pub fn WalStats::to_repr(Self) -> @debug.Repr
 
-type WatermarkWalRecord derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type WatermarkWalRecord
+pub fn WatermarkWalRecord::equal(Self, Self) -> Bool
+pub fn WatermarkWalRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WatermarkWalRecord::not_equal(Self, Self) -> Bool
+pub fn WatermarkWalRecord::to_json(Self) -> @json.Json
+pub fn WatermarkWalRecord::to_repr(Self) -> @debug.Repr
 
-type WorkerJournalCheckpoint derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type WorkerJournalCheckpoint
+pub fn WorkerJournalCheckpoint::equal(Self, Self) -> Bool
+pub fn WorkerJournalCheckpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerJournalCheckpoint::not_equal(Self, Self) -> Bool
+pub fn WorkerJournalCheckpoint::to_json(Self) -> @json.Json
+pub fn WorkerJournalCheckpoint::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct WorkerMigration {
-  version : Int
+  version : Int32
   identity : WorkerMigrationIdentity
   snapshot : @task.TaskSnapshot
-  primary_records : Int
-  delta_records : Int
+  primary_records : Int32
+  delta_records : Int32
   batches : Array[@protocol.EventBatch]
   deltas : Array[@protocol.DeltaBatch]
   journal : Array[WorkerWalRecord]?
   outputs : Array[TaskOutputRecord]?
   output_retention : OutputRetentionMarker?
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub async fn WorkerMigration::capture(WorkerMigrationIdentity, WorkerStoragePaths) -> Self raise WorkerMigrationError
 pub fn WorkerMigration::digest(Self) -> String
+pub fn WorkerMigration::equal(Self, Self) -> Bool
 pub fn WorkerMigration::from_bytes(Bytes) -> Self raise WorkerMigrationError
+pub fn WorkerMigration::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn WorkerMigration::identity(Self) -> WorkerMigrationIdentity
 pub async fn WorkerMigration::install(Self, WorkerMigrationIdentity, WorkerStoragePaths) -> Unit raise WorkerMigrationError
-pub async fn WorkerMigration::load(String, maximum_bundle_bytes? : Int) -> Self raise WorkerMigrationError
+pub async fn WorkerMigration::load(String, maximum_bundle_bytes? : Int32) -> Self raise WorkerMigrationError
+pub fn WorkerMigration::not_equal(Self, Self) -> Bool
 pub fn WorkerMigration::persisted_offset(Self) -> Int64
-pub async fn[R : @io.Reader] WorkerMigration::receive(R, maximum_bundle_bytes? : Int) -> Self raise WorkerMigrationError
+pub async fn[R : @io.Reader] WorkerMigration::receive(R, maximum_bundle_bytes? : Int32) -> Self raise WorkerMigrationError
 pub async fn WorkerMigration::save(Self, String) -> Unit raise WorkerMigrationError
-pub async fn[W : @io.Writer] WorkerMigration::send(Self, W, maximum_bundle_bytes? : Int) -> Unit raise WorkerMigrationError
+pub async fn[W : @io.Writer] WorkerMigration::send(Self, W, maximum_bundle_bytes? : Int32) -> Unit raise WorkerMigrationError
 pub fn WorkerMigration::task_id(Self) -> String
 pub fn WorkerMigration::task_snapshot(Self) -> @task.TaskSnapshot
 pub fn WorkerMigration::to_bytes(Self) -> Bytes raise WorkerMigrationError
+pub fn WorkerMigration::to_json(Self) -> @json.Json
+pub fn WorkerMigration::to_repr(Self) -> @debug.Repr
 
-type WorkerMigrationCursorEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type WorkerMigrationCursorEntry
+pub fn WorkerMigrationCursorEntry::equal(Self, Self) -> Bool
+pub fn WorkerMigrationCursorEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerMigrationCursorEntry::not_equal(Self, Self) -> Bool
+pub fn WorkerMigrationCursorEntry::to_json(Self) -> @json.Json
+pub fn WorkerMigrationCursorEntry::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkerMigrationIdentity {
   cluster_id : String
   coordinator_id : String
   job_id : String
-  partition : Int
+  partition : Int32
   start_offset : Int64
   source_worker_id : String
   source_incarnation : String
-  source_epoch : Int
+  source_epoch : Int32
   target_worker_id : String
   target_incarnation : String
-  target_epoch : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  target_epoch : Int32
+}
 pub fn WorkerMigrationIdentity::cluster_id(Self) -> String
 pub fn WorkerMigrationIdentity::coordinator_id(Self) -> String
+pub fn WorkerMigrationIdentity::equal(Self, Self) -> Bool
+pub fn WorkerMigrationIdentity::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn WorkerMigrationIdentity::job_id(Self) -> String
-pub fn WorkerMigrationIdentity::new(String, String, String, Int, Int64, String, String, Int, String, String, Int) -> Self raise WorkerMigrationError
-pub fn WorkerMigrationIdentity::partition(Self) -> Int
-pub fn WorkerMigrationIdentity::source_epoch(Self) -> Int
+pub fn WorkerMigrationIdentity::new(String, String, String, Int32, Int64, String, String, Int32, String, String, Int32) -> Self raise WorkerMigrationError
+pub fn WorkerMigrationIdentity::not_equal(Self, Self) -> Bool
+pub fn WorkerMigrationIdentity::partition(Self) -> Int32
+pub fn WorkerMigrationIdentity::source_epoch(Self) -> Int32
 pub fn WorkerMigrationIdentity::source_incarnation(Self) -> String
 pub fn WorkerMigrationIdentity::source_worker_id(Self) -> String
 pub fn WorkerMigrationIdentity::start_offset(Self) -> Int64
-pub fn WorkerMigrationIdentity::target_epoch(Self) -> Int
+pub fn WorkerMigrationIdentity::target_epoch(Self) -> Int32
 pub fn WorkerMigrationIdentity::target_incarnation(Self) -> String
 pub fn WorkerMigrationIdentity::target_worker_id(Self) -> String
+pub fn WorkerMigrationIdentity::to_json(Self) -> @json.Json
+pub fn WorkerMigrationIdentity::to_repr(Self) -> @debug.Repr
 
-type WorkerMigrationInstallation derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type WorkerMigrationInstallation
+pub fn WorkerMigrationInstallation::equal(Self, Self) -> Bool
+pub fn WorkerMigrationInstallation::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerMigrationInstallation::not_equal(Self, Self) -> Bool
+pub fn WorkerMigrationInstallation::to_json(Self) -> @json.Json
+pub fn WorkerMigrationInstallation::to_repr(Self) -> @debug.Repr
 
-type WorkerRecoveryIntent derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type WorkerRecoveryIntent
+pub fn WorkerRecoveryIntent::equal(Self, Self) -> Bool
+pub fn WorkerRecoveryIntent::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerRecoveryIntent::not_equal(Self, Self) -> Bool
+pub fn WorkerRecoveryIntent::to_json(Self) -> @json.Json
+pub fn WorkerRecoveryIntent::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct WorkerRunSummary {
-  replayed_batches : Int
-  replayed_deltas : Int
-  live_batches : Int
+  replayed_batches : Int32
+  replayed_deltas : Int32
+  live_batches : Int32
   persisted_offset : Int64
   applied_offset : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerRunSummary::applied_offset(Self) -> Int64
-pub fn WorkerRunSummary::live_batches(Self) -> Int
+pub fn WorkerRunSummary::equal(Self, Self) -> Bool
+pub fn WorkerRunSummary::live_batches(Self) -> Int32
+pub fn WorkerRunSummary::not_equal(Self, Self) -> Bool
 pub fn WorkerRunSummary::persisted_offset(Self) -> Int64
-pub fn WorkerRunSummary::replayed_batches(Self) -> Int
-pub fn WorkerRunSummary::replayed_deltas(Self) -> Int
+pub fn WorkerRunSummary::replayed_batches(Self) -> Int32
+pub fn WorkerRunSummary::replayed_deltas(Self) -> Int32
+pub fn WorkerRunSummary::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkerStoragePaths {
   wal_path : String
   checkpoint_path : String
   delta_wal_path : String?
   output_log_path : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn WorkerStoragePaths::checkpoint_path(Self) -> String
 pub fn WorkerStoragePaths::delta_wal_path(Self) -> String?
+pub fn WorkerStoragePaths::equal(Self, Self) -> Bool
+pub fn WorkerStoragePaths::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn WorkerStoragePaths::new(String, String, String?, String?) -> Self raise WorkerMigrationError
+pub fn WorkerStoragePaths::not_equal(Self, Self) -> Bool
 pub fn WorkerStoragePaths::output_log_path(Self) -> String?
 pub async fn WorkerStoragePaths::resolve(Self) -> Self raise WorkerMigrationError
+pub fn WorkerStoragePaths::to_json(Self) -> @json.Json
+pub fn WorkerStoragePaths::to_repr(Self) -> @debug.Repr
 pub fn WorkerStoragePaths::wal_path(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) struct WorkerTaskResult {
   task_id : String
-  partition : Int
+  partition : Int32
   summary : WorkerRunSummary?
   failure : String?
-} derive(Eq, @debug.Debug)
+}
+pub fn WorkerTaskResult::equal(Self, Self) -> Bool
 pub fn WorkerTaskResult::failure(Self) -> String?
-pub fn WorkerTaskResult::partition(Self) -> Int
+pub fn WorkerTaskResult::not_equal(Self, Self) -> Bool
+pub fn WorkerTaskResult::partition(Self) -> Int32
 pub fn WorkerTaskResult::summary(Self) -> WorkerRunSummary?
 pub fn WorkerTaskResult::task_id(Self) -> String
+pub fn WorkerTaskResult::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct WorkerTaskSetSummary {
-  completed_tasks : Int
-  failed_tasks : Int
+  completed_tasks : Int32
+  failed_tasks : Int32
   results : Array[WorkerTaskResult]
-  live_batches : Int
-  replayed_batches : Int
-  replayed_deltas : Int
-} derive(Eq, @debug.Debug)
-pub fn WorkerTaskSetSummary::completed_tasks(Self) -> Int
-pub fn WorkerTaskSetSummary::failed_tasks(Self) -> Int
-pub fn WorkerTaskSetSummary::live_batches(Self) -> Int
-pub fn WorkerTaskSetSummary::replayed_batches(Self) -> Int
-pub fn WorkerTaskSetSummary::replayed_deltas(Self) -> Int
+  live_batches : Int32
+  replayed_batches : Int32
+  replayed_deltas : Int32
+}
+pub fn WorkerTaskSetSummary::completed_tasks(Self) -> Int32
+pub fn WorkerTaskSetSummary::equal(Self, Self) -> Bool
+pub fn WorkerTaskSetSummary::failed_tasks(Self) -> Int32
+pub fn WorkerTaskSetSummary::live_batches(Self) -> Int32
+pub fn WorkerTaskSetSummary::not_equal(Self, Self) -> Bool
+pub fn WorkerTaskSetSummary::replayed_batches(Self) -> Int32
+pub fn WorkerTaskSetSummary::replayed_deltas(Self) -> Int32
 pub fn WorkerTaskSetSummary::results(Self) -> ArrayView[WorkerTaskResult]
+pub fn WorkerTaskSetSummary::to_repr(Self) -> @debug.Repr
 
 pub struct WorkerTaskWork {
   connection : @socket.Tcp
@@ -1551,10 +2026,10 @@ pub struct WorkerTaskWork {
   delta_wal_path : String?
   output_log_path : String?
   dynamic_assignment : Bool
-  maximum_frame_bytes : Int
+  maximum_frame_bytes : Int32
   initial_credit_events : Int64
   initial_credit_bytes : Int64
-  heartbeat_interval_ms : Int
+  heartbeat_interval_ms : Int32
   auth_token : String?
   job_id : String?
   output_delivery : (async (TaskOutputRecord) -> Unit)?
@@ -1562,12 +2037,18 @@ pub struct WorkerTaskWork {
   output_consumer_id : String?
   storage_budget_bytes : Int64?
 }
-pub fn WorkerTaskWork::new(@socket.Tcp, String, String, String, String, ArrayView[String], String, @task.Task, checkpoint_path? : String, delta_wal_path? : String, output_log_path? : String, dynamic_assignment? : Bool, maximum_frame_bytes? : Int, initial_credit_events? : Int64, initial_credit_bytes? : Int64, heartbeat_interval_ms? : Int, auth_token? : String, job_id? : String, output_delivery? : async (TaskOutputRecord) -> Unit, output_consumer_checkpoint_prefix? : String, output_consumer_id? : String, storage_budget_bytes? : Int64) -> Self
-pub fn WorkerTaskWork::partition(Self) -> Int
+pub fn WorkerTaskWork::new(@socket.Tcp, String, String, String, String, ArrayView[String], String, @task.Task, checkpoint_path? : String, delta_wal_path? : String, output_log_path? : String, dynamic_assignment? : Bool, maximum_frame_bytes? : Int32, initial_credit_events? : Int64, initial_credit_bytes? : Int64, heartbeat_interval_ms? : Int32, auth_token? : String, job_id? : String, output_delivery? : async (TaskOutputRecord) -> Unit, output_consumer_checkpoint_prefix? : String, output_consumer_id? : String, storage_budget_bytes? : Int64) -> Self
+pub fn WorkerTaskWork::partition(Self) -> Int32
 pub fn WorkerTaskWork::task(Self) -> @task.Task
 pub fn WorkerTaskWork::task_id(Self) -> String
 
-type WorkerWalRecord derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type WorkerWalRecord
+pub fn WorkerWalRecord::equal(Self, Self) -> Bool
+pub fn WorkerWalRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerWalRecord::not_equal(Self, Self) -> Bool
+pub fn WorkerWalRecord::to_json(Self) -> @json.Json
+pub fn WorkerWalRecord::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

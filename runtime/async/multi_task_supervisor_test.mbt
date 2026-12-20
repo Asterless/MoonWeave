@@ -90,8 +90,8 @@ async test "supervisor routes multiple sessions from one Worker by partition hin
       initial_credit_events=1L,
       initial_credit_bytes=2048L,
     )
-    let observed : Array[(Int, @task.TaskOutput)] = []
-    let output_handler : (String, Int, @task.TaskOutput) -> Unit raise = (
+    let observed : Array[(Int32, @task.TaskOutput)] = []
+    let output_handler : (String, Int32, @task.TaskOutput) -> Unit raise = (
       _,
       partition,
       output,

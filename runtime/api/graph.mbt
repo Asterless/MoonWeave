@@ -1,18 +1,20 @@
 ///|
 /// Serializable operations executed by the statically compiled transform
 /// operator. Numeric values remain Int64; overflow rejects the input.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum GraphTransform {
   SetField(String, Json)
   Multiply(String, Int64)
   KeepEqual(String, Json)
   KeyBy(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GraphStage {
   id : String
   definition : JobDefinition
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn GraphStage::new(
@@ -29,26 +31,28 @@ pub fn GraphStage::new(
 /// Every edge is a durable, independently acknowledged input. Distinct edges
 /// preserve distinct identities at branch merges. `input_id` selects main,
 /// left, or right at the destination operator.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GraphEdge {
   from : String
   to : String
   input_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn GraphEdge::new(
   from : String,
   to : String,
-  input_id? : String = "main",
+  input_id~ : String = "main",
 ) -> GraphEdge {
   { from, to, input_id, }
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GraphDefinition {
   stages : Array[GraphStage]
   edges : Array[GraphEdge]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn GraphDefinition::new(
@@ -233,3 +237,51 @@ fn CompiledJob::graph_root(
   }
   stage
 }
+
+///|
+pub extend GraphTransform with Debug::{to_repr}
+
+///|
+pub extend GraphTransform with Eq::{not_equal, equal}
+
+///|
+pub extend GraphTransform with ToJson::{to_json}
+
+///|
+pub extend GraphTransform with FromJson::{from_json}
+
+///|
+pub extend GraphStage with Debug::{to_repr}
+
+///|
+pub extend GraphStage with Eq::{not_equal, equal}
+
+///|
+pub extend GraphStage with ToJson::{to_json}
+
+///|
+pub extend GraphStage with FromJson::{from_json}
+
+///|
+pub extend GraphEdge with Debug::{to_repr}
+
+///|
+pub extend GraphEdge with Eq::{not_equal, equal}
+
+///|
+pub extend GraphEdge with ToJson::{to_json}
+
+///|
+pub extend GraphEdge with FromJson::{from_json}
+
+///|
+pub extend GraphDefinition with Debug::{to_repr}
+
+///|
+pub extend GraphDefinition with Eq::{not_equal, equal}
+
+///|
+pub extend GraphDefinition with ToJson::{to_json}
+
+///|
+pub extend GraphDefinition with FromJson::{from_json}

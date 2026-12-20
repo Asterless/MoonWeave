@@ -8,8 +8,8 @@ pub struct CoordinatorState {
   cluster_id : String
   coordinator_id : String
   workers : Map[String, WorkerRecord]
-  assignments : Map[Int, PartitionAssignment]
-  epochs : Map[Int, Int]
+  assignments : Map[Int32, PartitionAssignment]
+  epochs : Map[Int32, Int32]
 }
 
 ///|
@@ -63,12 +63,12 @@ pub fn CoordinatorState::coordinator_id(self : CoordinatorState) -> String {
 }
 
 ///|
-pub fn CoordinatorState::worker_count(self : CoordinatorState) -> Int {
+pub fn CoordinatorState::worker_count(self : CoordinatorState) -> Int32 {
   self.workers.length()
 }
 
 ///|
-pub fn CoordinatorState::partition_count(self : CoordinatorState) -> Int {
+pub fn CoordinatorState::partition_count(self : CoordinatorState) -> Int32 {
   self.assignments.length()
 }
 
@@ -379,8 +379,8 @@ pub fn CoordinatorState::fence_worker(
 ///|
 fn CoordinatorState::next_epoch(
   self : CoordinatorState,
-  partition : Int,
-) -> Int {
+  partition : Int32,
+) -> Int32 {
   match self.epochs.get(partition) {
     None => 0
     Some(previous) => previous + 1
@@ -392,9 +392,9 @@ fn CoordinatorState::next_epoch(
 /// advances its epoch, fencing frames from the previous owner.
 pub fn CoordinatorState::assign(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> PartitionAssignment raise CoordinatorError {
   if partition < 0 {
     raise CoordinatorError::InvalidPartition(partition)
@@ -438,9 +438,9 @@ pub fn CoordinatorState::assign(
 /// round-robin order. Duplicate worker IDs are collapsed before planning.
 pub fn CoordinatorState::assign_round_robin(
   self : CoordinatorState,
-  partition_count : Int,
+  partition_count : Int32,
   worker_ids : ArrayView[String],
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> Array[PartitionAssignment] raise CoordinatorError {
   if partition_count < 0 {
     raise CoordinatorError::InvalidPartition(partition_count)
@@ -471,7 +471,7 @@ pub fn CoordinatorState::assign_round_robin(
 ///|
 pub fn CoordinatorState::assignment(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
 ) -> PartitionAssignment? {
   self.assignments.get(partition)
 }
@@ -480,10 +480,10 @@ pub fn CoordinatorState::assignment(
 /// Return the current source cursor after validating assignment ownership.
 pub fn CoordinatorState::next_offset(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
 ) -> Int64 raise CoordinatorError {
   let assignment = self.check_assignment(
     partition, worker_id, incarnation, epoch,
@@ -498,10 +498,10 @@ pub fn CoordinatorState::next_offset(
 /// unconfirmed suffix.
 pub fn CoordinatorState::record_resume(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
   persisted_offset : Int64,
 ) -> Unit raise CoordinatorError {
   let assignment = self.check_assignment(
@@ -536,7 +536,7 @@ pub fn CoordinatorState::record_resume(
 /// Revoke a lease. The next assignment advances the partition epoch fence.
 pub fn CoordinatorState::revoke(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
 ) -> Unit raise CoordinatorError {
   if partition < 0 {
     raise CoordinatorError::InvalidPartition(partition)
@@ -553,9 +553,9 @@ pub fn CoordinatorState::revoke(
 /// once and stale output cannot be accepted by accident.
 pub fn CoordinatorState::reassign(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> PartitionAssignment raise CoordinatorError {
   if self.assignments.contains(partition) {
     raise CoordinatorError::AssignmentConflict(partition)
@@ -569,7 +569,7 @@ pub fn CoordinatorState::reassign(
 /// be transferred before the replacement is started.
 pub fn CoordinatorState::move_partition(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
   source_worker_id : String,
   source_incarnation : @protocol.Incarnation,
   replacement_worker_id : String,
@@ -638,10 +638,10 @@ pub fn CoordinatorState::fence_and_reassign(
 ///|
 fn CoordinatorState::check_assignment(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
 ) -> PartitionAssignment raise CoordinatorError {
   guard partition >= 0 else {
     raise CoordinatorError::InvalidPartition(partition)
@@ -669,10 +669,10 @@ fn CoordinatorState::check_assignment(
 /// Record a batch reservation before it is written to the socket.
 pub fn CoordinatorState::record_batch_sent(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
   first_offset : Int64,
   event_count : Int64,
 ) -> Int64 raise CoordinatorError {
@@ -700,10 +700,10 @@ pub fn CoordinatorState::record_batch_sent(
 /// Record monotone worker progress, rejecting claims beyond the sent cursor.
 pub fn CoordinatorState::record_progress(
   self : CoordinatorState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
   persisted_offset : Int64,
   applied_offset : Int64,
 ) -> Unit raise CoordinatorError {

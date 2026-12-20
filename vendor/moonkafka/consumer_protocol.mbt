@@ -5,10 +5,10 @@
 // INT32, matching Kafka's classic ConsumerProtocol schemas.
 
 ///|
-pub const CONSUMER_PROTOCOL_SUBSCRIPTION_VERSION : Int = 0
+pub const CONSUMER_PROTOCOL_SUBSCRIPTION_VERSION : Int32 = 0
 
 ///|
-pub const CONSUMER_PROTOCOL_ASSIGNMENT_VERSION : Int = 0
+pub const CONSUMER_PROTOCOL_ASSIGNMENT_VERSION : Int32 = 0
 
 ///|
 /// Serialize a ConsumerProtocolSubscription: the subscribed topic names
@@ -64,7 +64,7 @@ pub fn decode_consumer_protocol_subscription(
 ///|
 /// Serialize a ConsumerProtocolAssignment: topic partitions per member.
 pub fn encode_consumer_protocol_assignment(
-  assignment : Array[(String, Array[Int])],
+  assignment : Array[(String, Array[Int32])],
 ) -> Bytes {
   let body = @buf.Encoder::new()
   body.write_i16(CONSUMER_PROTOCOL_ASSIGNMENT_VERSION)
@@ -87,7 +87,7 @@ pub fn encode_consumer_protocol_assignment(
 /// Parse a ConsumerProtocolAssignment: topic partitions per member.
 pub fn decode_consumer_protocol_assignment(
   data : Bytes,
-) -> Array[(String, Array[Int])] raise {
+) -> Array[(String, Array[Int32])] raise {
   let d = @buf.Decoder::new(data)
   let version = d.read_i16()
   guard version == CONSUMER_PROTOCOL_ASSIGNMENT_VERSION else {
@@ -101,7 +101,7 @@ pub fn decode_consumer_protocol_assignment(
       "negative ConsumerProtocolAssignment topic count",
     )
   }
-  let out : Array[(String, Array[Int])] = []
+  let out : Array[(String, Array[Int32])] = []
   for _ in 0..<n {
     let len = d.read_i16()
     let topic = @utf8.decode_lossy(d.read_bytes(len)[:])
@@ -111,7 +111,7 @@ pub fn decode_consumer_protocol_assignment(
         "negative ConsumerProtocolAssignment partition count",
       )
     }
-    let partitions : Array[Int] = []
+    let partitions : Array[Int32] = []
     for _ in 0..<parts {
       partitions.push(d.read_i32())
     }

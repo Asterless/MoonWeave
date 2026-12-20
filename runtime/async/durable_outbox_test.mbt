@@ -20,7 +20,7 @@ fn durable_test_delta(
 async fn with_durable_outbox_path(f : async (String) -> Unit) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-durable-outbox")
   let path = directory + "/exchange.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -36,7 +36,7 @@ async fn with_durable_outbox_path(f : async (String) -> Unit) -> Unit {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   f(path)
 }
 

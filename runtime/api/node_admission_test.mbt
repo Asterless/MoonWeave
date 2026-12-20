@@ -11,10 +11,10 @@ fn admission_capabilities(job : CompiledJob) -> Array[String] {
 ///|
 fn admission_hello(
   job : CompiledJob,
-  partition : Int,
+  partition : Int32,
   token? : String,
-  incarnation? : String = "boot-worker",
-  worker? : String = "worker",
+  incarnation~ : String = "boot-worker",
+  worker~ : String = "worker",
   capabilities? : Array[String],
 ) -> @protocol.Frame raise {
   let hello = @protocol.Hello::new(
@@ -134,7 +134,7 @@ async test "Coordinator rejects invalid peers without consuming finite Worker sl
 ///|
 async test "finite Coordinator entry rejects Kafka sources explicitly" {
   let root = @fs.tmpdir(prefix="moonweave-coordinator-kafka-entry")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(10000, () => {
     let source = KafkaSourceSpec::new(["broker-a:9092"], "events", "workers", 0)
     let job = JobDefinition::new(
@@ -166,7 +166,7 @@ async test "finite Coordinator entry rejects Kafka sources explicitly" {
 ///|
 async test "invalid and duplicate live peers leave running sessions and Job state intact" {
   let root = @fs.tmpdir(prefix="moonweave-live-admission")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(10000, () => {
     let job = JobDefinition::new("live-admission", OperatorRef::keyed_sum())
       .with_partition_count(2)

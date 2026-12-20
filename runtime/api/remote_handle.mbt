@@ -12,7 +12,7 @@ pub struct RemoteJobHandle {
 pub async fn JobSubmission::run_remote(
   self : JobSubmission,
   config : DriverConfig,
-  registry? : OperatorRegistry = OperatorRegistry::builtins(),
+  registry~ : OperatorRegistry = OperatorRegistry::builtins(),
 ) -> RemoteJobHandle raise ApiError {
   let client = DriverClient::connect(config, registry~)
   let status = client.submit(self)
@@ -76,7 +76,7 @@ pub async fn RemoteJobHandle::update(
 pub async fn RemoteJobHandle::rescale(
   self : RemoteJobHandle,
   workers : ArrayView[String],
-  parallelism? : Int,
+  parallelism? : Int32,
 ) -> JobRunStatus raise ApiError {
   self.last_status = self.client.rescale(workers, parallelism?)
   self.last_status
@@ -101,8 +101,8 @@ pub async fn RemoteJobHandle::cancel(
 ///|
 pub async fn RemoteJobHandle::await_completion(
   self : RemoteJobHandle,
-  poll_interval_ms? : Int = 100,
-  timeout_ms? : Int = 30000,
+  poll_interval_ms~ : Int32 = 100,
+  timeout_ms~ : Int32 = 30000,
 ) -> JobRunStatus raise ApiError {
   self.last_status = self.client.await_completion(
     poll_interval_ms~,

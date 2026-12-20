@@ -6,7 +6,7 @@ async fn with_job_recovery_paths(
   let journal = directory + "/job.wal"
   let checkpoint = directory + "/job.json"
   let worker_wal = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for
       path in [
         journal,
@@ -23,12 +23,12 @@ async fn with_job_recovery_paths(
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async_runtime.with_timeout(10000, () => f(journal, checkpoint, worker_wal))
 }
 
 ///|
-fn recovered_job_control(partitions : Int) -> @control.CoordinatorState raise {
+fn recovered_job_control(partitions : Int32) -> @control.CoordinatorState raise {
   let control = @control.CoordinatorState::new(
     "recovery-cluster", "coordinator",
   )
@@ -44,7 +44,7 @@ fn recovered_job_control(partitions : Int) -> @control.CoordinatorState raise {
 ///|
 async fn recovered_job_worker(
   addr : @socket.Addr,
-  partition : Int,
+  partition : Int32,
   wal_path : String,
 ) -> WorkerRunSummary {
   let task = @task.Task::new(

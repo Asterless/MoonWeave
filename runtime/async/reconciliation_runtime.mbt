@@ -1,7 +1,7 @@
 ///|
 fn reconciliation_job_partition(
   snapshot : @control.JobSnapshot,
-  partition : Int,
+  partition : Int32,
 ) -> @control.JobPartition raise ReconciliationError {
   for value in snapshot.partitions() {
     if value.partition() == partition {
@@ -14,7 +14,7 @@ fn reconciliation_job_partition(
 ///|
 fn reconciliation_coordinator_assignment(
   snapshot : @control.CoordinatorSnapshot,
-  partition : Int,
+  partition : Int32,
 ) -> @control.AssignmentSnapshot? {
   for value in snapshot.assignments() {
     if value.partition() == partition {
@@ -27,8 +27,8 @@ fn reconciliation_coordinator_assignment(
 ///|
 fn reconciliation_coordinator_epoch(
   snapshot : @control.CoordinatorSnapshot,
-  partition : Int,
-) -> Int {
+  partition : Int32,
+) -> Int32 {
   for value in snapshot.epochs() {
     if value.partition == partition {
       return value.epoch + 1
@@ -56,9 +56,9 @@ fn reconciliation_identity_matches(
 
 ///|
 fn reconciliation_target(
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   start_offset : Int64,
   next_offset : Int64,
   persisted_offset : Int64,
@@ -461,7 +461,7 @@ pub async fn reconcile_job_coordinator(
   coordinator : CoordinatorStore,
   job : JobStore,
   reconcile_path? : String,
-  replay_only? : Bool = false,
+  replay_only~ : Bool = false,
 ) -> ReconciliationSummary raise ReconciliationError {
   let path = reconciliation_sidecar_path(coordinator, job, reconcile_path)
   let log = ReconciliationLog::open(

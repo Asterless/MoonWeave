@@ -9,7 +9,7 @@ pub struct Replica {
 ///|
 pub fn Replica::new(
   id : String,
-  maximum_pending? : Int = 10000,
+  maximum_pending~ : Int32 = 10000,
 ) -> Replica raise SimulationError {
   if id.is_empty() {
     raise SimulationError::EmptyReplicaId
@@ -26,12 +26,12 @@ pub fn Replica::id(self : Replica) -> String {
 }
 
 ///|
-pub fn Replica::event_count(self : Replica) -> Int {
+pub fn Replica::event_count(self : Replica) -> Int32 {
   self.log.admitted_count()
 }
 
 ///|
-pub fn Replica::pending_count(self : Replica) -> Int {
+pub fn Replica::pending_count(self : Replica) -> Int32 {
   self.log.pending_count()
 }
 

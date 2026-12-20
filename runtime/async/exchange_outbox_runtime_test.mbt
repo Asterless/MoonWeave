@@ -3,7 +3,7 @@ async test "managed exchange consumes a closed outbox after acknowledgements" {
   let directory = @fs.tmpdir(prefix="moonweave-outbox-driver")
   let wal_path = directory + "/worker.wal"
   let delta_wal_path = directory + "/worker.delta.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -19,7 +19,7 @@ async test "managed exchange consumes a closed outbox after acknowledgements" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let control = @control.CoordinatorState::new("cluster-a", "coordinator")
   let boot = @protocol.Incarnation::new("boot-outbox")
   ignore(control.register_worker("worker-b", boot, ["graph"]))

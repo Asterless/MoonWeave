@@ -8,7 +8,7 @@ async fn with_reconciliation_paths(
   let job_journal = directory + "/job.wal"
   let job_checkpoint = directory + "/job.json"
   let reconcile = directory + "/reconcile.wal"
-  defer {
+  defer @async.protect_from_cancel(() => {
     for
       path in [
         coordinator_journal,
@@ -33,7 +33,7 @@ async fn with_reconciliation_paths(
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async.with_timeout(10000, () => {
     f(
       coordinator_journal, coordinator_checkpoint, job_journal, job_checkpoint, reconcile,
@@ -49,7 +49,7 @@ fn reconciliation_spec(job_id : String) -> @plan.JobSpec raise {
 ///|
 fn reconciliation_batch(
   job_id : String,
-  epoch : Int,
+  epoch : Int32,
 ) -> @protocol.EventBatch raise {
   let event = @protocol.EventRecord::new(
     @causal.EventId::new(job_id, 0),
@@ -420,14 +420,14 @@ async test "durable Job supervisor keeps Coordinator and Job journals aligned du
       coordinator_journal, coordinator_checkpoint, job_journal, job_checkpoint, "job-reconcile-live-supervisor",
     )
     let worker_wal = reconcile + ".worker"
-    defer {
+    defer @async.protect_from_cancel(() => {
       @fs.remove(worker_wal) catch {
         _ => ()
       }
       @fs.remove(worker_wal + ".lock") catch {
         _ => ()
       }
-    }
+    })
     let batch = reconciliation_batch(
       "job-reconcile-live-supervisor",
       assignment.epoch(),

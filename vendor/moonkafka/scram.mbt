@@ -12,8 +12,8 @@ pub fn[H : @crypto.CryptoHasher] scram_pbkdf2_hmac(
   h : H,
   password : Bytes,
   salt : Bytes,
-  iterations : Int,
-  dk_len : Int,
+  iterations : Int32,
+  dk_len : Int32,
 ) -> Bytes {
   let hlen = h.size()
   let mut u : FixedArray[Byte] = FixedArray::make(hlen, b'\x00')
@@ -46,7 +46,7 @@ pub fn[H : @crypto.CryptoHasher] scram_pbkdf2_hmac(
 
 ///|
 fn scram_fixed_to_bytes(fa : FixedArray[Byte]) -> Bytes {
-  let out = Array::new(capacity=fa.length())
+  let out = Array(capacity=fa.length())
   for i in 0..<fa.length() {
     out.push(fa[i])
   }
@@ -82,7 +82,7 @@ pub fn scram_salted_password(
   sha512 : Bool,
   password : Bytes,
   salt : Bytes,
-  iterations : Int,
+  iterations : Int32,
 ) -> Bytes {
   let hlen = if sha512 { 64 } else { 32 }
   if sha512 {
@@ -222,11 +222,12 @@ pub fn ScramServerFirst::parse(msg : String) -> ScramServerFirst raise {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ScramServerFirst {
   nonce : String
   salt : Bytes
-  iterations : Int
-} derive(@debug.Debug)
+  iterations : Int32
+}
 
 ///|
 fn scram_split(msg : String) -> Array[String] {
@@ -258,7 +259,7 @@ fn scram_attr(part : String) -> (Char, String) raise {
 }
 
 ///|
-fn scram_parse_iterations(s : String) -> Int raise {
+fn scram_parse_iterations(s : String) -> Int32 raise {
   let mut v = 0
   for c in s {
     let d = c.to_int() - 48
@@ -302,3 +303,6 @@ fn scram_nonce(client_id : String) -> String {
   let material = "\{client_id}:\{@async.now()}"
   @crypto.bytes_to_hex_string(@crypto.sha256(@utf8.encode(material)))
 }
+
+///|
+pub extend ScramServerFirst with Debug::{to_repr}

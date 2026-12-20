@@ -1,18 +1,19 @@
 ///|
 /// The header binds a checkpoint to one logical subscription. ACK entries
 /// retain the exact output so recovery detects a replaced or truncated source.
+#derive(Debug, Eq, ToJson, FromJson)
 struct OutputConsumerEntry {
-  version : Int
+  version : Int32
   consumer_id : String
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   record : TaskOutputRecord?
   // Set only on a compacted header/ack pair. Keeping this optional preserves
   // replay of checkpoints written before consumer WAL compaction existed.
   compacted : Bool?
   start_sequence : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn output_consumer_record(
@@ -34,7 +35,7 @@ fn validate_consumer_record(
   log : TaskOutputLog,
   binding : OutputConsumerEntry,
   record : TaskOutputRecord,
-  allow_trimmed? : Bool = false,
+  allow_trimmed~ : Bool = false,
 ) -> Unit raise OutputConsumerError {
   if record.task_id != binding.task_id ||
     record.partition != binding.partition ||
@@ -125,3 +126,15 @@ fn replay_output_consumer(
   }
   next_sequence
 }
+
+///|
+pub extend OutputConsumerEntry with Debug::{to_repr}
+
+///|
+pub extend OutputConsumerEntry with Eq::{not_equal, equal}
+
+///|
+pub extend OutputConsumerEntry with ToJson::{to_json}
+
+///|
+pub extend OutputConsumerEntry with FromJson::{from_json}

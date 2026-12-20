@@ -1,6 +1,6 @@
 ///|
 /// Protocol wire version implemented by this module.
-pub fn protocol_version() -> Int {
+pub fn protocol_version() -> Int32 {
   1
 }
 
@@ -10,12 +10,12 @@ pub fn protocol_version() -> Int {
 /// Each direction owns an independent sequence space. The builder is pure with
 /// respect to transport: it only allocates metadata and never writes bytes.
 pub struct FrameBuilder {
-  version : Int
+  version : Int32
   cluster_id : String
   sender_id : String
   worker_incarnation : String
   mut session_id : String
-  mut assignment_epoch : Int
+  mut assignment_epoch : Int32
   mut next_sequence : Int64
 }
 
@@ -24,9 +24,9 @@ pub fn FrameBuilder::new(
   cluster_id : String,
   sender_id : String,
   worker_incarnation : String,
-  session_id? : String = "bootstrap",
-  assignment_epoch? : Int = 0,
-  start_sequence? : Int64 = 0L,
+  session_id~ : String = "bootstrap",
+  assignment_epoch~ : Int32 = 0,
+  start_sequence~ : Int64 = 0L,
 ) -> FrameBuilder raise ProtocolError {
   if cluster_id.is_empty() || sender_id.is_empty() {
     raise ProtocolError::InvalidFrameField
@@ -67,7 +67,7 @@ pub fn FrameBuilder::session_id(self : FrameBuilder) -> String {
 }
 
 ///|
-pub fn FrameBuilder::assignment_epoch(self : FrameBuilder) -> Int {
+pub fn FrameBuilder::assignment_epoch(self : FrameBuilder) -> Int32 {
   self.assignment_epoch
 }
 
@@ -91,7 +91,7 @@ pub fn FrameBuilder::set_session_id(
 ///|
 pub fn FrameBuilder::set_assignment_epoch(
   self : FrameBuilder,
-  epoch : Int,
+  epoch : Int32,
 ) -> Unit raise ProtocolError {
   if epoch < 0 {
     raise ProtocolError::InvalidEpoch(epoch)

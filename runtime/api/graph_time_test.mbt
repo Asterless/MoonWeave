@@ -21,7 +21,7 @@ async fn graph_window_outputs(path : String) -> Array[(String, Int64, Int64)] {
 ///|
 async test "graph watermarks cross stage ACKs and recover active windows" {
   let root = @fs.tmpdir(prefix="moonweave-graph-time")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let output = root + "/out.jsonl"
   let workers = ["a", "b"]
   let map = JobDefinition::transform("map", [])

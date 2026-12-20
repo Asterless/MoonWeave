@@ -1,19 +1,21 @@
 ///|
 /// Progress of one logical input. Idle inputs stop holding back the minimum;
 /// resuming an idle input never moves the published frontier backwards.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct InputWatermark {
   input_id : String
   source_id : String?
   maximum_timestamp : Int64
   last_activity : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SourceWatermarkSnapshot {
   inputs : Array[InputWatermark]
   watermark : Int64
   idle_timeout_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub struct SourceWatermarks {
@@ -28,7 +30,7 @@ pub struct SourceWatermarks {
 pub fn SourceWatermarks::new(
   input_ids : ArrayView[String],
   now : Int64,
-  idle_timeout_ms? : Int64 = 0L,
+  idle_timeout_ms~ : Int64 = 0L,
 ) -> SourceWatermarks raise FrameIoError {
   if input_ids.is_empty() || now < 0L || idle_timeout_ms < 0L {
     raise FrameIoError::Handler("invalid source watermark configuration")
@@ -306,3 +308,27 @@ async fn SourceWatermarkStore::save(
   }
   self.progress = candidate
 }
+
+///|
+pub extend InputWatermark with Debug::{to_repr}
+
+///|
+pub extend InputWatermark with Eq::{not_equal, equal}
+
+///|
+pub extend InputWatermark with ToJson::{to_json}
+
+///|
+pub extend InputWatermark with FromJson::{from_json}
+
+///|
+pub extend SourceWatermarkSnapshot with Debug::{to_repr}
+
+///|
+pub extend SourceWatermarkSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend SourceWatermarkSnapshot with ToJson::{to_json}
+
+///|
+pub extend SourceWatermarkSnapshot with FromJson::{from_json}

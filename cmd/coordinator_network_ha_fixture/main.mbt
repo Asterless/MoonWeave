@@ -16,7 +16,7 @@ fn parse_endpoint(value : String) -> @runtime.NetworkHaEndpoint raise {
   if fields.length() != 2 {
     raise @runtime.NetworkHaError::InvalidConfig
   }
-  let port : Int = @string.parse_int(fields[1]) catch {
+  let port : Int32 = @string.parse_int(fields[1]) catch {
     _ => raise @runtime.NetworkHaError::InvalidConfig
   }
   @runtime.NetworkHaEndpoint::new(fields[0].to_owned(), port)

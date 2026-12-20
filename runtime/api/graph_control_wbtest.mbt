@@ -1,5 +1,5 @@
 ///|
-fn controlled_graph(root : String, limit : Int) -> CompiledJob raise ApiError {
+fn controlled_graph(root : String, limit : Int32) -> CompiledJob raise ApiError {
   let source = JobDefinition::transform("source", [])
     .with_partition_count(4)
     .with_parallelism(2)
@@ -21,7 +21,7 @@ fn controlled_graph(root : String, limit : Int) -> CompiledJob raise ApiError {
 }
 
 ///|
-async fn graph_output_count(path : String) -> Int {
+async fn graph_output_count(path : String) -> Int32 {
   if !@fs.exists(path) {
     return 0
   }
@@ -35,7 +35,7 @@ async fn graph_output_count(path : String) -> Int {
 ///|
 async test "graph barrier migrates every stage and applies a compatible update to live Workers" {
   let root = @fs.tmpdir(prefix="moonweave-graph-control")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(60000, () => {
     let job = controlled_graph(root, 128)
     let submission = job.submission_with_id("controlled-submit")
@@ -168,7 +168,7 @@ async test "graph barrier migrates every stage and applies a compatible update t
 ///|
 async test "graph update intent is recovered after one stage commits" {
   let root = @fs.tmpdir(prefix="moonweave-graph-update-recovery")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let config = CoordinatorNodeConfig::new(
     "c",
     "coordinator",

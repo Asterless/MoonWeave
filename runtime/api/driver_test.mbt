@@ -64,7 +64,7 @@ async test "driver client and control listener exchange durable commands over TC
 async test "driver control rejects a missing authentication token" {
   let directory = @fs.tmpdir(prefix="moonweave-driver-auth")
   let store_path = directory + "/driver.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(store_path) catch {
       _ => ()
     }
@@ -74,7 +74,7 @@ async test "driver control rejects a missing authentication token" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async_runtime.with_timeout(30000, () => {
     let store = DriverStore::open(store_path)
     defer store.close()
@@ -122,7 +122,9 @@ async test "driver control rejects a missing authentication token" {
 ///|
 async test "driver initial submit follows a reachable follower to the leader" {
   let directory = @fs.tmpdir(prefix="moonweave-driver-failover")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   let store = DriverStore::open(directory + "/driver.wal")
   defer store.close()
   let config = DriverControlConfig::new(

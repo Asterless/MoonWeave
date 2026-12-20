@@ -1,11 +1,12 @@
 ///|
+#derive(ToJson)
 struct OutboxReplayFixture {
-  version : Int
+  version : Int32
   kind : String
   delta_id : String
   delta : @protocol.DeltaBatch?
   delta_digest : String?
-} derive(ToJson)
+}
 
 ///|
 async test "outbox rejects tombstones without a usable digest" {

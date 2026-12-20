@@ -50,7 +50,7 @@ fn JsonLinesSink::index_with(
 fn JsonLinesSink::remember(
   self : JsonLinesSink,
   record : TaskOutputRecord,
-  bytes : Int,
+  bytes : Int32,
 ) -> Unit {
   while !self.known.is_empty() &&
         (self.known.length() >= 256 || self.known_bytes > 1048576 - bytes) {

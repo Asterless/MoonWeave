@@ -3,30 +3,32 @@
 /// communicates only through TCP; no shared authority directory is used.
 /// State mutations are accepted after a majority has durably prepared and
 /// committed the complete state payload.
+#derive(Debug, Eq)
 pub(all) suberror NetworkHaError {
   InvalidConfig
   InvalidPeer(String)
   DuplicatePeer(String)
   Closed
   NotLeader(expected~ : String, actual~ : String)
-  NoQuorum(required~ : Int, available~ : Int)
+  NoQuorum(required~ : Int32, available~ : Int32)
   StaleTerm(expected~ : Int64, actual~ : Int64)
   CommitGap(expected~ : Int64, actual~ : Int64)
   Malformed
   Io(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// An endpoint advertised by one quorum member.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NetworkHaEndpoint {
   host : String
-  port : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  port : Int32
+}
 
 ///|
 pub fn NetworkHaEndpoint::new(
   host : String,
-  port : Int,
+  port : Int32,
 ) -> NetworkHaEndpoint raise NetworkHaError {
   if host.is_empty() || port <= 0 || port > 65535 {
     raise NetworkHaError::InvalidConfig
@@ -40,18 +42,19 @@ pub fn NetworkHaEndpoint::host(self : NetworkHaEndpoint) -> String {
 }
 
 ///|
-pub fn NetworkHaEndpoint::port(self : NetworkHaEndpoint) -> Int {
+pub fn NetworkHaEndpoint::port(self : NetworkHaEndpoint) -> Int32 {
   self.port
 }
 
 ///|
 /// Independent durable peer identity. `storage_dir` must be local to this
 /// process and must not be shared with another member.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NetworkHaPeer {
   node_id : String
   endpoint : NetworkHaEndpoint
   storage_dir : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn NetworkHaPeer::new(
@@ -81,6 +84,7 @@ pub fn NetworkHaPeer::storage_dir(self : NetworkHaPeer) -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NetworkHaConfig {
   cluster_id : String
   coordinator_id : String
@@ -90,7 +94,7 @@ pub(all) struct NetworkHaConfig {
   storage_dir : String
   lease_ms : Int64
   maximum_bytes : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn NetworkHaConfig::new(
@@ -100,8 +104,8 @@ pub fn NetworkHaConfig::new(
   bind : NetworkHaEndpoint,
   peers : ArrayView[NetworkHaPeer],
   storage_dir : String,
-  lease_ms? : Int64 = 1000L,
-  maximum_bytes? : Int64 = 268435456L,
+  lease_ms~ : Int64 = 1000L,
+  maximum_bytes~ : Int64 = 268435456L,
 ) -> NetworkHaConfig raise NetworkHaError {
   if cluster_id.is_empty() ||
     coordinator_id.is_empty() ||
@@ -181,27 +185,30 @@ pub fn NetworkHaConfig::lease_ms(self : NetworkHaConfig) -> Int64 {
 }
 
 ///|
+#derive(ToJson, FromJson, Eq)
 struct NetworkHaMeta {
-  version : Int
+  version : Int32
   term : Int64
   leader : String
   commit_index : Int64
   lease_until : Int64
   voted_for : String
-} derive(ToJson, FromJson, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Eq)
 struct NetworkHaCommand {
-  version : Int
+  version : Int32
   term : Int64
   index : Int64
   leader : String
   state : Json
-} derive(ToJson, FromJson, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Eq)
 struct NetworkHaRequest {
-  version : Int
+  version : Int32
   cluster_id : String
   coordinator_id : String
   kind : String
@@ -211,11 +218,12 @@ struct NetworkHaRequest {
   leader : String
   state : Json?
   state_term : Int64?
-} derive(ToJson, FromJson, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Eq)
 struct NetworkHaReply {
-  version : Int
+  version : Int32
   ok : Bool
   node_id : String
   term : Int64
@@ -225,17 +233,18 @@ struct NetworkHaReply {
   state : Json?
   state_term : Int64
   voted_for : String
-} derive(ToJson, FromJson, Eq)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NetworkHaStatus {
   node_id : String
   term : Int64
   leader : String
   commit_index : Int64
-  available_peers : Int
-  quorum : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  available_peers : Int32
+  quorum : Int32
+}
 
 ///|
 pub fn NetworkHaStatus::node_id(self : NetworkHaStatus) -> String {
@@ -258,12 +267,12 @@ pub fn NetworkHaStatus::commit_index(self : NetworkHaStatus) -> Int64 {
 }
 
 ///|
-pub fn NetworkHaStatus::available_peers(self : NetworkHaStatus) -> Int {
+pub fn NetworkHaStatus::available_peers(self : NetworkHaStatus) -> Int32 {
   self.available_peers
 }
 
 ///|
-pub fn NetworkHaStatus::quorum(self : NetworkHaStatus) -> Int {
+pub fn NetworkHaStatus::quorum(self : NetworkHaStatus) -> Int32 {
   self.quorum
 }
 
@@ -425,7 +434,7 @@ fn network_pending_path(config : NetworkHaConfig, index : Int64) -> String {
 }
 
 ///|
-fn network_majority(config : NetworkHaConfig) -> Int {
+fn network_majority(config : NetworkHaConfig) -> Int32 {
   config.peers().length() / 2 + 1
 }
 
@@ -469,7 +478,7 @@ async fn NetworkHaNode::install_snapshot(
   leader : String,
   index : Int64,
   state : Json,
-  state_term? : Int64 = term,
+  state_term~ : Int64 = term,
 ) -> Unit raise NetworkHaError {
   if state_term < self.state_term && index >= self.commit_index {
     raise NetworkHaError::Malformed
@@ -894,7 +903,7 @@ async fn NetworkHaNode::peer_rpc(
   kind : String,
   index : Int64,
   state : Json?,
-  timeout_ms? : Int = (self.config.lease_ms() / 4L).max(25L).to_int(),
+  timeout_ms~ : Int32 = (self.config.lease_ms() / 4L).max(25L).to_int(),
 ) -> NetworkHaReply? raise NetworkHaError {
   let request = NetworkHaRequest::{
     version: 1,
@@ -1334,3 +1343,93 @@ pub async fn NetworkHaClient::read(
     available=0,
   )
 }
+
+///|
+pub extend NetworkHaError with Debug::{to_repr}
+
+///|
+pub extend NetworkHaError with Eq::{not_equal, equal}
+
+///|
+pub extend NetworkHaEndpoint with Debug::{to_repr}
+
+///|
+pub extend NetworkHaEndpoint with Eq::{not_equal, equal}
+
+///|
+pub extend NetworkHaEndpoint with ToJson::{to_json}
+
+///|
+pub extend NetworkHaEndpoint with FromJson::{from_json}
+
+///|
+pub extend NetworkHaPeer with Debug::{to_repr}
+
+///|
+pub extend NetworkHaPeer with Eq::{not_equal, equal}
+
+///|
+pub extend NetworkHaPeer with ToJson::{to_json}
+
+///|
+pub extend NetworkHaPeer with FromJson::{from_json}
+
+///|
+pub extend NetworkHaConfig with Debug::{to_repr}
+
+///|
+pub extend NetworkHaConfig with Eq::{not_equal, equal}
+
+///|
+pub extend NetworkHaConfig with ToJson::{to_json}
+
+///|
+pub extend NetworkHaConfig with FromJson::{from_json}
+
+///|
+pub extend NetworkHaMeta with ToJson::{to_json}
+
+///|
+pub extend NetworkHaMeta with FromJson::{from_json}
+
+///|
+pub extend NetworkHaMeta with Eq::{not_equal, equal}
+
+///|
+pub extend NetworkHaCommand with ToJson::{to_json}
+
+///|
+pub extend NetworkHaCommand with FromJson::{from_json}
+
+///|
+pub extend NetworkHaCommand with Eq::{not_equal, equal}
+
+///|
+pub extend NetworkHaRequest with ToJson::{to_json}
+
+///|
+pub extend NetworkHaRequest with FromJson::{from_json}
+
+///|
+pub extend NetworkHaRequest with Eq::{not_equal, equal}
+
+///|
+pub extend NetworkHaReply with ToJson::{to_json}
+
+///|
+pub extend NetworkHaReply with FromJson::{from_json}
+
+///|
+pub extend NetworkHaReply with Eq::{not_equal, equal}
+
+///|
+pub extend NetworkHaStatus with Debug::{to_repr}
+
+///|
+pub extend NetworkHaStatus with Eq::{not_equal, equal}
+
+///|
+pub extend NetworkHaStatus with ToJson::{to_json}
+
+///|
+pub extend NetworkHaStatus with FromJson::{from_json}

@@ -10,6 +10,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CausalError {
   EmptyOrigin
   NegativeSequence(Int64)
@@ -17,36 +18,47 @@ pub(all) suberror CausalError {
   SelfDependency(EventId)
   DuplicateParent(EventId)
   IdentityConflict(EventId)
-  InvalidPendingLimit(Int)
-  PendingLimitExceeded(limit~ : Int)
+  InvalidPendingLimit(Int32)
+  PendingLimitExceeded(limit~ : Int32)
   InvalidRetirement(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn CausalError::equal(Self, Self) -> Bool
+pub fn CausalError::not_equal(Self, Self) -> Bool
+pub fn CausalError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(@debug.Debug)
 pub struct Admission[T] {
   status : SubmitStatus
   admitted : ReadOnlyArray[Event[T]]
   missing : ReadOnlyArray[EventId]
-} derive(@debug.Debug)
+}
 pub fn[T] Admission::admitted(Self[T]) -> ArrayView[Event[T]]
 pub fn[T] Admission::missing(Self[T]) -> ArrayView[EventId]
 pub fn[T] Admission::status(Self[T]) -> SubmitStatus
+pub fn[T : @debug.Debug] Admission::to_repr(Self[T]) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CausalEventSnapshot[T] {
   id : EventId
   parents : Array[EventId]
   key : String
   payload : T
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn[T : Eq] CausalEventSnapshot::equal(Self[T], Self[T]) -> Bool
+pub fn[T : @json.FromJson] CausalEventSnapshot::from_json(@json.Json, @json.JsonPath) -> Self[T] raise @json.JsonDecodeError
+pub fn[T : Eq] CausalEventSnapshot::not_equal(Self[T], Self[T]) -> Bool
+pub fn[T : @json.ToJson] CausalEventSnapshot::to_json(Self[T]) -> @json.Json
+pub fn[T : @debug.Debug] CausalEventSnapshot::to_repr(Self[T]) -> @debug.Repr
 
 pub struct CausalLog[T] {
   admitted : Map[EventId, Event[T]]
   pending : Map[EventId, Event[T]]
   frontier : @set.Set[EventId]
   mut retired : Array[EventRange]
-  maximum_pending : Int
+  maximum_pending : Int32
 }
-pub fn[T] CausalLog::admitted_count(Self[T]) -> Int
+pub fn[T] CausalLog::admitted_count(Self[T]) -> Int32
 pub fn[T] CausalLog::compact(Self[T], CausalRetirement) -> Unit raise CausalError
 pub fn[T] CausalLog::contains(Self[T], EventId) -> Bool
 pub fn[T] CausalLog::copy(Self[T]) -> Self[T]
@@ -54,79 +66,127 @@ pub fn[T] CausalLog::event(Self[T], EventId) -> Event[T]?
 pub fn[T] CausalLog::events(Self[T]) -> Array[Event[T]]
 pub fn[T] CausalLog::frontier(Self[T]) -> Frontier
 pub fn[T] CausalLog::frontier_covers(Self[T], Frontier, Frontier) -> Bool
-pub fn[T] CausalLog::new(maximum_pending? : Int) -> Self[T] raise CausalError
-pub fn[T] CausalLog::pending_count(Self[T]) -> Int
+pub fn[T] CausalLog::new(maximum_pending? : Int32) -> Self[T] raise CausalError
+pub fn[T] CausalLog::pending_count(Self[T]) -> Int32
 pub fn[T] CausalLog::pending_events(Self[T]) -> Array[Event[T]]
 pub fn[T] CausalLog::pending_ids(Self[T]) -> Array[EventId]
 pub fn[T : Eq] CausalLog::restore(CausalLogSnapshot[T]) -> Self[T] raise CausalError
 pub fn[T] CausalLog::retired_ranges(Self[T]) -> ArrayView[EventRange]
 pub fn[T] CausalLog::snapshot(Self[T]) -> CausalLogSnapshot[T]
-pub fn[T] CausalLog::state_count(Self[T]) -> Int
+pub fn[T] CausalLog::state_count(Self[T]) -> Int32
 pub fn[T : Eq] CausalLog::submit(Self[T], Event[T]) -> Admission[T] raise CausalError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CausalLogSnapshot[T] {
   admitted : Array[CausalEventSnapshot[T]]
   pending : Array[CausalEventSnapshot[T]]
   retired : Array[EventRange]
-  maximum_pending : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  maximum_pending : Int32
+}
+pub fn[T : Eq] CausalLogSnapshot::equal(Self[T], Self[T]) -> Bool
+pub fn[T : @json.FromJson] CausalLogSnapshot::from_json(@json.Json, @json.JsonPath) -> Self[T] raise @json.JsonDecodeError
+pub fn[T : Eq] CausalLogSnapshot::not_equal(Self[T], Self[T]) -> Bool
+pub fn[T : @json.ToJson] CausalLogSnapshot::to_json(Self[T]) -> @json.Json
+pub fn[T : @debug.Debug] CausalLogSnapshot::to_repr(Self[T]) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct CausalRetirement {
   checkpoint_id : String
   ranges : Array[EventRange]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn CausalRetirement::checkpoint_id(Self) -> String
+pub fn CausalRetirement::equal(Self, Self) -> Bool
 pub fn CausalRetirement::excluding(Self, ArrayView[EventId]) -> Self raise CausalError
 pub fn CausalRetirement::from_ids(String, ArrayView[EventId]) -> Self raise CausalError
+pub fn CausalRetirement::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn CausalRetirement::new(String, ArrayView[EventRange]) -> Self raise CausalError
+pub fn CausalRetirement::not_equal(Self, Self) -> Bool
 pub fn CausalRetirement::ranges(Self) -> ArrayView[EventRange]
+pub fn CausalRetirement::to_json(Self) -> @json.Json
+pub fn CausalRetirement::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Event[T] {
   id : EventId
   parents : ReadOnlyArray[EventId]
   key : String
   payload : T
-} derive(Eq, @debug.Debug)
+}
+pub fn[T : Eq] Event::equal(Self[T], Self[T]) -> Bool
 pub fn[T] Event::id(Self[T]) -> EventId
 pub fn[T] Event::key(Self[T]) -> String
 pub fn[T] Event::new(EventId, ArrayView[EventId], String, T) -> Self[T] raise CausalError
+pub fn[T : Eq] Event::not_equal(Self[T], Self[T]) -> Bool
 pub fn[T] Event::parents(Self[T]) -> ArrayView[EventId]
 pub fn[T] Event::payload(Self[T]) -> T
+pub fn[T : @debug.Debug] Event::to_repr(Self[T]) -> @debug.Repr
 
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct EventId {
   origin : String
   sequence : Int64
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn EventId::compare(Self, Self) -> Int32
+pub fn EventId::equal(Self, Self) -> Bool
+pub fn EventId::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EventId::hash(Self) -> Int32
+pub fn EventId::hash_combine(Self, Hasher) -> Unit
 pub fn EventId::new(String, Int64) -> Self raise CausalError
+pub fn EventId::not_equal(Self, Self) -> Bool
+pub fn EventId::op_ge(Self, Self) -> Bool
+pub fn EventId::op_gt(Self, Self) -> Bool
+pub fn EventId::op_le(Self, Self) -> Bool
+pub fn EventId::op_lt(Self, Self) -> Bool
 pub fn EventId::origin(Self) -> String
 pub fn EventId::sequence(Self) -> Int64
+pub fn EventId::to_json(Self) -> @json.Json
+pub fn EventId::to_repr(Self) -> @debug.Repr
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct EventRange {
   origin : String
   first : Int64
   last : Int64
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn EventRange::compare(Self, Self) -> Int32
 pub fn EventRange::contains(Self, EventId) -> Bool
+pub fn EventRange::equal(Self, Self) -> Bool
 pub fn EventRange::first(Self) -> Int64
+pub fn EventRange::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn EventRange::last(Self) -> Int64
 pub fn EventRange::new(String, Int64, Int64) -> Self raise CausalError
+pub fn EventRange::not_equal(Self, Self) -> Bool
+pub fn EventRange::op_ge(Self, Self) -> Bool
+pub fn EventRange::op_gt(Self, Self) -> Bool
+pub fn EventRange::op_le(Self, Self) -> Bool
+pub fn EventRange::op_lt(Self, Self) -> Bool
 pub fn EventRange::origin(Self) -> String
+pub fn EventRange::to_json(Self) -> @json.Json
+pub fn EventRange::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Frontier {
   ids : ReadOnlyArray[EventId]
   retired : ReadOnlyArray[EventRange]
-} derive(Eq, @debug.Debug)
+}
 pub fn Frontier::digest(Self) -> String
 pub fn Frontier::empty() -> Self
+pub fn Frontier::equal(Self, Self) -> Bool
 pub fn Frontier::ids(Self) -> ArrayView[EventId]
 pub fn Frontier::is_empty(Self) -> Bool
-pub fn Frontier::length(Self) -> Int
+pub fn Frontier::length(Self) -> Int32
+pub fn Frontier::not_equal(Self, Self) -> Bool
+pub fn Frontier::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SubmitStatus {
   Admitted
   Pending
   Duplicate
-} derive(Eq, @debug.Debug)
+}
+pub fn SubmitStatus::equal(Self, Self) -> Bool
+pub fn SubmitStatus::not_equal(Self, Self) -> Bool
+pub fn SubmitStatus::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

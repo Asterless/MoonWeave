@@ -1,8 +1,9 @@
 ///|
 /// Errors at the native async transport boundary.
+#derive(Debug, Eq)
 pub(all) suberror FrameIoError {
-  InvalidMaximumFrameBytes(Int)
-  FrameTooLarge(actual~ : Int, limit~ : Int)
+  InvalidMaximumFrameBytes(Int32)
+  FrameTooLarge(actual~ : Int32, limit~ : Int32)
   Io(String)
   Protocol(@protocol.ProtocolError)
   Session(@protocol.SessionError)
@@ -25,12 +26,12 @@ pub(all) suberror FrameIoError {
   UnknownDeltaAck(String)
   DeltaMismatch
   DrainMismatch
-  PendingEvents(Int)
-  StateLimitExceeded(limit~ : Int, actual~ : Int)
+  PendingEvents(Int32)
+  StateLimitExceeded(limit~ : Int32, actual~ : Int32)
   Reconciliation(ReconciliationError)
   JobOutputManifest(JobOutputManifestError)
   Handler(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Read one length-prefixed protocol frame from an async reader.
@@ -40,7 +41,7 @@ pub(all) suberror FrameIoError {
 /// buffer.
 pub async fn[R : @io.Reader] read_frame(
   reader : R,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> @protocol.Frame raise FrameIoError {
   if maximum_frame_bytes <= 0 {
     raise FrameIoError::InvalidMaximumFrameBytes(maximum_frame_bytes)
@@ -68,7 +69,7 @@ pub async fn[R : @io.Reader] read_frame(
 pub async fn[W : @io.Writer] write_frame(
   writer : W,
   frame : @protocol.Frame,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> Unit raise FrameIoError {
   let encoded = frame.encode(maximum_frame_bytes~) catch {
     error => raise FrameIoError::Protocol(error)
@@ -83,7 +84,7 @@ pub async fn[W : @io.Writer] write_frame(
 /// truncated header/body still fails; it must never be mistaken for shutdown.
 pub async fn[R : @io.Reader] read_optional_frame(
   reader : R,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> @protocol.Frame? {
   if maximum_frame_bytes <= 0 {
     raise FrameIoError::InvalidMaximumFrameBytes(maximum_frame_bytes)
@@ -117,7 +118,7 @@ pub async fn[R : @io.Reader] read_optional_frame(
 /// after it has passed the protocol decoder.
 pub async fn serve_echo(
   connection : @socket.Tcp,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> Unit raise FrameIoError {
   defer connection.close()
   for ;; {
@@ -128,3 +129,9 @@ pub async fn serve_echo(
     write_frame(connection, frame, maximum_frame_bytes~)
   }
 }
+
+///|
+pub extend FrameIoError with Debug::{to_repr}
+
+///|
+pub extend FrameIoError with Eq::{not_equal, equal}

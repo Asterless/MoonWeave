@@ -2,7 +2,7 @@
 async test "JSONL source commits and reopens from its physical cursor" {
   let directory = @fs.tmpdir(prefix="moonweave-jsonl-source")
   let path = directory + "/events.jsonl"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(directory) {
       @fs.remove(directory + "/" + name) catch {
         _ => ()
@@ -11,7 +11,7 @@ async test "JSONL source commits and reopens from its physical cursor" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let first = Event::new(
     @causal.EventId::new("jsonl", 0),
     [],

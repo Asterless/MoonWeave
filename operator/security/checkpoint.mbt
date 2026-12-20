@@ -1,25 +1,28 @@
 ///|
 /// Retired parent payloads are grouped by their user and stage. Identity
 /// ranges preserve holes: a foreign user's login cannot justify a grant.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SecurityWitness {
   user_id : String
   kind : SecurityEventKind
   identities : Array[@causal.EventRange]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SecurityStageSnapshot {
   user_id : String
   kinds : Array[SecurityEventKind]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EngineSnapshot {
   causal : @causal.CausalLogSnapshot[SecurityEvent]
   stages : Array[SecurityStageSnapshot]
   alerts : Array[SecurityAlert]
   witnesses : Array[SecurityWitness]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Engine::snapshot(self : Engine) -> EngineSnapshot {
@@ -158,7 +161,7 @@ pub fn Engine::compact(
 }
 
 ///|
-pub fn Engine::state_count(self : Engine) -> Int {
+pub fn Engine::state_count(self : Engine) -> Int32 {
   self.log.state_count() +
   self.state.stages.length() +
   self.state.alerts.length() +
@@ -166,3 +169,39 @@ pub fn Engine::state_count(self : Engine) -> Int {
     count + witness.identities.length()
   })
 }
+
+///|
+pub extend SecurityWitness with Debug::{to_repr}
+
+///|
+pub extend SecurityWitness with Eq::{not_equal, equal}
+
+///|
+pub extend SecurityWitness with ToJson::{to_json}
+
+///|
+pub extend SecurityWitness with FromJson::{from_json}
+
+///|
+pub extend SecurityStageSnapshot with Debug::{to_repr}
+
+///|
+pub extend SecurityStageSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend SecurityStageSnapshot with ToJson::{to_json}
+
+///|
+pub extend SecurityStageSnapshot with FromJson::{from_json}
+
+///|
+pub extend EngineSnapshot with Debug::{to_repr}
+
+///|
+pub extend EngineSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend EngineSnapshot with ToJson::{to_json}
+
+///|
+pub extend EngineSnapshot with FromJson::{from_json}

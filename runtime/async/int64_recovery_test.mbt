@@ -1,7 +1,9 @@
 ///|
 async test "SourceLog keeps large adjacent identities distinct after replay" {
   let directory = @fs.tmpdir(prefix="moonweave-source-int64-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   for initial in [2147483648L, 9007199254740992L, 9223372036854775805L] {
     let path = directory + "/" + initial.to_string() + ".wal"
     let first = source_event("kafka/events/0", initial, "key", "B")
@@ -31,7 +33,9 @@ async test "SourceLog keeps large adjacent identities distinct after replay" {
 ///|
 async test "SourceLog rejects offset exhaustion before WAL append and after replay" {
   let directory = @fs.tmpdir(prefix="moonweave-source-exhausted-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   let path = directory + "/source.wal"
   let first = source_event("source", 0L, "key", "B")
   let second = source_event("source", 1L, "key", "C")
@@ -64,7 +68,9 @@ async test "SourceLog rejects offset exhaustion before WAL append and after repl
 ///|
 async test "Worker checkpoint restores large causal identities and pending parents" {
   let directory = @fs.tmpdir(prefix="moonweave-checkpoint-int64-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   let start = 9007199254740992L
   let parent_id = @causal.EventId::new("kafka/events/0", 9007199254740993L)
   let child = @protocol.EventRecord::new(
@@ -131,7 +137,9 @@ async test "Worker checkpoint restores large causal identities and pending paren
 ///|
 async test "compacted outbox keeps large event identities in duplicate fingerprints" {
   let directory = @fs.tmpdir(prefix="moonweave-outbox-int64-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   let path = directory + "/outbox.wal"
   let event = source_event("kafka/events/0", 9007199254740992L, "key", "B")
   let other = source_event("kafka/events/0", 9007199254740993L, "key", "B")

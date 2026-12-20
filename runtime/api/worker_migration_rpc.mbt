@@ -3,20 +3,22 @@ let migration_result_capability = "moonweave:migration-result:v1"
 
 ///|
 // Transfer envelopes are bounded independently from ordinary data frames.
-let migration_frame_bytes : Int = 64 * 1024 * 1024
+let migration_frame_bytes : Int32 = 64 * 1024 * 1024
 
 ///|
+#derive(Eq, ToJson, FromJson)
 struct WorkerMigrationRequest {
   intent : NodeMigrationIntent
   bundle : @runtime.WorkerMigration?
-} derive(Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct WorkerMigrationReport {
   transaction_id : String
   installing : Bool
   result : Result[@runtime.WorkerMigration?, String]
-} derive(ToJson, FromJson)
+}
 
 ///|
 struct WorkerMigrationExchange {
@@ -187,3 +189,18 @@ async fn CompiledJob::perform_worker_migration(
   }
   { transaction_id: intent.transaction_id, installing, result, }
 }
+
+///|
+pub extend WorkerMigrationRequest with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerMigrationRequest with ToJson::{to_json}
+
+///|
+pub extend WorkerMigrationRequest with FromJson::{from_json}
+
+///|
+pub extend WorkerMigrationReport with ToJson::{to_json}
+
+///|
+pub extend WorkerMigrationReport with FromJson::{from_json}

@@ -57,7 +57,7 @@ fn distinct_sum_key(job : KeyedSumPlan, first : String) -> String {
 ///|
 async test "typed keyed sum facade runs through the durable cluster path" {
   let directory = @fs.tmpdir(prefix="moonweave-api-typed-keyed-sum")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(directory) {
       @fs.remove(directory + "/" + name) catch {
         _ => ()
@@ -66,7 +66,7 @@ async test "typed keyed sum facade runs through the durable cluster path" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async_runtime.with_timeout(30000, () => {
     let plan = KeyedSumJob::new("typed-cluster")
       .with_partition_count(2)

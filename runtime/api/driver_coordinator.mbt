@@ -16,10 +16,11 @@ pub struct DriverCoordinator {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct DriverCoordinatorSummary {
   status : JobRunStatus
   execution : CoordinatorNodeSummary?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DriverCoordinatorSummary::status(
@@ -180,7 +181,7 @@ pub async fn DriverCoordinator::shutdown_gracefully(
 async fn DriverCoordinator::rescale_workers(
   self : DriverCoordinator,
   workers : ArrayView[String],
-  parallelism? : Int,
+  parallelism? : Int32,
 ) -> Unit raise ApiError {
   self.validate_rescale_workers(workers)
   guard self.store.compiled is Some(job) else {
@@ -217,7 +218,7 @@ async fn DriverCoordinator::rescale_workers(
     }
     None => ()
   }
-  let assignments : Map[Int, @control.PartitionAssignment] = Map([])
+  let assignments : Map[Int32, @control.PartitionAssignment] = Map([])
   for raw in execution.coordinator.snapshot().assignments() {
     let assignment = @control.PartitionAssignment::from_snapshot(raw) catch {
       error => raise live_execution_error("decode rescale assignment", error)
@@ -629,7 +630,7 @@ async fn[T] DriverCoordinator::tick(
 /// ingress; success is recorded only after every Worker acknowledges its cut.
 pub async fn DriverCoordinator::run(
   self : DriverCoordinator,
-  keep_terminal? : Bool = false,
+  keep_terminal~ : Bool = false,
 ) -> DriverCoordinatorSummary raise ApiError {
   if self.closed {
     raise ApiError::DriverClosed
@@ -679,3 +680,9 @@ pub async fn DriverCoordinator::run(
     error => raise driver_error("Driver coordinator", error)
   }
 }
+
+///|
+pub extend DriverCoordinatorSummary with Debug::{to_repr}
+
+///|
+pub extend DriverCoordinatorSummary with Eq::{not_equal, equal}

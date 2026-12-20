@@ -1,28 +1,30 @@
 ///|
 /// Errors raised by the durable Coordinator control store. The store is an
 /// async adapter; all state transitions still execute in runtime/control.
+#derive(Debug, Eq)
 pub(all) suberror CoordinatorStoreError {
   EmptyPath
   InvalidJournalOffset(Int64)
   InvalidJournalGeneration(Int64)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Io(String)
   Coordinator(@control.CoordinatorError)
   Protocol(@protocol.ProtocolError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Versioned JSON-lines command. Unused fields carry sentinel values so every
 /// journal line has one stable schema and can be decoded without ad-hoc maps.
+#derive(Debug, Eq, ToJson, FromJson)
 struct CoordinatorJournalEntry {
-  version : Int
+  version : Int32
   kind : String
   mut worker_id : String
   mut incarnation : String
   mut capabilities : Array[String]
-  mut partition : Int
-  mut epoch : Int
+  mut partition : Int32
+  mut epoch : Int32
   mut start_offset : Int64
   mut first_offset : Int64
   mut event_count : Int64
@@ -30,24 +32,26 @@ struct CoordinatorJournalEntry {
   mut applied_offset : Int64
   mut tick : Int64
   mut replacement_worker_id : String
-  mut partitions : Array[Int]
-} derive(Debug, Eq, ToJson, FromJson)
+  mut partitions : Array[Int32]
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct CoordinatorStoreCheckpoint {
   journal_offset : Int64
   snapshot : @control.CoordinatorSnapshot
   journal_generation : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// First record of a rotated Coordinator journal. The state snapshot in the
 /// checkpoint covers all records before this marker.
+#derive(Debug, Eq, ToJson, FromJson)
 struct CoordinatorJournalGenerationMarker {
-  version : Int
+  version : Int32
   kind : String
   generation : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Async durable wrapper around the synchronous Coordinator state machine.
@@ -526,7 +530,7 @@ async fn CoordinatorStore::append_entry(
 /// stable critical section across both durable state machines.
 async fn CoordinatorStore::reconcile_assign_unlocked(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   start_offset : Int64,
 ) -> @control.PartitionAssignment raise CoordinatorStoreError {
@@ -552,10 +556,10 @@ async fn CoordinatorStore::reconcile_assign_unlocked(
 ///|
 async fn CoordinatorStore::reconcile_record_batch_unlocked(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
   first_offset : Int64,
   event_count : Int64,
 ) -> Int64 raise CoordinatorStoreError {
@@ -588,10 +592,10 @@ async fn CoordinatorStore::reconcile_record_batch_unlocked(
 ///|
 async fn CoordinatorStore::reconcile_record_progress_unlocked(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
   persisted_offset : Int64,
   applied_offset : Int64,
 ) -> Unit raise CoordinatorStoreError {
@@ -857,9 +861,9 @@ pub async fn CoordinatorStore::fence_worker(
 ///|
 pub async fn CoordinatorStore::assign(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> @control.PartitionAssignment raise CoordinatorStoreError {
   self.write_lock.acquire() catch {
     error => raise CoordinatorStoreError::Io(@debug.to_string(error))
@@ -885,7 +889,7 @@ pub async fn CoordinatorStore::assign(
 ///|
 pub async fn CoordinatorStore::revoke(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
 ) -> Unit raise CoordinatorStoreError {
   self.write_lock.acquire() catch {
     error => raise CoordinatorStoreError::Io(@debug.to_string(error))
@@ -907,9 +911,9 @@ pub async fn CoordinatorStore::revoke(
 /// Install a new owner after the previous lease has been fenced/revoked.
 pub async fn CoordinatorStore::reassign(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> @control.PartitionAssignment raise CoordinatorStoreError {
   self.write_lock.acquire() catch {
     error => raise CoordinatorStoreError::Io(@debug.to_string(error))
@@ -937,7 +941,7 @@ pub async fn CoordinatorStore::reassign(
 /// completed by the caller before the replacement session is admitted.
 pub async fn CoordinatorStore::move_partition(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
   source_worker_id : String,
   source_incarnation : @protocol.Incarnation,
   replacement_worker_id : String,
@@ -1020,10 +1024,10 @@ async fn CoordinatorStore::reconcile_fence_and_reassign_unlocked(
 /// is conservative: recovery may resend the suffix, but cannot skip it.
 pub async fn CoordinatorStore::record_batch_sent(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
   first_offset : Int64,
   event_count : Int64,
 ) -> Int64 raise CoordinatorStoreError {
@@ -1058,10 +1062,10 @@ pub async fn CoordinatorStore::record_batch_sent(
 ///|
 pub async fn CoordinatorStore::record_resume(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
   persisted_offset : Int64,
 ) -> Unit raise CoordinatorStoreError {
   self.write_lock.acquire() catch {
@@ -1091,10 +1095,10 @@ pub async fn CoordinatorStore::record_resume(
 ///|
 pub async fn CoordinatorStore::record_progress(
   self : CoordinatorStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
   incarnation : @protocol.Incarnation,
-  epoch : Int,
+  epoch : Int32,
   persisted_offset : Int64,
   applied_offset : Int64,
 ) -> Unit raise CoordinatorStoreError {
@@ -1157,3 +1161,45 @@ pub async fn CoordinatorStore::mark_suspect(
 ) -> Unit raise CoordinatorStoreError {
   self.set_suspect(worker_id)
 }
+
+///|
+pub extend CoordinatorStoreError with Debug::{to_repr}
+
+///|
+pub extend CoordinatorStoreError with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorJournalEntry with Debug::{to_repr}
+
+///|
+pub extend CoordinatorJournalEntry with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorJournalEntry with ToJson::{to_json}
+
+///|
+pub extend CoordinatorJournalEntry with FromJson::{from_json}
+
+///|
+pub extend CoordinatorStoreCheckpoint with Debug::{to_repr}
+
+///|
+pub extend CoordinatorStoreCheckpoint with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorStoreCheckpoint with ToJson::{to_json}
+
+///|
+pub extend CoordinatorStoreCheckpoint with FromJson::{from_json}
+
+///|
+pub extend CoordinatorJournalGenerationMarker with Debug::{to_repr}
+
+///|
+pub extend CoordinatorJournalGenerationMarker with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorJournalGenerationMarker with ToJson::{to_json}
+
+///|
+pub extend CoordinatorJournalGenerationMarker with FromJson::{from_json}

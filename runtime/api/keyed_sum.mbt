@@ -1,9 +1,10 @@
 ///|
 /// A typed input record for the built-in keyed-sum operator.
+#derive(Debug, Eq)
 pub(all) struct KeyedSumEvent {
   event : Event
   value : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn KeyedSumEvent::new(
@@ -51,10 +52,11 @@ pub fn KeyedSumEvent::value(self : KeyedSumEvent) -> Int64 {
 
 ///|
 /// A typed running total emitted after one or more input records are admitted.
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) struct KeyedSumUpdate {
   key : String
   total : Int64
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 pub fn KeyedSumUpdate::new(key : String, total : Int64) -> KeyedSumUpdate {
@@ -113,9 +115,10 @@ fn keyed_sum_final_totals(
 ///|
 /// User-facing definition for a keyed numeric aggregation job. The operator
 /// identity, input schema, and runtime output representation remain internal.
+#derive(Debug, Eq)
 pub struct KeyedSumJob {
   definition : JobDefinition
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn KeyedSumJob::new(job_id : String) -> KeyedSumJob raise ApiError {
@@ -125,7 +128,7 @@ pub fn KeyedSumJob::new(job_id : String) -> KeyedSumJob raise ApiError {
 ///|
 pub fn KeyedSumJob::with_partition_count(
   self : KeyedSumJob,
-  partition_count : Int,
+  partition_count : Int32,
 ) -> KeyedSumJob raise ApiError {
   { definition: self.definition.with_partition_count(partition_count), }
 }
@@ -200,7 +203,7 @@ pub async fn KeyedSumJob::capture_worker_migration(
   config : WorkerNodeConfig,
   target_worker_id : String,
   target_incarnation : String,
-  target_epoch : Int,
+  target_epoch : Int32,
   bundle_path : String,
 ) -> Unit raise ApiError {
   self
@@ -259,7 +262,7 @@ pub fn KeyedSumPlan::plan_digest(self : KeyedSumPlan) -> String {
 }
 
 ///|
-pub fn KeyedSumPlan::partition_count(self : KeyedSumPlan) -> Int {
+pub fn KeyedSumPlan::partition_count(self : KeyedSumPlan) -> Int32 {
   self.compiled.partition_count()
 }
 
@@ -267,7 +270,7 @@ pub fn KeyedSumPlan::partition_count(self : KeyedSumPlan) -> Int {
 pub fn KeyedSumPlan::partition_for_key(
   self : KeyedSumPlan,
   key : String,
-) -> Int {
+) -> Int32 {
   self.compiled.partition_for_key(key)
 }
 
@@ -315,7 +318,7 @@ pub async fn KeyedSumPlan::capture_worker_migration(
   config : WorkerNodeConfig,
   target_worker_id : String,
   target_incarnation : String,
-  target_epoch : Int,
+  target_epoch : Int32,
   bundle_path : String,
 ) -> Unit raise ApiError {
   self.compiled.capture_worker_migration(
@@ -407,10 +410,11 @@ pub fn KeyedSumRun::close(self : KeyedSumRun) -> Unit raise ApiError {
 
 ///|
 /// Typed result of a finite local-cluster keyed-sum execution.
+#derive(Debug, Eq)
 pub struct KeyedSumRunSummary {
   job_id : String
   summary : ClusterRunSummary
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn KeyedSumRunSummary::job_id(self : KeyedSumRunSummary) -> String {
@@ -425,17 +429,19 @@ pub fn KeyedSumRunSummary::plan_digest(self : KeyedSumRunSummary) -> String {
 ///|
 pub fn KeyedSumRunSummary::completed_partitions(
   self : KeyedSumRunSummary,
-) -> Int {
+) -> Int32 {
   self.summary.completed_partitions()
 }
 
 ///|
-pub fn KeyedSumRunSummary::failed_partitions(self : KeyedSumRunSummary) -> Int {
+pub fn KeyedSumRunSummary::failed_partitions(
+  self : KeyedSumRunSummary,
+) -> Int32 {
   self.summary.failed_partitions()
 }
 
 ///|
-pub fn KeyedSumRunSummary::sent_batches(self : KeyedSumRunSummary) -> Int {
+pub fn KeyedSumRunSummary::sent_batches(self : KeyedSumRunSummary) -> Int32 {
   self.summary.sent_batches()
 }
 
@@ -460,3 +466,36 @@ pub fn KeyedSumRunSummary::failures(
 ) -> ArrayView[String] {
   self.summary.failures()
 }
+
+///|
+pub extend KeyedSumEvent with Debug::{to_repr}
+
+///|
+pub extend KeyedSumEvent with Eq::{not_equal, equal}
+
+///|
+pub extend KeyedSumUpdate with Debug::{to_repr}
+
+///|
+pub extend KeyedSumUpdate with Eq::{not_equal, equal}
+
+///|
+pub extend KeyedSumUpdate with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+
+///|
+pub extend KeyedSumUpdate with ToJson::{to_json}
+
+///|
+pub extend KeyedSumUpdate with FromJson::{from_json}
+
+///|
+pub extend KeyedSumJob with Debug::{to_repr}
+
+///|
+pub extend KeyedSumJob with Eq::{not_equal, equal}
+
+///|
+pub extend KeyedSumRunSummary with Debug::{to_repr}
+
+///|
+pub extend KeyedSumRunSummary with Eq::{not_equal, equal}

@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct ExecutionAuthoritySnapshot {
   live : @runtime.LiveJobAuthoritySnapshot
   manifest : @runtime.JobOutputManifestSnapshot?
   migrations : Array[MigrationAuthoritySnapshot]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 async fn SourceBackedExecution::authority_snapshot(
@@ -39,3 +40,15 @@ async fn DriverCoordinator::stop_for_authority(
     self.live_execution = None
   }
 }
+
+///|
+pub extend ExecutionAuthoritySnapshot with Debug::{to_repr}
+
+///|
+pub extend ExecutionAuthoritySnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend ExecutionAuthoritySnapshot with ToJson::{to_json}
+
+///|
+pub extend ExecutionAuthoritySnapshot with FromJson::{from_json}

@@ -4,10 +4,11 @@
 /// The watermark is `max_seen_timestamp - allowed_lateness_ms`. A bucket is
 /// emitted once its end is at or before that watermark. Records arriving after
 /// their bucket has been emitted are late and are excluded from the result.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EventTimeWindow {
   size_ms : Int64
   allowed_lateness_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn EventTimeWindow::tumbling(
@@ -33,10 +34,11 @@ pub fn EventTimeWindow::allowed_lateness_ms(self : EventTimeWindow) -> Int64 {
 ///|
 /// A bounded event-time interval for a stream join. For a left record at time
 /// `t`, a right record is accepted in `[t - before_ms, t + after_ms]`.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct IntervalJoinWindow {
   before_ms : Int64
   after_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn IntervalJoinWindow::new(
@@ -64,7 +66,7 @@ pub fn IntervalJoinWindow::after_ms(self : IntervalJoinWindow) -> Int64 {
 /// on-time window results; late records are counted for observability.
 pub struct EventTimeAggregateResult[U] {
   output : Stream[U]
-  late_events : Int
+  late_events : Int32
   final_watermark : Int64
 }
 
@@ -78,7 +80,7 @@ pub fn[U] EventTimeAggregateResult::output(
 ///|
 pub fn[U] EventTimeAggregateResult::late_events(
   self : EventTimeAggregateResult[U],
-) -> Int {
+) -> Int32 {
   self.late_events
 }
 
@@ -130,7 +132,7 @@ fn[S] event_time_bucket_index(
   buckets : Array[EventTimeBucket[S]],
   key : String,
   start_ms : Int64,
-) -> Int? {
+) -> Int32? {
   for index in 0..<buckets.length() {
     let bucket = buckets[index]
     if bucket.key == key && bucket.start_ms == start_ms {
@@ -145,8 +147,8 @@ fn[S] event_time_ready_indices(
   buckets : Array[EventTimeBucket[S]],
   window_size_ms : Int64,
   watermark : Int64,
-) -> Array[Int] {
-  let ready : Array[Int] = []
+) -> Array[Int32] {
+  let ready : Array[Int32] = []
   for index in 0..<buckets.length() {
     if buckets[index].start_ms + window_size_ms <= watermark {
       ready.push(index)
@@ -330,3 +332,27 @@ pub fn[T, U, V] Stream::interval_join(
   }
   { records: outputs, }
 }
+
+///|
+pub extend EventTimeWindow with Debug::{to_repr}
+
+///|
+pub extend EventTimeWindow with Eq::{not_equal, equal}
+
+///|
+pub extend EventTimeWindow with ToJson::{to_json}
+
+///|
+pub extend EventTimeWindow with FromJson::{from_json}
+
+///|
+pub extend IntervalJoinWindow with Debug::{to_repr}
+
+///|
+pub extend IntervalJoinWindow with Eq::{not_equal, equal}
+
+///|
+pub extend IntervalJoinWindow with ToJson::{to_json}
+
+///|
+pub extend IntervalJoinWindow with FromJson::{from_json}

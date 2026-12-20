@@ -1,110 +1,118 @@
 ///|
 /// Errors raised by the durable Coordinator-side source log.
+#derive(Debug, Eq)
 pub(all) suberror SourceLogError {
   EmptyPath
-  InvalidPartition(Int)
+  InvalidPartition(Int32)
   InvalidOffset(Int64)
-  InvalidBatchSize(Int)
+  InvalidBatchSize(Int32)
   EmptySessionPrefix
   DuplicateWorkerConnection(String)
-  DuplicateOutbox(Int)
-  MissingOutbox(Int)
-  ClosedOutbox(Int)
-  StateLimitExceeded(limit~ : Int, actual~ : Int)
-  OffsetRetired(partition~ : Int, offset~ : Int64)
+  DuplicateOutbox(Int32)
+  MissingOutbox(Int32)
+  ClosedOutbox(Int32)
+  StateLimitExceeded(limit~ : Int32, actual~ : Int32)
+  OffsetRetired(partition~ : Int32, offset~ : Int64)
   OffsetGap(expected~ : Int64, actual~ : Int64)
   IdentityConflict(@causal.EventId)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Plan(@plan.PlanError)
   Protocol(@protocol.ProtocolError)
   DurableOutbox(DurableOutboxError)
   Wal(WalError)
   Io(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// One durable source event. Assignment epochs are deliberately absent: the
 /// same logical source offset can be re-enveloped under a newer fencing epoch.
+#derive(Debug, Eq, ToJson, FromJson)
 struct SourceEntry {
-  version : Int
-  partition : Int
+  version : Int32
+  partition : Int32
   offset : Int64
   event : @protocol.EventRecord
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A transportable copy of one durable source entry. The authority snapshot
 /// uses arrays instead of maps so its JSON representation is deterministic.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SourceLogEntrySnapshot {
-  partition : Int
+  partition : Int32
   offset : Int64
   event : @protocol.EventRecord
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// The next logical offset of one source partition.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SourceLogOffsetSnapshot {
-  partition : Int
+  partition : Int32
   next_offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A durable logical cut line for a compacted source partition. The digest
 /// keeps the full historical identity verifiable after the physical prefix is
 /// gone; retries below the cut line are rejected rather than silently
 /// re-enqueued at a new offset.
+#derive(Debug, Eq, ToJson, FromJson)
 struct SourceRetentionMarker {
-  version : Int
+  version : Int32
   kind : String
-  partition : Int
+  partition : Int32
   retain_from : Int64
   covered_to : Int64
-  event_count : Int
+  event_count : Int32
   event_digest : String
   event_hash : UInt64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Retention metadata retained after a source prefix has been compacted.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SourceLogRetentionSnapshot {
-  partition : Int
+  partition : Int32
   retain_from : Int64
   covered_to : Int64
-  event_count : Int
+  event_count : Int32
   event_digest : String
   event_hash : UInt64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Complete logical SourceLog state, including retired identities and
 /// retention proofs. It is used by Coordinator authority replication.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SourceLogSnapshot {
-  version : Int
+  version : Int32
   entries : Array[SourceLogEntrySnapshot]
   offsets : Array[SourceLogOffsetSnapshot]
   retention : Array[SourceLogRetentionSnapshot]
   retired : Array[@causal.EventRange]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Public proof supplied by the Coordinator after every dependent checkpoint
 /// has crossed the requested source cut line.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SourceRetentionBarrier {
-  partition : Int
+  partition : Int32
   retain_from : Int64
   covered_to : Int64
-  event_count : Int
+  event_count : Int32
   event_digest : String
   event_hash : UInt64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn SourceRetentionBarrier::new(
-  partition : Int,
+  partition : Int32,
   retain_from : Int64,
   covered_to : Int64,
-  event_count : Int,
+  event_count : Int32,
   event_digest : String,
   event_hash : UInt64,
 ) -> SourceRetentionBarrier raise SourceLogError {
@@ -120,7 +128,9 @@ pub fn SourceRetentionBarrier::new(
 }
 
 ///|
-pub fn SourceRetentionBarrier::partition(self : SourceRetentionBarrier) -> Int {
+pub fn SourceRetentionBarrier::partition(
+  self : SourceRetentionBarrier,
+) -> Int32 {
   self.partition
 }
 
@@ -141,7 +151,7 @@ pub fn SourceRetentionBarrier::covered_to(
 ///|
 pub fn SourceRetentionBarrier::event_count(
   self : SourceRetentionBarrier,
-) -> Int {
+) -> Int32 {
   self.event_count
 }
 
@@ -161,28 +171,29 @@ pub fn SourceRetentionBarrier::event_hash(
 
 ///|
 struct SourceLocation {
-  partition : Int
+  partition : Int32
   offset : Int64
   event : @protocol.EventRecord
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct SourceIdentityRetirement {
   kind : String
   ranges : Array[@causal.EventRange]
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Coordinator-side source-of-truth for input content and logical offsets.
 /// It complements CoordinatorStore, which journals assignment/send intent.
 pub struct SourceLog {
   wal : Wal
-  mut entries : Map[Int, Array[SourceEntry]]
+  mut entries : Map[Int32, Array[SourceEntry]]
   mut locations : Map[@causal.EventId, SourceLocation]
-  mut next_offsets : Map[Int, Int64]
-  mut retention : Map[Int, SourceRetentionMarker]
+  mut next_offsets : Map[Int32, Int64]
+  mut retention : Map[Int32, SourceRetentionMarker]
   mut retired : Array[@causal.EventRange]
-  maximum_entries : Int
+  maximum_entries : Int32
   write_lock : @async.Mutex
 }
 
@@ -196,7 +207,7 @@ fn validate_source_event(
     event.key(),
     event.payload(),
     event_time?=event.event_time(),
-    input_id?=Some(event.input_id()),
+    input_id=event.input_id(),
   ) catch {
     error => raise SourceLogError::Protocol(error)
   }
@@ -205,7 +216,7 @@ fn validate_source_event(
 ///|
 fn prepare_source_entry(
   locations : Map[@causal.EventId, SourceLocation],
-  next_offsets : Map[Int, Int64],
+  next_offsets : Map[Int32, Int64],
   entry : SourceEntry,
 ) -> (SourceEntry, Bool) raise SourceLogError {
   if entry.version != 1 {
@@ -257,9 +268,9 @@ fn prepare_source_entry(
 
 ///|
 fn commit_source_entry(
-  entries : Map[Int, Array[SourceEntry]],
+  entries : Map[Int32, Array[SourceEntry]],
   locations : Map[@causal.EventId, SourceLocation],
-  next_offsets : Map[Int, Int64],
+  next_offsets : Map[Int32, Int64],
   canonical : SourceEntry,
 ) -> Unit {
   let partition_entries = entries.get_or_init(canonical.partition, () => [])
@@ -274,9 +285,9 @@ fn commit_source_entry(
 
 ///|
 fn install_source_entry(
-  entries : Map[Int, Array[SourceEntry]],
+  entries : Map[Int32, Array[SourceEntry]],
   locations : Map[@causal.EventId, SourceLocation],
-  next_offsets : Map[Int, Int64],
+  next_offsets : Map[Int32, Int64],
   entry : SourceEntry,
 ) -> Unit raise SourceLogError {
   let (canonical, should_install) = prepare_source_entry(
@@ -339,7 +350,7 @@ fn source_digest(hash : UInt64) -> String {
 pub async fn SourceLog::open(
   path : String,
   maximum_bytes? : Int64,
-  maximum_entries? : Int = 100000,
+  maximum_entries~ : Int32 = 100000,
 ) -> SourceLog raise SourceLogError {
   if path.is_empty() {
     raise SourceLogError::EmptyPath
@@ -351,10 +362,10 @@ pub async fn SourceLog::open(
     error => raise SourceLogError::Wal(error)
   }
   errdefer wal.close()
-  let entries : Map[Int, Array[SourceEntry]] = Map([])
+  let entries : Map[Int32, Array[SourceEntry]] = Map([])
   let locations : Map[@causal.EventId, SourceLocation] = Map([])
-  let next_offsets : Map[Int, Int64] = Map([])
-  let retention : Map[Int, SourceRetentionMarker] = Map([])
+  let next_offsets : Map[Int32, Int64] = Map([])
+  let retention : Map[Int32, SourceRetentionMarker] = Map([])
   let mut retired : Array[@causal.EventRange] = []
   for encoded in replay.records() {
     let text = @utf8.decode(encoded) catch {
@@ -429,7 +440,7 @@ pub fn SourceLog::close(self : SourceLog) -> Unit {
 }
 
 ///|
-pub fn SourceLog::event_count(self : SourceLog) -> Int {
+pub fn SourceLog::event_count(self : SourceLog) -> Int32 {
   self.locations.length()
 }
 
@@ -439,7 +450,7 @@ pub fn SourceLog::contains(self : SourceLog, id : @causal.EventId) -> Bool {
 }
 
 ///|
-pub fn SourceLog::next_offset(self : SourceLog, partition : Int) -> Int64? {
+pub fn SourceLog::next_offset(self : SourceLog, partition : Int32) -> Int64? {
   self.next_offsets.get(partition)
 }
 
@@ -500,10 +511,10 @@ pub async fn SourceLog::replace_snapshot(
     error => raise SourceLogError::Io(@debug.to_string(error))
   }
   defer self.write_lock.release()
-  let entries : Map[Int, Array[SourceEntry]] = Map([])
+  let entries : Map[Int32, Array[SourceEntry]] = Map([])
   let locations : Map[@causal.EventId, SourceLocation] = Map([])
-  let offsets : Map[Int, Int64] = Map([])
-  let retention : Map[Int, SourceRetentionMarker] = Map([])
+  let offsets : Map[Int32, Int64] = Map([])
+  let retention : Map[Int32, SourceRetentionMarker] = Map([])
   let sorted = snapshot.entries.copy()
   sorted.sort_by((left, right) => {
     (left.partition, left.offset).compare((right.partition, right.offset))
@@ -545,7 +556,7 @@ pub async fn SourceLog::replace_snapshot(
       offsets[item.partition] = item.covered_to
     }
   }
-  let declared : Set[Int] = Set([])
+  let declared : Set[Int32] = Set([])
   for item in snapshot.offsets {
     if item.partition < 0 ||
       item.next_offset < 0L ||
@@ -619,7 +630,7 @@ pub async fn SourceLog::replace_snapshot(
 /// `compact` after all dependent checkpoints have crossed this cut line.
 pub fn SourceLog::retention_barrier(
   self : SourceLog,
-  partition : Int,
+  partition : Int32,
   retain_from : Int64,
 ) -> SourceRetentionBarrier raise SourceLogError {
   if partition < 0 || retain_from < 0L {
@@ -660,7 +671,7 @@ pub fn SourceLog::retention_barrier(
 ///|
 fn SourceLog::entries_from(
   self : SourceLog,
-  partition : Int,
+  partition : Int32,
   start_offset : Int64,
 ) -> Array[SourceEntry] raise SourceLogError {
   if partition < 0 {
@@ -680,7 +691,7 @@ fn SourceLog::entries_from(
 /// Equal EventId retransmissions are idempotent; conflicting reuse fails.
 pub async fn SourceLog::append(
   self : SourceLog,
-  partition : Int,
+  partition : Int32,
   initial_offset : Int64,
   event : @protocol.EventRecord,
 ) -> Int64 raise SourceLogError {
@@ -879,10 +890,10 @@ pub async fn SourceLog::compact(
 /// assignment epoch active at send time.
 pub fn SourceLog::batches(
   self : SourceLog,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   start_offset : Int64,
-  maximum_batch_events? : Int = 128,
+  maximum_batch_events~ : Int32 = 128,
 ) -> Array[@protocol.EventBatch] raise SourceLogError {
   if partition < 0 {
     raise SourceLogError::InvalidPartition(partition)
@@ -899,7 +910,7 @@ pub fn SourceLog::batches(
   while index < selected.length() {
     let first = selected[index].offset
     let events = []
-    let end = Int::min(index + maximum_batch_events, selected.length())
+    let end = Int32::min(index + maximum_batch_events, selected.length())
     for entry in selected[index:end] {
       events.push(entry.event)
     }
@@ -915,8 +926,8 @@ pub fn SourceLog::batches(
 ///|
 pub struct RoutedIngress {
   worker_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   event : @protocol.EventRecord
 }
@@ -927,12 +938,12 @@ pub fn RoutedIngress::worker_id(self : RoutedIngress) -> String {
 }
 
 ///|
-pub fn RoutedIngress::partition(self : RoutedIngress) -> Int {
+pub fn RoutedIngress::partition(self : RoutedIngress) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn RoutedIngress::epoch(self : RoutedIngress) -> Int {
+pub fn RoutedIngress::epoch(self : RoutedIngress) -> Int32 {
   self.epoch
 }
 
@@ -951,8 +962,8 @@ pub struct IngressRouter {
   plan : @plan.JobSpec
   control : @control.CoordinatorState
   source : SourceLog
-  outboxes : Map[Int, ExchangeOutbox]
-  durable_outboxes : Map[Int, DurableExchangeOutbox]
+  outboxes : Map[Int32, ExchangeOutbox]
+  durable_outboxes : Map[Int32, DurableExchangeOutbox]
 }
 
 ///|
@@ -1087,7 +1098,7 @@ pub async fn IngressRouter::dispatch(
 /// missing Worker connections fail before any event is partially dispatched.
 pub fn IngressRouter::register_outbox(
   self : IngressRouter,
-  partition : Int,
+  partition : Int32,
   outbox : ExchangeOutbox,
 ) -> Unit raise SourceLogError {
   if partition < 0 || self.control.assignment(partition) is None {
@@ -1105,7 +1116,7 @@ pub fn IngressRouter::register_outbox(
 ///|
 pub fn IngressRouter::outbox(
   self : IngressRouter,
-  partition : Int,
+  partition : Int32,
 ) -> ExchangeOutbox? {
   self.outboxes.get(partition)
 }
@@ -1115,7 +1126,7 @@ pub fn IngressRouter::outbox(
 /// be registered for a partition, preventing duplicate Delta delivery paths.
 pub fn IngressRouter::register_durable_outbox(
   self : IngressRouter,
-  partition : Int,
+  partition : Int32,
   outbox : DurableExchangeOutbox,
 ) -> Unit raise SourceLogError {
   if partition < 0 || self.control.assignment(partition) is None {
@@ -1131,7 +1142,7 @@ pub fn IngressRouter::register_durable_outbox(
 ///|
 pub fn IngressRouter::durable_outbox(
   self : IngressRouter,
-  partition : Int,
+  partition : Int32,
 ) -> DurableExchangeOutbox? {
   self.durable_outboxes.get(partition)
 }
@@ -1215,8 +1226,8 @@ pub async fn IngressRouter::dispatch_and_enqueue(
 /// durable source log. This is the recovery path for process-local outboxes.
 fn IngressRouter::inbound_deltas(
   self : IngressRouter,
-  target_partition : Int,
-  maximum_batch_events : Int,
+  target_partition : Int32,
+  maximum_batch_events : Int32,
 ) -> Array[@protocol.DeltaBatch] raise SourceLogError {
   if maximum_batch_events <= 0 {
     raise SourceLogError::InvalidBatchSize(maximum_batch_events)
@@ -1244,7 +1255,7 @@ fn IngressRouter::inbound_deltas(
     let mut index = 0
     while index < entries.length() {
       let events = []
-      let end = Int::min(index + maximum_batch_events, entries.length())
+      let end = Int32::min(index + maximum_batch_events, entries.length())
       for entry in entries[index:end] {
         events.push(entry.event)
       }
@@ -1270,9 +1281,9 @@ fn IngressRouter::inbound_deltas(
 /// assignment epoch. Worker Resume selects the acknowledged prefix at runtime.
 pub fn IngressRouter::supervisor_work(
   self : IngressRouter,
-  partition : Int,
+  partition : Int32,
   session_id : String,
-  maximum_batch_events? : Int = 128,
+  maximum_batch_events~ : Int32 = 128,
   probe? : @protocol.Probe,
 ) -> SupervisorWork raise SourceLogError {
   let assignment = match self.control.assignment(partition) {
@@ -1302,7 +1313,7 @@ pub fn IngressRouter::supervisor_work(
 pub fn IngressRouter::supervisor_works(
   self : IngressRouter,
   session_prefix : String,
-  maximum_batch_events? : Int = 128,
+  maximum_batch_events~ : Int32 = 128,
 ) -> Array[SupervisorWork] raise SourceLogError {
   if session_prefix.is_empty() {
     raise SourceLogError::EmptySessionPrefix
@@ -1326,3 +1337,99 @@ pub fn IngressRouter::supervisor_works(
   }
   works
 }
+
+///|
+pub extend SourceLogError with Debug::{to_repr}
+
+///|
+pub extend SourceLogError with Eq::{not_equal, equal}
+
+///|
+pub extend SourceEntry with Debug::{to_repr}
+
+///|
+pub extend SourceEntry with Eq::{not_equal, equal}
+
+///|
+pub extend SourceEntry with ToJson::{to_json}
+
+///|
+pub extend SourceEntry with FromJson::{from_json}
+
+///|
+pub extend SourceLogEntrySnapshot with Debug::{to_repr}
+
+///|
+pub extend SourceLogEntrySnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend SourceLogEntrySnapshot with ToJson::{to_json}
+
+///|
+pub extend SourceLogEntrySnapshot with FromJson::{from_json}
+
+///|
+pub extend SourceLogOffsetSnapshot with Debug::{to_repr}
+
+///|
+pub extend SourceLogOffsetSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend SourceLogOffsetSnapshot with ToJson::{to_json}
+
+///|
+pub extend SourceLogOffsetSnapshot with FromJson::{from_json}
+
+///|
+pub extend SourceRetentionMarker with Debug::{to_repr}
+
+///|
+pub extend SourceRetentionMarker with Eq::{not_equal, equal}
+
+///|
+pub extend SourceRetentionMarker with ToJson::{to_json}
+
+///|
+pub extend SourceRetentionMarker with FromJson::{from_json}
+
+///|
+pub extend SourceLogRetentionSnapshot with Debug::{to_repr}
+
+///|
+pub extend SourceLogRetentionSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend SourceLogRetentionSnapshot with ToJson::{to_json}
+
+///|
+pub extend SourceLogRetentionSnapshot with FromJson::{from_json}
+
+///|
+pub extend SourceLogSnapshot with Debug::{to_repr}
+
+///|
+pub extend SourceLogSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend SourceLogSnapshot with ToJson::{to_json}
+
+///|
+pub extend SourceLogSnapshot with FromJson::{from_json}
+
+///|
+pub extend SourceRetentionBarrier with Debug::{to_repr}
+
+///|
+pub extend SourceRetentionBarrier with Eq::{not_equal, equal}
+
+///|
+pub extend SourceRetentionBarrier with ToJson::{to_json}
+
+///|
+pub extend SourceRetentionBarrier with FromJson::{from_json}
+
+///|
+pub extend SourceIdentityRetirement with ToJson::{to_json}
+
+///|
+pub extend SourceIdentityRetirement with FromJson::{from_json}

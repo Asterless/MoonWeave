@@ -464,11 +464,15 @@ test "alter user scram request parses back through the fake broker" {
 
 ///|
 test "scram credential upsertion rejects unknown mechanisms" {
-  let outcome = try? @moonkafka.ScramCredentialUpsertion::from_password(
-    "bob",
-    3,
-    @utf8.encode("s3cret"),
-  )
+  let outcome = Ok(
+    @moonkafka.ScramCredentialUpsertion::from_password(
+      "bob",
+      3,
+      @utf8.encode("s3cret"),
+    ),
+  ) catch {
+    e => Err(e)
+  }
   assert_true(outcome is Err(_))
 }
 

@@ -56,7 +56,7 @@ fn SourceBackedJob::source_offsets(self : SourceBackedJob) -> Array[Int64] {
 ///|
 fn SourceBackedJob::input_floor(
   self : SourceBackedJob,
-  partition : Int,
+  partition : Int32,
   start : Int64,
 ) -> Int64 {
   self.source.retention

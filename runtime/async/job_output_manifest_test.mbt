@@ -1,7 +1,7 @@
 ///|
 async fn with_job_output_paths(f : async (String) -> Unit) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-job-output")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(directory) {
       @fs.remove(directory + "/" + name) catch {
         _ => ()
@@ -10,7 +10,7 @@ async fn with_job_output_paths(f : async (String) -> Unit) -> Unit {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async_runtime.with_timeout(10000, () => f(directory))
 }
 

@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 struct Sale {
   store : String
   amount : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 test "generic local dataflow composes map filter keyBy and aggregate" {

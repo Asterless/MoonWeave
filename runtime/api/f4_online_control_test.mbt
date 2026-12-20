@@ -2,7 +2,7 @@
 async test "Driver pause and resume are durable" {
   let root = @fs.tmpdir(prefix="moonweave-f4-control")
   let path = root + "/driver.wal"
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let store = DriverStore::open(path)
   let submission = JobDefinition::new("f4-control", OperatorRef::reachability())
     .compile()
@@ -28,7 +28,7 @@ async test "Driver pause and resume are durable" {
 async test "Driver update rejects topology and state-schema changes atomically" {
   let root = @fs.tmpdir(prefix="moonweave-f4-update-reject")
   let path = root + "/driver.wal"
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let store = DriverStore::open(path)
   let original = JobDefinition::new(
       "f4-update-reject",
@@ -64,7 +64,7 @@ async test "Driver update rejects topology and state-schema changes atomically" 
 async test "paused compatible Driver update survives WAL restart" {
   let root = @fs.tmpdir(prefix="moonweave-f4-update-restart")
   let path = root + "/driver.wal"
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let original = JobDefinition::new(
       "f4-update-restart",
       OperatorRef::keyed_sum(),

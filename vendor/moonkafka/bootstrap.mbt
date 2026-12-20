@@ -4,10 +4,11 @@
 
 ///|
 /// Rotating view over parsed bootstrap server addresses.
+#derive(Debug)
 pub struct BootstrapServers {
   addrs : Array[HostPort]
-  mut cursor : Int
-} derive(@debug.Debug)
+  mut cursor : Int32
+}
 
 ///|
 pub fn BootstrapServers::new(addrs : Array[HostPort]) -> BootstrapServers raise {
@@ -33,10 +34,10 @@ pub fn BootstrapServers::next(self : BootstrapServers) -> HostPort {
 pub async fn connect_bootstrap(
   servers : BootstrapServers,
   client_id : String,
-  timeout_ms? : Int = 10000,
-  sasl? : SaslConfig? = None,
-  use_tls? : Bool = false,
-  tls? : TlsClientOptions? = None,
+  timeout_ms~ : Int32 = 10000,
+  sasl~ : SaslConfig? = None,
+  use_tls~ : Bool = false,
+  tls~ : TlsClientOptions? = None,
 ) -> BrokerConnection {
   let n = servers.addrs.length()
   let mut last_error : Error = ProtocolError::ProtocolError(
@@ -71,7 +72,7 @@ pub async fn connect_bootstrap(
 async fn dial(
   addr : HostPort,
   client_id : String,
-  timeout_ms : Int,
+  timeout_ms : Int32,
   use_tls : Bool,
   tls : TlsClientOptions?,
 ) -> Result[BrokerConnection, Error] {
@@ -96,3 +97,6 @@ async fn dial(
     e => Err(e)
   }
 }
+
+///|
+pub extend BootstrapServers with Debug::{to_repr}

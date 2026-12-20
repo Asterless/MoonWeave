@@ -1,7 +1,7 @@
 ///|
 async test "high-level cluster runner uses the durable TCP runtime" {
   let directory = @fs.tmpdir(prefix="moonweave-api-cluster")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(directory) {
       @fs.remove(directory + "/" + name) catch {
         _ => ()
@@ -10,7 +10,7 @@ async test "high-level cluster runner uses the durable TCP runtime" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async_runtime.with_timeout(30000, () => {
     let event = Event::new(
       @causal.EventId::new("cluster-api", 0),
@@ -43,7 +43,7 @@ async test "high-level cluster runner uses the durable TCP runtime" {
 ///|
 async test "high-level cluster runner routes an explicit exchange edge" {
   let directory = @fs.tmpdir(prefix="moonweave-api-cluster-exchange")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(directory) {
       @fs.remove(directory + "/" + name) catch {
         _ => ()
@@ -52,7 +52,7 @@ async test "high-level cluster runner routes an explicit exchange edge" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async_runtime.with_timeout(30000, () => {
     let route = @plan.ExchangeRoute::new(0, 1)
     let compiled = JobDefinition::new(
@@ -102,7 +102,7 @@ fn distinct_key(job : CompiledJob, first : String) -> String {
 ///|
 async test "high-level cluster runner computes keyed totals on two workers" {
   let directory = @fs.tmpdir(prefix="moonweave-api-keyed-sum")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(directory) {
       @fs.remove(directory + "/" + name) catch {
         _ => ()
@@ -111,7 +111,7 @@ async test "high-level cluster runner computes keyed totals on two workers" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async_runtime.with_timeout(30000, () => {
     let compiled = JobDefinition::new("sales-totals", OperatorRef::keyed_sum())
       .with_partition_count(2)

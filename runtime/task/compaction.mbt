@@ -1,8 +1,9 @@
 ///|
+#derive(ToJson, FromJson)
 struct CustomStateSnapshot {
   causal : @causal.CausalLogSnapshot[TaskEventPayload]
   outputs : Array[Json]
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn Task::materialized_state(self : Task) -> Json? {
@@ -139,3 +140,9 @@ pub fn Task::compact(
   candidate.check_state_limit()
   self.commit(candidate)
 }
+
+///|
+pub extend CustomStateSnapshot with ToJson::{to_json}
+
+///|
+pub extend CustomStateSnapshot with FromJson::{from_json}

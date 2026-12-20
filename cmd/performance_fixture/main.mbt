@@ -14,8 +14,8 @@ fn option(args : Array[String], name : String, fallback : String) -> String {
 fn integer_option(
   args : Array[String],
   name : String,
-  fallback : Int,
-) -> Int raise {
+  fallback : Int32,
+) -> Int32 raise {
   @string.parse_int(option(args, name, fallback.to_string())) catch {
     _ => raise @flow.ApiError::Cluster("invalid " + name)
   }
@@ -36,7 +36,7 @@ fn parse_endpoint(value : String) -> @flow.NodeEndpoint raise {
   if parts.length() != 2 {
     raise @flow.ApiError::InvalidEndpoint(value)
   }
-  let port : Int = @string.parse_int(parts[1]) catch {
+  let port : Int32 = @string.parse_int(parts[1]) catch {
     _ => raise @flow.ApiError::InvalidEndpoint(value)
   }
   @flow.NodeEndpoint::new(parts[0].to_owned(), port)
@@ -68,7 +68,7 @@ async fn load_submission(path : String) -> @flow.JobSubmission {
 ///|
 fn performance_event_with_origin(
   origin : String,
-  sequence : Int,
+  sequence : Int32,
 ) -> @flow.Event raise {
   @flow.Event::new(
     @causal.EventId::new(origin, sequence.to_int64()),

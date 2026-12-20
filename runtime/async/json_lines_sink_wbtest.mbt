@@ -1,7 +1,7 @@
 ///|
 async test "JSONL bounded history preserves gaps, concurrent writers and torn suffix recovery" {
   let root = @fs.tmpdir(prefix="moonweave-jsonl-bounded")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let path = root + "/output.jsonl"
   let record = (sequence : Int64) => TaskOutputRecord::{
     version: 1,

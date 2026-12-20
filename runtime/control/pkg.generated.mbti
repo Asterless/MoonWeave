@@ -11,98 +11,118 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CoordinatorError {
   EmptyClusterId
   EmptyCoordinatorId
   EmptyWorkerId
-  InvalidPartition(Int)
+  InvalidPartition(Int32)
   InvalidOffset(Int64)
   InvalidEventCount(Int64)
   UnknownWorker(String)
   EmptyWorkerSet
-  InvalidSnapshotVersion(Int)
+  InvalidSnapshotVersion(Int32)
   InvalidTick(Int64)
   InvalidHeartbeatTimeout(Int64)
   HeartbeatRegression(expected_at_least~ : Int64, actual~ : Int64)
-  UnknownPartition(Int)
+  UnknownPartition(Int32)
   WorkerNotActive(String)
   IncarnationMismatch
   IncarnationConflict
   StaleIncarnation
-  StaleEpoch(expected~ : Int, actual~ : Int)
-  AssignmentConflict(Int)
+  StaleEpoch(expected~ : Int32, actual~ : Int32)
+  AssignmentConflict(Int32)
   InvalidSendOffset(expected~ : Int64, actual~ : Int64)
   OffsetRegression(expected_at_least~ : Int64, actual~ : Int64)
   AppliedAheadOfPersisted
   ProgressAheadOfSent
-} derive(Eq, @debug.Debug)
+}
+pub fn CoordinatorError::equal(Self, Self) -> Bool
+pub fn CoordinatorError::not_equal(Self, Self) -> Bool
+pub fn CoordinatorError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror JobError {
   EmptyReason
-  InvalidSnapshotVersion(Int)
+  InvalidSnapshotVersion(Int32)
   MalformedSnapshot
   Plan(@plan.PlanError)
   InvalidTransition(expected~ : JobPhase, actual~ : JobPhase)
   NotFullyAssigned
-  UnknownPartition(Int)
+  UnknownPartition(Int32)
   UnknownWorker(String)
-  AssignmentConflict(Int)
-  InvalidEpoch(Int)
+  AssignmentConflict(Int32)
+  InvalidEpoch(Int32)
   InvalidOffset(Int64)
   InvalidEventCount(Int64)
   WorkerMismatch(expected~ : String, actual~ : String)
-  EpochMismatch(expected~ : Int, actual~ : Int)
+  EpochMismatch(expected~ : Int32, actual~ : Int32)
   OffsetRegression(expected_at_least~ : Int64, actual~ : Int64)
   AppliedAheadOfPersisted
   ProgressAheadOfSent
-  PartitionFailed(Int)
-  PartitionNotRunning(Int)
+  PartitionFailed(Int32)
+  PartitionNotRunning(Int32)
   NotCaughtUp(expected~ : Int64, actual~ : Int64)
-  PartitionNotDraining(Int)
-  PendingEvents(Int, Int)
-} derive(Eq, @debug.Debug)
+  PartitionNotDraining(Int32)
+  PendingEvents(Int32, Int32)
+}
+pub fn JobError::equal(Self, Self) -> Bool
+pub fn JobError::not_equal(Self, Self) -> Bool
+pub fn JobError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AssignmentSnapshot {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   worker_id : String
   incarnation : String
   start_offset : Int64
   next_offset : Int64
   persisted_offset : Int64
   applied_offset : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn AssignmentSnapshot::applied_offset(Self) -> Int64
-pub fn AssignmentSnapshot::epoch(Self) -> Int
+pub fn AssignmentSnapshot::epoch(Self) -> Int32
+pub fn AssignmentSnapshot::equal(Self, Self) -> Bool
+pub fn AssignmentSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn AssignmentSnapshot::next_offset(Self) -> Int64
-pub fn AssignmentSnapshot::partition(Self) -> Int
+pub fn AssignmentSnapshot::not_equal(Self, Self) -> Bool
+pub fn AssignmentSnapshot::partition(Self) -> Int32
 pub fn AssignmentSnapshot::persisted_offset(Self) -> Int64
 pub fn AssignmentSnapshot::start_offset(Self) -> Int64
+pub fn AssignmentSnapshot::to_json(Self) -> @json.Json
+pub fn AssignmentSnapshot::to_repr(Self) -> @debug.Repr
 pub fn AssignmentSnapshot::worker_id(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CoordinatorSnapshot {
-  version : Int
+  version : Int32
   cluster_id : String
   coordinator_id : String
   workers : Array[WorkerSnapshot]
   assignments : Array[AssignmentSnapshot]
   epochs : Array[EpochSnapshot]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn CoordinatorSnapshot::assignments(Self) -> ArrayView[AssignmentSnapshot]
 pub fn CoordinatorSnapshot::epochs(Self) -> ArrayView[EpochSnapshot]
+pub fn CoordinatorSnapshot::equal(Self, Self) -> Bool
+pub fn CoordinatorSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorSnapshot::not_equal(Self, Self) -> Bool
+pub fn CoordinatorSnapshot::to_json(Self) -> @json.Json
+pub fn CoordinatorSnapshot::to_repr(Self) -> @debug.Repr
 pub fn CoordinatorSnapshot::workers(Self) -> ArrayView[WorkerSnapshot]
 
 pub struct CoordinatorState {
   cluster_id : String
   coordinator_id : String
   workers : Map[String, WorkerRecord]
-  assignments : Map[Int, PartitionAssignment]
-  epochs : Map[Int, Int]
+  assignments : Map[Int32, PartitionAssignment]
+  epochs : Map[Int32, Int32]
 }
-pub fn CoordinatorState::assign(Self, Int, String, start_offset? : Int64) -> PartitionAssignment raise CoordinatorError
-pub fn CoordinatorState::assign_round_robin(Self, Int, ArrayView[String], start_offset? : Int64) -> Array[PartitionAssignment] raise CoordinatorError
-pub fn CoordinatorState::assignment(Self, Int) -> PartitionAssignment?
+pub fn CoordinatorState::assign(Self, Int32, String, start_offset? : Int64) -> PartitionAssignment raise CoordinatorError
+pub fn CoordinatorState::assign_round_robin(Self, Int32, ArrayView[String], start_offset? : Int64) -> Array[PartitionAssignment] raise CoordinatorError
+pub fn CoordinatorState::assignment(Self, Int32) -> PartitionAssignment?
 pub fn CoordinatorState::assignments(Self) -> Array[PartitionAssignment]
 pub fn CoordinatorState::cluster_id(Self) -> String
 pub fn CoordinatorState::coordinator_id(Self) -> String
@@ -111,49 +131,62 @@ pub fn CoordinatorState::fence_and_reassign(Self, String, @protocol.Incarnation,
 pub fn CoordinatorState::fence_worker(Self, String, @protocol.Incarnation) -> Unit raise CoordinatorError
 pub fn CoordinatorState::from_snapshot(CoordinatorSnapshot) -> Self raise CoordinatorError
 pub fn CoordinatorState::liveness(Self, String, Int64, Int64) -> LivenessDecision raise CoordinatorError
-pub fn CoordinatorState::move_partition(Self, Int, String, @protocol.Incarnation, String) -> PartitionAssignment raise CoordinatorError
+pub fn CoordinatorState::move_partition(Self, Int32, String, @protocol.Incarnation, String) -> PartitionAssignment raise CoordinatorError
 pub fn CoordinatorState::new(String, String) -> Self raise CoordinatorError
-pub fn CoordinatorState::next_offset(Self, Int, String, @protocol.Incarnation, Int) -> Int64 raise CoordinatorError
-pub fn CoordinatorState::partition_count(Self) -> Int
-pub fn CoordinatorState::reassign(Self, Int, String, start_offset? : Int64) -> PartitionAssignment raise CoordinatorError
-pub fn CoordinatorState::record_batch_sent(Self, Int, String, @protocol.Incarnation, Int, Int64, Int64) -> Int64 raise CoordinatorError
+pub fn CoordinatorState::next_offset(Self, Int32, String, @protocol.Incarnation, Int32) -> Int64 raise CoordinatorError
+pub fn CoordinatorState::partition_count(Self) -> Int32
+pub fn CoordinatorState::reassign(Self, Int32, String, start_offset? : Int64) -> PartitionAssignment raise CoordinatorError
+pub fn CoordinatorState::record_batch_sent(Self, Int32, String, @protocol.Incarnation, Int32, Int64, Int64) -> Int64 raise CoordinatorError
 pub fn CoordinatorState::record_heartbeat(Self, String, @protocol.Incarnation, Int64) -> Unit raise CoordinatorError
-pub fn CoordinatorState::record_progress(Self, Int, String, @protocol.Incarnation, Int, Int64, Int64) -> Unit raise CoordinatorError
-pub fn CoordinatorState::record_resume(Self, Int, String, @protocol.Incarnation, Int, Int64) -> Unit raise CoordinatorError
+pub fn CoordinatorState::record_progress(Self, Int32, String, @protocol.Incarnation, Int32, Int64, Int64) -> Unit raise CoordinatorError
+pub fn CoordinatorState::record_resume(Self, Int32, String, @protocol.Incarnation, Int32, Int64) -> Unit raise CoordinatorError
 pub fn CoordinatorState::register_worker(Self, String, @protocol.Incarnation, ArrayView[String]) -> RegisterStatus raise CoordinatorError
-pub fn CoordinatorState::revoke(Self, Int) -> Unit raise CoordinatorError
+pub fn CoordinatorState::revoke(Self, Int32) -> Unit raise CoordinatorError
 pub fn CoordinatorState::set_suspect(Self, String) -> Unit raise CoordinatorError
 pub fn CoordinatorState::snapshot(Self) -> CoordinatorSnapshot
 pub fn CoordinatorState::worker(Self, String) -> WorkerInfo?
-pub fn CoordinatorState::worker_count(Self) -> Int
+pub fn CoordinatorState::worker_count(Self) -> Int32
 pub fn CoordinatorState::workers(Self) -> Array[WorkerInfo]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EpochSnapshot {
-  partition : Int
-  epoch : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  partition : Int32
+  epoch : Int32
+}
+pub fn EpochSnapshot::equal(Self, Self) -> Bool
+pub fn EpochSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EpochSnapshot::not_equal(Self, Self) -> Bool
+pub fn EpochSnapshot::to_json(Self) -> @json.Json
+pub fn EpochSnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobPartition {
-  partition : Int
+  partition : Int32
   worker_id : String
-  epoch : Int
+  epoch : Int32
   start_offset : Int64
   mut next_offset : Int64
   mut persisted_offset : Int64
   mut applied_offset : Int64
   mut phase : JobPartitionPhase
   mut failure_reason : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn JobPartition::applied_offset(Self) -> Int64
-pub fn JobPartition::epoch(Self) -> Int
+pub fn JobPartition::epoch(Self) -> Int32
+pub fn JobPartition::equal(Self, Self) -> Bool
 pub fn JobPartition::failure_reason(Self) -> String?
+pub fn JobPartition::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn JobPartition::next_offset(Self) -> Int64
-pub fn JobPartition::partition(Self) -> Int
+pub fn JobPartition::not_equal(Self, Self) -> Bool
+pub fn JobPartition::partition(Self) -> Int32
 pub fn JobPartition::persisted_offset(Self) -> Int64
 pub fn JobPartition::phase(Self) -> JobPartitionPhase
 pub fn JobPartition::start_offset(Self) -> Int64
+pub fn JobPartition::to_json(Self) -> @json.Json
+pub fn JobPartition::to_repr(Self) -> @debug.Repr
 pub fn JobPartition::worker_id(Self) -> String
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum JobPartitionPhase {
   Unassigned
   Assigned
@@ -161,8 +194,19 @@ pub(all) enum JobPartitionPhase {
   Draining
   Succeeded
   Failed
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn JobPartitionPhase::compare(Self, Self) -> Int32
+pub fn JobPartitionPhase::equal(Self, Self) -> Bool
+pub fn JobPartitionPhase::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobPartitionPhase::not_equal(Self, Self) -> Bool
+pub fn JobPartitionPhase::op_ge(Self, Self) -> Bool
+pub fn JobPartitionPhase::op_gt(Self, Self) -> Bool
+pub fn JobPartitionPhase::op_le(Self, Self) -> Bool
+pub fn JobPartitionPhase::op_lt(Self, Self) -> Bool
+pub fn JobPartitionPhase::to_json(Self) -> @json.Json
+pub fn JobPartitionPhase::to_repr(Self) -> @debug.Repr
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum JobPhase {
   Created
   Running
@@ -170,135 +214,185 @@ pub(all) enum JobPhase {
   Succeeded
   Failed
   Cancelled
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn JobPhase::compare(Self, Self) -> Int32
+pub fn JobPhase::equal(Self, Self) -> Bool
+pub fn JobPhase::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobPhase::not_equal(Self, Self) -> Bool
+pub fn JobPhase::op_ge(Self, Self) -> Bool
+pub fn JobPhase::op_gt(Self, Self) -> Bool
+pub fn JobPhase::op_le(Self, Self) -> Bool
+pub fn JobPhase::op_lt(Self, Self) -> Bool
+pub fn JobPhase::to_json(Self) -> @json.Json
+pub fn JobPhase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobReassignment {
-  partition : Int
+  partition : Int32
   worker_id : String
-  epoch : Int
+  epoch : Int32
   start_offset : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn JobReassignment::epoch(Self) -> Int
-pub fn JobReassignment::new(Int, String, Int, Int64) -> Self
-pub fn JobReassignment::partition(Self) -> Int
+}
+pub fn JobReassignment::epoch(Self) -> Int32
+pub fn JobReassignment::equal(Self, Self) -> Bool
+pub fn JobReassignment::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobReassignment::new(Int32, String, Int32, Int64) -> Self
+pub fn JobReassignment::not_equal(Self, Self) -> Bool
+pub fn JobReassignment::partition(Self) -> Int32
 pub fn JobReassignment::start_offset(Self) -> Int64
+pub fn JobReassignment::to_json(Self) -> @json.Json
+pub fn JobReassignment::to_repr(Self) -> @debug.Repr
 pub fn JobReassignment::worker_id(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobSnapshot {
-  version : Int
+  version : Int32
   job_id : String
   operator_id : String
-  partition_count : Int
+  partition_count : Int32
   workers : Array[String]
   routes : Array[@plan.ExchangeRoute]
   phase : JobPhase
   partitions : Array[JobPartition]
   failure_reason : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn JobSnapshot::equal(Self, Self) -> Bool
 pub fn JobSnapshot::failure_reason(Self) -> String?
+pub fn JobSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn JobSnapshot::job_id(Self) -> String
+pub fn JobSnapshot::not_equal(Self, Self) -> Bool
 pub fn JobSnapshot::operator_id(Self) -> String
-pub fn JobSnapshot::partition_count(Self) -> Int
+pub fn JobSnapshot::partition_count(Self) -> Int32
 pub fn JobSnapshot::partitions(Self) -> ArrayView[JobPartition]
 pub fn JobSnapshot::phase(Self) -> JobPhase
 pub fn JobSnapshot::routes(Self) -> ArrayView[@plan.ExchangeRoute]
-pub fn JobSnapshot::version(Self) -> Int
+pub fn JobSnapshot::to_json(Self) -> @json.Json
+pub fn JobSnapshot::to_repr(Self) -> @debug.Repr
+pub fn JobSnapshot::version(Self) -> Int32
 pub fn JobSnapshot::workers(Self) -> ArrayView[String]
 
 pub struct JobState {
   mut spec : @plan.JobSpec
   mut phase : JobPhase
-  partitions : Map[Int, JobPartition]
+  partitions : Map[Int32, JobPartition]
   mut failure_reason : String?
 }
 pub fn JobState::allow_worker(Self, String) -> Unit raise JobError
-pub fn JobState::assign(Self, Int, String, Int, Int64) -> JobPartition raise JobError
+pub fn JobState::assign(Self, Int32, String, Int32, Int64) -> JobPartition raise JobError
 pub fn JobState::cancel(Self) -> Unit raise JobError
 pub fn JobState::drain(Self) -> Unit raise JobError
-pub fn JobState::drain_partition(Self, Int, String, Int) -> Unit raise JobError
+pub fn JobState::drain_partition(Self, Int32, String, Int32) -> Unit raise JobError
 pub fn JobState::fail(Self, String) -> Unit raise JobError
-pub fn JobState::fail_partition(Self, Int, String, Int, String) -> Unit raise JobError
+pub fn JobState::fail_partition(Self, Int32, String, Int32, String) -> Unit raise JobError
 pub fn JobState::failure_reason(Self) -> String?
 pub fn JobState::from_snapshot(JobSnapshot) -> Self raise JobError
 pub fn JobState::job_id(Self) -> String
-pub fn JobState::move_partition(Self, Int, String, Int, String) -> JobPartition raise JobError
+pub fn JobState::move_partition(Self, Int32, String, Int32, String) -> JobPartition raise JobError
 pub fn JobState::new(@plan.JobSpec) -> Self
 pub fn JobState::operator_id(Self) -> String
-pub fn JobState::partition(Self, Int) -> JobPartition?
-pub fn JobState::partition_count(Self) -> Int
+pub fn JobState::partition(Self, Int32) -> JobPartition?
+pub fn JobState::partition_count(Self) -> Int32
 pub fn JobState::partitions(Self) -> Array[JobPartition]
 pub fn JobState::phase(Self) -> JobPhase
-pub fn JobState::reassign(Self, Int, String, Int, Int64) -> JobPartition raise JobError
+pub fn JobState::reassign(Self, Int32, String, Int32, Int64) -> JobPartition raise JobError
 pub fn JobState::reassign_many(Self, ArrayView[JobReassignment]) -> Array[JobPartition] raise JobError
-pub fn JobState::record_batch_sent(Self, Int, String, Int, Int64, Int64) -> Int64 raise JobError
-pub fn JobState::record_progress(Self, Int, String, Int, Int64, Int64) -> Unit raise JobError
+pub fn JobState::record_batch_sent(Self, Int32, String, Int32, Int64, Int64) -> Int64 raise JobError
+pub fn JobState::record_progress(Self, Int32, String, Int32, Int64, Int64) -> Unit raise JobError
 pub fn JobState::recover_many(Self, ArrayView[JobReassignment], String) -> Array[JobPartition] raise JobError
 pub fn JobState::snapshot(Self) -> JobSnapshot
 pub fn JobState::spec(Self) -> @plan.JobSpec
 pub fn JobState::start(Self) -> Unit raise JobError
-pub fn JobState::stop_partition(Self, Int, String, Int, Int) -> Unit raise JobError
+pub fn JobState::stop_partition(Self, Int32, String, Int32, Int32) -> Unit raise JobError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LivenessDecision {
   Healthy
   Suspect
   Fenced
-} derive(Eq, @debug.Debug)
+}
+pub fn LivenessDecision::equal(Self, Self) -> Bool
+pub fn LivenessDecision::not_equal(Self, Self) -> Bool
+pub fn LivenessDecision::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct PartitionAssignment {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   worker_id : String
   incarnation : @protocol.Incarnation
   start_offset : Int64
   mut next_offset : Int64
   mut persisted_offset : Int64
   mut applied_offset : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn PartitionAssignment::applied_offset(Self) -> Int64
-pub fn PartitionAssignment::epoch(Self) -> Int
+pub fn PartitionAssignment::epoch(Self) -> Int32
+pub fn PartitionAssignment::equal(Self, Self) -> Bool
 pub fn PartitionAssignment::from_snapshot(AssignmentSnapshot) -> Self raise @protocol.ProtocolError
 pub fn PartitionAssignment::incarnation(Self) -> @protocol.Incarnation
 pub fn PartitionAssignment::next_offset(Self) -> Int64
-pub fn PartitionAssignment::partition(Self) -> Int
+pub fn PartitionAssignment::not_equal(Self, Self) -> Bool
+pub fn PartitionAssignment::partition(Self) -> Int32
 pub fn PartitionAssignment::persisted_offset(Self) -> Int64
 pub fn PartitionAssignment::start_offset(Self) -> Int64
+pub fn PartitionAssignment::to_repr(Self) -> @debug.Repr
 pub fn PartitionAssignment::worker_id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RegisterStatus {
   Added
   Duplicate
   Refreshed
-} derive(Eq, @debug.Debug)
+}
+pub fn RegisterStatus::equal(Self, Self) -> Bool
+pub fn RegisterStatus::not_equal(Self, Self) -> Bool
+pub fn RegisterStatus::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct WorkerInfo {
   worker_id : String
   incarnation : @protocol.Incarnation
   capabilities : ReadOnlyArray[String]
   lifecycle : WorkerLifecycle
   last_heartbeat_tick : Int64?
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerInfo::capabilities(Self) -> ArrayView[String]
+pub fn WorkerInfo::equal(Self, Self) -> Bool
 pub fn WorkerInfo::incarnation(Self) -> @protocol.Incarnation
 pub fn WorkerInfo::last_heartbeat_tick(Self) -> Int64?
 pub fn WorkerInfo::lifecycle(Self) -> WorkerLifecycle
+pub fn WorkerInfo::not_equal(Self, Self) -> Bool
+pub fn WorkerInfo::to_repr(Self) -> @debug.Repr
 pub fn WorkerInfo::worker_id(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum WorkerLifecycle {
   Active
   Suspect
   Fenced
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn WorkerLifecycle::equal(Self, Self) -> Bool
+pub fn WorkerLifecycle::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerLifecycle::not_equal(Self, Self) -> Bool
+pub fn WorkerLifecycle::to_json(Self) -> @json.Json
+pub fn WorkerLifecycle::to_repr(Self) -> @debug.Repr
 
 type WorkerRecord
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkerSnapshot {
   worker_id : String
   incarnation : String
   capabilities : Array[String]
   lifecycle : WorkerLifecycle
   last_heartbeat_tick : Int64?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn WorkerSnapshot::equal(Self, Self) -> Bool
+pub fn WorkerSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
 pub fn WorkerSnapshot::lifecycle(Self) -> WorkerLifecycle
+pub fn WorkerSnapshot::not_equal(Self, Self) -> Bool
+pub fn WorkerSnapshot::to_json(Self) -> @json.Json
+pub fn WorkerSnapshot::to_repr(Self) -> @debug.Repr
 pub fn WorkerSnapshot::worker_id(Self) -> String
 
 // Type aliases

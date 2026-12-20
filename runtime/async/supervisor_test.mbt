@@ -112,7 +112,7 @@ async test "supervisor sends primary batches and exchange deltas on one link" {
   let directory = @fs.tmpdir(prefix="moonweave-supervisor-delta")
   let wal_path = directory + "/worker-b.wal"
   let delta_wal_path = directory + "/worker-b.delta.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -128,7 +128,7 @@ async test "supervisor sends primary batches and exchange deltas on one link" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let control = @control.CoordinatorState::new("cluster-a", "coordinator")
   let boot = @protocol.Incarnation::new("boot-b")
   ignore(control.register_worker("worker-b", boot, ["graph"]))
@@ -203,7 +203,7 @@ async test "supervisor sends primary batches and exchange deltas on one link" {
 async test "supervisor retries a transient connection failure" {
   let directory = @fs.tmpdir(prefix="moonweave-supervisor-retry")
   let wal_path = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -213,7 +213,7 @@ async test "supervisor retries a transient connection failure" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let control = @control.CoordinatorState::new("cluster-a", "coordinator")
   let boot = @protocol.Incarnation::new("boot-retry")
   ignore(control.register_worker("worker-a", boot, ["graph"]))
@@ -344,7 +344,7 @@ async test "supervisor rejects a worker without the registered operator capabili
 async test "supervisor checks Hello authentication and capabilities without consuming work" {
   let directory = @fs.tmpdir(prefix="moonweave-supervisor-hello-capability")
   let wal = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal) catch {
       _ => ()
     }
@@ -354,7 +354,7 @@ async test "supervisor checks Hello authentication and capabilities without cons
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let control = @control.CoordinatorState::new(
     "cluster-hello-capability", "coordinator",
   )

@@ -4,7 +4,7 @@ async test "durable exchange driver sends and acknowledges recovered deltas" {
   let outbox_path = directory + "/exchange.wal"
   let worker_wal = directory + "/worker.wal"
   let delta_wal = directory + "/worker.delta.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(outbox_path) catch {
       _ => ()
     }
@@ -29,7 +29,7 @@ async test "durable exchange driver sends and acknowledges recovered deltas" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let control = @control.CoordinatorState::new(
     "cluster-durable-exchange", "coordinator",
   )

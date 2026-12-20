@@ -1,19 +1,21 @@
 ///|
 /// Immediate disposition of the event passed to `CausalLog::submit`.
+#derive(Debug, Eq)
 pub(all) enum SubmitStatus {
   Admitted
   Pending
   Duplicate
-} derive(Debug, Eq)
+}
 
 ///|
 /// Result of submitting one event. `admitted` also includes pending descendants
 /// which became dependency-ready because of this submission.
+#derive(Debug)
 pub struct Admission[T] {
   status : SubmitStatus
   admitted : ReadOnlyArray[Event[T]]
   missing : ReadOnlyArray[EventId]
-} derive(Debug)
+}
 
 ///|
 pub fn[T] Admission::status(self : Admission[T]) -> SubmitStatus {
@@ -38,12 +40,12 @@ pub struct CausalLog[T] {
   pending : Map[EventId, Event[T]]
   frontier : Set[EventId]
   mut retired : Array[EventRange]
-  maximum_pending : Int
+  maximum_pending : Int32
 }
 
 ///|
 pub fn[T] CausalLog::new(
-  maximum_pending? : Int = 10000,
+  maximum_pending~ : Int32 = 10000,
 ) -> CausalLog[T] raise CausalError {
   if maximum_pending < 0 {
     raise CausalError::InvalidPendingLimit(maximum_pending)
@@ -58,12 +60,12 @@ pub fn[T] CausalLog::new(
 }
 
 ///|
-pub fn[T] CausalLog::admitted_count(self : CausalLog[T]) -> Int {
+pub fn[T] CausalLog::admitted_count(self : CausalLog[T]) -> Int32 {
   self.admitted.length()
 }
 
 ///|
-pub fn[T] CausalLog::pending_count(self : CausalLog[T]) -> Int {
+pub fn[T] CausalLog::pending_count(self : CausalLog[T]) -> Int32 {
   self.pending.length()
 }
 
@@ -71,7 +73,7 @@ pub fn[T] CausalLog::pending_count(self : CausalLog[T]) -> Int {
 /// Count all retained causal events, including descendants waiting for a
 /// missing parent. Runtime memory budgets use this total rather than only the
 /// admitted frontier.
-pub fn[T] CausalLog::state_count(self : CausalLog[T]) -> Int {
+pub fn[T] CausalLog::state_count(self : CausalLog[T]) -> Int32 {
   self.admitted.length() + self.pending.length() + self.retired.length()
 }
 
@@ -284,3 +286,12 @@ pub fn[T] CausalLog::frontier_covers(
     newer.ids().any(new_id => self.is_ancestor_or_equal(old_id, new_id))
   })
 }
+
+///|
+pub extend SubmitStatus with Debug::{to_repr}
+
+///|
+pub extend SubmitStatus with Eq::{not_equal, equal}
+
+///|
+pub extend Admission with Debug::{to_repr}
