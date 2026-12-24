@@ -153,9 +153,7 @@ async fn CoordinatorService::restore_network_authority(
   self : CoordinatorService,
   encoded : Json,
 ) -> Unit raise ApiError {
-  self.catalog_lock.acquire() catch {
-    error => raise driver_error("lock authority catalog installation", error)
-  }
+  self.catalog_lock.acquire()
   defer self.catalog_lock.release()
   let snapshot : NetworkServiceSnapshot = @json.from_json(encoded) catch {
     error => raise driver_error("decode network Coordinator authority", error)
@@ -204,9 +202,7 @@ async fn CoordinatorService::restore_network_authority(
 async fn CoordinatorService::sync_network_authority(
   self : CoordinatorService,
 ) -> Unit raise ApiError {
-  self.authority_lock.acquire() catch {
-    error => raise driver_error("lock authority synchronization", error)
-  }
+  self.authority_lock.acquire()
   defer self.authority_lock.release()
   match self.network_ha {
     None => ()
@@ -256,9 +252,7 @@ pub fn CoordinatorService::job_count(self : CoordinatorService) -> Int32 {
 async fn CoordinatorService::authoritative_snapshot(
   self : CoordinatorService,
 ) -> Json raise ApiError {
-  self.catalog_lock.acquire() catch {
-    error => raise driver_error("lock authority catalog snapshot", error)
-  }
+  self.catalog_lock.acquire()
   defer self.catalog_lock.release()
   let jobs : Array[NetworkJobSnapshot] = []
   for entry in self.entries {
@@ -448,9 +442,7 @@ async fn CoordinatorService::submitted_child(
   self : CoordinatorService,
   submission : JobSubmission,
 ) -> DriverCoordinator raise ApiError {
-  self.catalog_lock.acquire() catch {
-    error => raise driver_error("lock job catalog", error)
-  }
+  self.catalog_lock.acquire()
   defer self.catalog_lock.release()
   if self.closed {
     raise ApiError::DriverClosed

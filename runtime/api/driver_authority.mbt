@@ -82,7 +82,7 @@ fn DriverStore::install_authority_snapshot(
     if workers.is_empty() ||
       snapshot.phase != Running ||
       !snapshot.paused ||
-      workers.any(id => id.is_empty() || !seen.add_and_check(id)) {
+      workers.any(id => id.is_empty() || !seen.insert_and_check(id)) {
       raise ApiError::Cluster("invalid authority rescale intent")
     }
   }
@@ -119,9 +119,7 @@ async fn DriverStore::replace_authority_snapshot(
   self : DriverStore,
   snapshot : DriverAuthoritySnapshot,
 ) -> Unit raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver authority", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if self.submission is Some(previous) &&

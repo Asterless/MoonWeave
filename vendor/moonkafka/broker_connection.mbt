@@ -331,16 +331,10 @@ async fn BrokerConnection::demux(
 
 ///|
 async fn BrokerConnection::read_frame(self : BrokerConnection) -> Bytes {
-  // A timeout cancels the read mid-frame with a cancellation error; that
-  // must pass through untranslated so request() can classify it, while
+  // Cancellation is no longer catchable and propagates automatically, while
   // genuine socket failures become ConnectionClosed.
   let size_bytes = self.stream.read_exactly(4) catch {
-    e => {
-      if @async.is_cancellation_error(e) {
-        raise e
-      }
-      raise TransportError::ConnectionClosed("broker closed mid-frame: \{e}")
-    }
+    e => raise TransportError::ConnectionClosed("broker closed mid-frame: \{e}")
   }
   let size = @buf.Decoder::new(size_bytes).read_i32() catch {
     _ => raise TransportError::ConnectionClosed("truncated response size")
@@ -349,12 +343,7 @@ async fn BrokerConnection::read_frame(self : BrokerConnection) -> Bytes {
     raise TransportError::ConnectionClosed("impossible response size \{size}")
   }
   self.stream.read_exactly(size) catch {
-    e => {
-      if @async.is_cancellation_error(e) {
-        raise e
-      }
-      raise TransportError::ConnectionClosed("broker closed mid-frame: \{e}")
-    }
+    e => raise TransportError::ConnectionClosed("broker closed mid-frame: \{e}")
   }
 }
 

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "daqing/moonkafka"
 
 import {
@@ -1693,13 +1693,13 @@ pub(all) struct HostPort {
 }
 pub fn HostPort::compare(Self, Self) -> Int32
 pub fn HostPort::equal(Self, Self) -> Bool
+pub fn HostPort::ge(Self, Self) -> Bool
+pub fn HostPort::gt(Self, Self) -> Bool
 pub fn HostPort::hash(Self) -> Int32
 pub fn HostPort::hash_combine(Self, Hasher) -> Unit
+pub fn HostPort::le(Self, Self) -> Bool
+pub fn HostPort::lt(Self, Self) -> Bool
 pub fn HostPort::not_equal(Self, Self) -> Bool
-pub fn HostPort::op_ge(Self, Self) -> Bool
-pub fn HostPort::op_gt(Self, Self) -> Bool
-pub fn HostPort::op_le(Self, Self) -> Bool
-pub fn HostPort::op_lt(Self, Self) -> Bool
 pub fn HostPort::parse(String) -> Self raise ProtocolError
 pub fn HostPort::to_repr(Self) -> @debug.Repr
 
@@ -2533,13 +2533,13 @@ pub struct Uuid {
 pub fn Uuid::compare(Self, Self) -> Int32
 pub fn Uuid::equal(Self, Self) -> Bool
 pub fn Uuid::from_bytes(Bytes) -> Self raise @buf.DecodeError
+pub fn Uuid::ge(Self, Self) -> Bool
+pub fn Uuid::gt(Self, Self) -> Bool
 pub fn Uuid::hash(Self) -> Int32
 pub fn Uuid::hash_combine(Self, Hasher) -> Unit
+pub fn Uuid::le(Self, Self) -> Bool
+pub fn Uuid::lt(Self, Self) -> Bool
 pub fn Uuid::not_equal(Self, Self) -> Bool
-pub fn Uuid::op_ge(Self, Self) -> Bool
-pub fn Uuid::op_gt(Self, Self) -> Bool
-pub fn Uuid::op_le(Self, Self) -> Bool
-pub fn Uuid::op_lt(Self, Self) -> Bool
 pub fn Uuid::output(Self, &Logger) -> Unit
 pub fn Uuid::parse(String) -> Self raise @buf.DecodeError
 pub fn Uuid::to_bytes(Self) -> Bytes

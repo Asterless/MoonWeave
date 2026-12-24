@@ -16,7 +16,7 @@ pub(all) enum OperatorKind {
     String,
     String,
     Bool,
-    Bool
+    Bool,
   )
 }
 
@@ -214,7 +214,7 @@ pub extend OperatorKind with Debug::{to_repr}
 pub extend OperatorKind with Eq::{not_equal, equal}
 
 ///|
-pub extend OperatorKind with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend OperatorKind with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend OperatorKind with ToJson::{to_json}

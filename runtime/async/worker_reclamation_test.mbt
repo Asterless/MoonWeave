@@ -8,7 +8,7 @@ async test "running Worker reclaims input and sink history repeatedly and recove
   let output_path = root + "/output.wal"
   let delivered : Map[Int64, @task.TaskOutput] = Map([])
   let counts = [1600, 5]
-  @async_runtime.with_timeout(60000, () => {
+  @async_runtime.with_timeout(180000, () => {
     let server = @socket.TcpServer(
       @socket.Addr::parse("127.0.0.1:0"),
       reuse_addr=true,

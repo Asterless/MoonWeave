@@ -132,9 +132,7 @@ async fn GraphExecution::apply_command(
   command : JobCommand,
 ) -> JobRunStatus raise ApiError {
   let parent = self.parent
-  parent.command_lock.acquire() catch {
-    error => raise driver_error("lock graph command", error)
-  }
+  parent.command_lock.acquire()
   defer parent.command_lock.release()
   match command {
     Submit(submission) => ignore(parent.store.submit(submission))

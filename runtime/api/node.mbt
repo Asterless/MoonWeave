@@ -152,7 +152,7 @@ pub fn CoordinatorNodeConfig::new(
   let seen : Set[String] = Set([])
   let copied : Array[WorkerSlot] = []
   for worker in workers {
-    if !seen.add_and_check(worker.worker_id()) {
+    if !seen.insert_and_check(worker.worker_id()) {
       raise ApiError::DuplicateWorker(worker.worker_id())
     }
     copied.push(worker)
@@ -678,7 +678,7 @@ pub fn WorkerNodeSetConfig::with_partitions(
   let seen : Set[Int32] = Set([])
   let copied : Array[Int32] = []
   for partition in partitions {
-    if partition < 0 || !seen.add_and_check(partition) {
+    if partition < 0 || !seen.insert_and_check(partition) {
       raise ApiError::InvalidWorkerAssignment(partition.to_string())
     }
     copied.push(partition)
@@ -1838,7 +1838,7 @@ pub async fn CoordinatorListener::run(
     ignore(
       coordinator.register_worker(worker.worker_id(), incarnation, capabilities) catch {
         @runtime.CoordinatorStoreError::Coordinator(
-          @control.CoordinatorError::StaleIncarnation
+          @control.CoordinatorError::StaleIncarnation,
         ) => {
           let fenced = coordinator
             .snapshot()
@@ -2256,13 +2256,11 @@ async fn CompiledJob::run_worker_node_with_sink(
         }
       Err(
         @runtime.FrameIoError::Migration(
-          @runtime.WorkerMigrationError::InvalidIdentity
-        )
+          @runtime.WorkerMigrationError::InvalidIdentity,
+        ),
       ) if !config.assignment_known && migration_retries < 300 => {
         migration_retries += 1
-        @async_runtime.sleep(10) catch {
-          error => raise ApiError::Cluster(@debug.to_string(error))
-        }
+        @async_runtime.sleep(10)
       }
       Err(error) => {
         let reconnectable = match error {
@@ -2272,9 +2270,7 @@ async fn CompiledJob::run_worker_node_with_sink(
         }
         if reconnectable && migration_retries < 300 {
           migration_retries += 1
-          @async_runtime.sleep(25) catch {
-            error => raise ApiError::Cluster(@debug.to_string(error))
-          }
+          @async_runtime.sleep(25)
         } else {
           raise ApiError::Cluster("run Worker task: " + @debug.to_string(error))
         }

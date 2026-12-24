@@ -274,12 +274,12 @@ fn encode_record(
       limit=maximum_record_bytes,
     )
   }
-  let buffer = Buffer(size_hint=WAL_HEADER_BYTES + payload.length())
-  buffer.write_bytes(WAL_MAGIC[:])
+  let buffer = Buffer(capacity=WAL_HEADER_BYTES + payload.length())
+  buffer.write_bytesview(WAL_MAGIC[:])
   buffer.write_byte(WAL_VERSION.to_byte())
   buffer.write_uint_be(payload.length().reinterpret_as_uint())
   buffer.write_uint_be(checksum(payload))
-  buffer.write_bytes(payload[:])
+  buffer.write_bytesview(payload[:])
   buffer.to_bytes()
 }
 
@@ -357,7 +357,7 @@ fn encode_records(
 ) -> Bytes raise WalError {
   let buffer = Buffer()
   for record in records {
-    buffer.write_bytes(encode_record(record, maximum_record_bytes))
+    buffer.write_bytesview(encode_record(record, maximum_record_bytes))
   }
   buffer.to_bytes()
 }
@@ -493,9 +493,7 @@ pub async fn Wal::append_all(
   self : Wal,
   payloads : ArrayView[Bytes],
 ) -> Int64 raise WalError {
-  self.write_lock.acquire() catch {
-    error => raise WalError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.release_write()
   self.check_writable()
   let size = wal_records_size(
@@ -534,9 +532,7 @@ pub async fn Wal::rewrite(
   self : Wal,
   payloads : ArrayView[Bytes],
 ) -> Unit raise WalError {
-  self.write_lock.acquire() catch {
-    error => raise WalError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.release_write()
   self.check_writable()
   ignore(

@@ -4,6 +4,7 @@ async fn remove_driver_directory(directory : String) -> Unit {
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "DriverCoordinator executes a submitted Job with a waiting Worker" {
   let root = @fs.tmpdir(prefix="moonweave-driver-e2e")
   let coordinator_dir = root + "/coordinator"

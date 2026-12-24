@@ -39,19 +39,19 @@ fn validate_source(source : SourceSpec) -> Unit raise ApiError {
       let file_paths : Set[String] = Set([])
       let kafka_topics : Set[String] = Set([])
       for input in inputs {
-        if !seen.add_and_check(input.input_id) {
+        if !seen.insert_and_check(input.input_id) {
           raise ApiError::Source("duplicate input identity")
         }
         ignore(NamedSource::new(input.input_id, input.source))
         match input.source {
           JsonLines(path) =>
-            if !file_paths.add_and_check(path) {
+            if !file_paths.insert_and_check(path) {
               raise ApiError::Source(
                 "named file inputs must own distinct cursor paths",
               )
             }
           Kafka(spec) =>
-            if !kafka_topics.add_and_check(spec.topic()) {
+            if !kafka_topics.insert_and_check(spec.topic()) {
               raise ApiError::Source(
                 "named Kafka inputs must use distinct topics for unambiguous event identities",
               )

@@ -413,9 +413,7 @@ async fn DriverClient::exchange(
       guard connect_driver_seed_bounded(self.config, next)
         is Some((connection, index)) else {
         last_error = "Coordinator reconnect timed out"
-        @async_runtime.sleep(100) catch {
-          error => raise driver_error("backoff Driver reconnect", error)
-        }
+        @async_runtime.sleep(100)
         continue
       }
       self.connection = connection
@@ -514,9 +512,7 @@ async fn DriverClient::exchange(
             if !last_error.has_prefix("Coordinator replay:") {
               last_error = "Coordinator replay timed out"
             }
-            @async_runtime.sleep(100) catch {
-              error => raise driver_error("backoff Driver replay", error)
-            }
+            @async_runtime.sleep(100)
             continue
           }
           // Rebinding already completes an in-flight submit. A second submit
@@ -535,9 +531,7 @@ async fn DriverClient::exchange(
             self.connection.close()
             self.connected = false
             last_error = reason
-            @async_runtime.sleep(100) catch {
-              error => raise driver_error("backoff Driver reconnect", error)
-            }
+            @async_runtime.sleep(100)
             continue
           }
           _ => raise error
@@ -554,9 +548,7 @@ pub async fn DriverClient::submit(
   self : DriverClient,
   submission : JobSubmission,
 ) -> JobRunStatus raise ApiError {
-  self.operation_lock.acquire() catch {
-    error => raise driver_error("lock Driver", error)
-  }
+  self.operation_lock.acquire()
   defer self.operation_lock.release()
   self.ensure_open()
   ignore(submission.compile(registry=self.registry))
@@ -589,9 +581,7 @@ pub async fn DriverClient::command(
   self : DriverClient,
   command : JobCommand,
 ) -> JobRunStatus raise ApiError {
-  self.operation_lock.acquire() catch {
-    error => raise driver_error("lock Driver", error)
-  }
+  self.operation_lock.acquire()
   defer self.operation_lock.release()
   self.command_locked(command)
 }
@@ -629,9 +619,7 @@ pub async fn DriverClient::update(
   self : DriverClient,
   submission : JobSubmission,
 ) -> JobRunStatus raise ApiError {
-  self.operation_lock.acquire() catch {
-    error => raise driver_error("lock Driver update", error)
-  }
+  self.operation_lock.acquire()
   defer self.operation_lock.release()
   self.ensure_open()
   guard self.submitted is Some(previous) else {

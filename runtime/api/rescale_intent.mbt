@@ -4,9 +4,7 @@ async fn DriverStore::begin_rescale(
   workers : Array[String],
   parallelism? : Int32,
 ) -> Unit raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock rescale intent", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if self.phase != Running {
@@ -43,9 +41,7 @@ async fn DriverStore::begin_rescale(
 async fn DriverStore::complete_rescale(
   self : DriverStore,
 ) -> Unit raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock rescale completion", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if self.rescale_workers is None {

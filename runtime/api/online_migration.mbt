@@ -34,9 +34,7 @@ async fn capture_online_migration(
       )
     catch {
       ApiError::Cluster(reason) if reason.contains("Busy(") && attempt < 999 =>
-        @async_runtime.sleep(10) catch {
-          error => raise driver_error("wait for Worker quiescence", error)
-        }
+        @async_runtime.sleep(10)
       error => raise error
     } noraise {
       _ => return

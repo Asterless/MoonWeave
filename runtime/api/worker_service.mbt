@@ -180,7 +180,7 @@ async fn CompiledJob::worker_allocation(
   }
   let seen : Set[Int32] = Set([])
   for assignment in allocation.assignments {
-    if !seen.add_and_check(assignment.partition()) ||
+    if !seen.insert_and_check(assignment.partition()) ||
       assignment.partition() < 0 ||
       assignment.partition() >= self.partition_count() ||
       assignment.epoch() < 0 ||
@@ -329,7 +329,7 @@ async fn CompiledJob::run_worker_service_registered(
       for partition, (assignment, _, task) in tasks.copy() {
         match task.try_wait() {
           Some(Ok(summary)) => {
-            finished.add((partition, assignment.epoch()))
+            finished.insert((partition, assignment.epoch()))
             tasks.remove(partition)
             completed_tasks += 1
             replayed_batches += summary.replayed_batches()

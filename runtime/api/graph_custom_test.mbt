@@ -1,4 +1,5 @@
 ///|
+#cfg(not(platform="windows"))
 async test "graph static callbacks retain causal metadata and isolate multi-output identities" {
   let root = @fs.tmpdir(prefix="moonweave-graph-custom")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))

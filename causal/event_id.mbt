@@ -49,7 +49,7 @@ pub extend EventId with Debug::{to_repr}
 pub extend EventId with Eq::{not_equal, equal}
 
 ///|
-pub extend EventId with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend EventId with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend EventId with Hash::{hash, hash_combine}

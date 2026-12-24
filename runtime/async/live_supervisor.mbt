@@ -234,9 +234,7 @@ fn SourceBackedJob::check_open(
 pub async fn SourceBackedJob::seal(
   self : SourceBackedJob,
 ) -> Unit raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   self.check_open()
   if self.lifecycle.is_draining() {
@@ -260,9 +258,7 @@ pub async fn SourceBackedJob::seal(
 pub async fn SourceBackedJob::pause(
   self : SourceBackedJob,
 ) -> Unit raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   self.check_open()
   if self.job_store.phase() != @control.JobPhase::Running {
@@ -276,9 +272,7 @@ pub async fn SourceBackedJob::pause(
 pub async fn SourceBackedJob::resume(
   self : SourceBackedJob,
 ) -> Unit raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   self.check_open()
   if self.job_store.phase() != @control.JobPhase::Running {
@@ -291,9 +285,7 @@ pub async fn SourceBackedJob::resume(
 pub async fn SourceBackedJob::cancel(
   self : SourceBackedJob,
 ) -> Unit raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   if self.job_store.phase() != @control.JobPhase::Cancelled {
     self.job_store.cancel() catch {
@@ -316,9 +308,7 @@ pub fn SourceBackedJob::event_count(self : SourceBackedJob) -> Int32 {
 pub async fn SourceBackedJob::compact_completed_source(
   self : SourceBackedJob,
 ) -> Unit raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   if self.job_store.phase() != @control.JobPhase::Succeeded {
     return
@@ -448,9 +438,7 @@ async fn SourceBackedJob::refresh_work_plans_unlocked(
 pub async fn SourceBackedJob::refresh_work_plans(
   self : SourceBackedJob,
 ) -> Unit raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   self.check_open()
   errdefer {
@@ -470,9 +458,7 @@ pub async fn SourceBackedJob::ingest(
 ) -> Int64 raise FrameIoError {
   self.acquire_ingress([event])
   defer self.ingress_gate.release()
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   self.check_open()
   if self.lifecycle.phase() != LiveJobPhase::Open {
@@ -540,9 +526,7 @@ async fn SourceBackedJob::ingest_chunk(
 ) -> Unit raise FrameIoError {
   self.acquire_ingress(events)
   defer self.ingress_gate.release()
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   self.check_open()
   if self.lifecycle.phase() != LiveJobPhase::Open {
@@ -618,9 +602,7 @@ pub async fn SourceBackedJob::assign_source_partitions(
   input_id : String,
   source_ids : ArrayView[String],
 ) -> Unit raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   self.check_open()
   match self.watermark_store {
@@ -697,9 +679,7 @@ async fn SourceBackedJob::unconfirmed_work_cut(
   self : SourceBackedJob,
   partition : Int32,
 ) -> LiveWorkCut raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   self.check_open()
   guard self.job_store.work_plans.get(partition) is Some(plan) else {
@@ -1340,10 +1320,8 @@ async fn supervise_live_source_connection(
       let claim_key = hello.worker_id() +
         "#" +
         assignment.partition().to_string()
-      claim_lock.acquire() catch {
-        error => raise FrameIoError::Io(@debug.to_string(error))
-      }
-      let unique = claimed.add_and_check(claim_key)
+      claim_lock.acquire()
+      let unique = claimed.insert_and_check(claim_key)
       claim_lock.release()
       if !unique {
         continue
@@ -1437,9 +1415,7 @@ async fn supervise_live_source_connection_with_retry(
       Err(FrameIoError::Io(_)) if attempt.attempts <= reconnect_attempts => {
         attempt.attempts += 1
         if reconnect_backoff_ms > 0 {
-          @async.sleep(reconnect_backoff_ms) catch {
-            error => raise FrameIoError::Io(@debug.to_string(error))
-          }
+          @async.sleep(reconnect_backoff_ms)
         }
       }
       Err(error) => raise error
@@ -1554,7 +1530,7 @@ pub async fn run_live_source_supervisor(
         match task.try_wait() {
           None => ()
           Some(Ok(summary)) => {
-            completed.add(index)
+            completed.insert(index)
             stopped += 1
             sent_batches += summary.sent_batches()
             sent_deltas += summary.sent_deltas()
@@ -1571,7 +1547,7 @@ pub async fn run_live_source_supervisor(
               if failure_started is None {
                 failure_started = Some(@async.now())
               }
-              completed.add(index)
+              completed.insert(index)
               stopped += 1
               failures.push({
                 worker_id: attempts[index].worker_id,

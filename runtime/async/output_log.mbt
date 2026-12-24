@@ -590,9 +590,7 @@ pub async fn TaskOutputLog::compact(
   if continuing && metadata.retain_from != metadata.output_count {
     raise OutputLogError::RetentionConflict(metadata.task_id)
   }
-  self.write_lock.acquire() catch {
-    error => raise OutputLogError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.wal.check_writable() catch {
     error => raise OutputLogError::Wal(error)
@@ -680,9 +678,7 @@ pub async fn TaskOutputLog::append(
   if first_sequence < 0L {
     raise OutputLogError::InvalidSequence(first_sequence)
   }
-  self.write_lock.acquire() catch {
-    error => raise OutputLogError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.wal.check_writable() catch {
     error => raise OutputLogError::Wal(error)

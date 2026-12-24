@@ -1,7 +1,7 @@
 ///|
 async test "JSONL sink restores idempotency keys and consumes output records" {
   let directory = @fs.tmpdir(prefix="moonweave-jsonl-sink")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(directory) {
       @fs.remove(directory + "/" + name) catch {
         _ => ()
@@ -10,7 +10,7 @@ async test "JSONL sink restores idempotency keys and consumes output records" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let sink_path = directory + "/outputs.jsonl"
   let record = TaskOutputRecord::{
     version: 1,

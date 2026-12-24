@@ -626,9 +626,7 @@ async fn CoordinatorStore::reconcile_record_progress_unlocked(
 pub async fn CoordinatorStore::checkpoint(
   self : CoordinatorStore,
 ) -> Unit raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let checkpoint = CoordinatorStoreCheckpoint::{
     journal_offset: self.journal_offset,
@@ -658,9 +656,7 @@ pub async fn CoordinatorStore::checkpoint(
 pub async fn CoordinatorStore::checkpoint_and_compact(
   self : CoordinatorStore,
 ) -> Unit raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.journal.check_writable() catch {
     error => raise CoordinatorStoreError::Io(@debug.to_string(error))
@@ -726,9 +722,7 @@ pub async fn CoordinatorStore::replace_snapshot(
   self : CoordinatorStore,
   snapshot : @control.CoordinatorSnapshot,
 ) -> Unit raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.journal.check_writable() catch {
     error => raise CoordinatorStoreError::Io(@debug.to_string(error))
@@ -793,9 +787,7 @@ pub async fn CoordinatorStore::register_worker(
   incarnation : @protocol.Incarnation,
   capabilities : ArrayView[String],
 ) -> @control.RegisterStatus raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   let status = preview.register_worker(worker_id, incarnation, capabilities) catch {
@@ -819,9 +811,7 @@ pub async fn CoordinatorStore::set_suspect(
   self : CoordinatorStore,
   worker_id : String,
 ) -> Unit raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   preview.set_suspect(worker_id) catch {
@@ -841,9 +831,7 @@ pub async fn CoordinatorStore::fence_worker(
   worker_id : String,
   incarnation : @protocol.Incarnation,
 ) -> Unit raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   preview.fence_worker(worker_id, incarnation) catch {
@@ -865,9 +853,7 @@ pub async fn CoordinatorStore::assign(
   worker_id : String,
   start_offset~ : Int64 = 0L,
 ) -> @control.PartitionAssignment raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   let assignment = preview.assign(partition, worker_id, start_offset~) catch {
@@ -891,9 +877,7 @@ pub async fn CoordinatorStore::revoke(
   self : CoordinatorStore,
   partition : Int32,
 ) -> Unit raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   preview.revoke(partition) catch {
@@ -915,9 +899,7 @@ pub async fn CoordinatorStore::reassign(
   worker_id : String,
   start_offset~ : Int64 = 0L,
 ) -> @control.PartitionAssignment raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   let assignment = preview.reassign(partition, worker_id, start_offset~) catch {
@@ -946,9 +928,7 @@ pub async fn CoordinatorStore::move_partition(
   source_incarnation : @protocol.Incarnation,
   replacement_worker_id : String,
 ) -> @control.PartitionAssignment raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   let assignment = preview.move_partition(
@@ -983,9 +963,7 @@ pub async fn CoordinatorStore::fence_and_reassign(
   incarnation : @protocol.Incarnation,
   replacement_worker_id : String,
 ) -> Array[@control.PartitionAssignment] raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.reconcile_fence_and_reassign_unlocked(
     worker_id, incarnation, replacement_worker_id,
@@ -1031,9 +1009,7 @@ pub async fn CoordinatorStore::record_batch_sent(
   first_offset : Int64,
   event_count : Int64,
 ) -> Int64 raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   let end_offset = preview.record_batch_sent(
@@ -1068,9 +1044,7 @@ pub async fn CoordinatorStore::record_resume(
   epoch : Int32,
   persisted_offset : Int64,
 ) -> Unit raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   preview.record_resume(
@@ -1102,9 +1076,7 @@ pub async fn CoordinatorStore::record_progress(
   persisted_offset : Int64,
   applied_offset : Int64,
 ) -> Unit raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   preview.record_progress(
@@ -1134,9 +1106,7 @@ pub async fn CoordinatorStore::record_heartbeat(
   incarnation : @protocol.Incarnation,
   tick : Int64,
 ) -> Unit raise CoordinatorStoreError {
-  self.write_lock.acquire() catch {
-    error => raise CoordinatorStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   preview.record_heartbeat(worker_id, incarnation, tick) catch {

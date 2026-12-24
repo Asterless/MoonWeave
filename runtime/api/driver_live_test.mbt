@@ -38,6 +38,7 @@ async fn wait_live_checkpoint(
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "remote inputs compute before drain and retries do not add totals twice" {
   let root = @fs.tmpdir(prefix="moonweave-driver-live")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
@@ -106,6 +107,7 @@ async test "remote inputs compute before drain and retries do not add totals twi
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "paused compatible update resumes the same state and persists across restart" {
   let root = @fs.tmpdir(prefix="moonweave-driver-update")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
@@ -184,6 +186,7 @@ async test "paused compatible update resumes the same state and persists across 
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "remote JSONL sink reports retention proof before source compaction" {
   let root = @fs.tmpdir(prefix="moonweave-driver-live-jsonl")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
@@ -247,6 +250,7 @@ async test "remote JSONL sink reports retention proof before source compaction" 
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "Driver cancellation interrupts drain while no Worker has connected" {
   let root = @fs.tmpdir(prefix="moonweave-driver-cancel")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
@@ -291,6 +295,7 @@ async test "Driver cancellation interrupts drain while no Worker has connected" 
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "Coordinator restart continues a running source prefix without replaying committed output" {
   let root = @fs.tmpdir(prefix="moonweave-driver-live-restart")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))

@@ -108,7 +108,7 @@ pub extend Edge with Debug::{to_repr}
 pub extend Edge with Eq::{not_equal, equal}
 
 ///|
-pub extend Edge with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Edge with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend Edge with Hash::{hash, hash_combine}
@@ -132,7 +132,7 @@ pub extend Reachable with Debug::{to_repr}
 pub extend Reachable with Eq::{not_equal, equal}
 
 ///|
-pub extend Reachable with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Reachable with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend Reachable with Hash::{hash, hash_combine}

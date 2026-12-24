@@ -347,7 +347,7 @@ pub fn JobDefinition::with_workers(
     if worker.is_empty() {
       raise ApiError::EmptyWorkerId
     }
-    if !seen.add_and_check(worker) {
+    if !seen.insert_and_check(worker) {
       raise ApiError::DuplicateWorker(worker)
     }
     copied.push(worker)
@@ -1065,13 +1065,7 @@ pub extend RecoveryCapability with Debug::{to_repr}
 pub extend RecoveryCapability with Eq::{not_equal, equal}
 
 ///|
-pub extend RecoveryCapability with Compare::{
-  op_lt,
-  op_le,
-  op_ge,
-  compare,
-  op_gt,
-}
+pub extend RecoveryCapability with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend RecoveryCapability with ToJson::{to_json}
@@ -1110,7 +1104,7 @@ pub extend DeliveryGuarantee with Debug::{to_repr}
 pub extend DeliveryGuarantee with Eq::{not_equal, equal}
 
 ///|
-pub extend DeliveryGuarantee with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend DeliveryGuarantee with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend DeliveryGuarantee with ToJson::{to_json}
@@ -1161,7 +1155,7 @@ pub extend JobRunPhase with Debug::{to_repr}
 pub extend JobRunPhase with Eq::{not_equal, equal}
 
 ///|
-pub extend JobRunPhase with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend JobRunPhase with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend JobRunPhase with ToJson::{to_json}
@@ -1230,7 +1224,7 @@ pub extend Output with ToJson::{to_json}
 pub extend Output with FromJson::{from_json}
 
 ///|
-pub extend Output with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Output with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend LocalRunPhase with Debug::{to_repr}
@@ -1239,7 +1233,7 @@ pub extend LocalRunPhase with Debug::{to_repr}
 pub extend LocalRunPhase with Eq::{not_equal, equal}
 
 ///|
-pub extend LocalRunPhase with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend LocalRunPhase with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend LocalProgress with Debug::{to_repr}

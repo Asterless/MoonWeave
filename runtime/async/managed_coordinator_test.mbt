@@ -177,6 +177,7 @@ async test "managed coordinator records heartbeat liveness" {
     let drain = read_frame(connection)
     worker.accept_frame(drain)
     assert_eq(worker.phase(), @protocol.SessionPhase::Draining)
+    connection.close()
     let summary = coordinator_task.wait()
     assert_eq(summary.sent_batches(), 1)
     assert_eq(summary.persisted_offset(), 0L)

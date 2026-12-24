@@ -53,7 +53,7 @@ async fn restore_migration_authority(
   let seen : Set[String] = Set([])
   for snapshot in snapshots {
     validate_node_migration_intent(snapshot.intent)
-    if !seen.add_and_check(snapshot.intent.transaction_id) ||
+    if !seen.insert_and_check(snapshot.intent.transaction_id) ||
       snapshot.intent.cluster_id != config.cluster_id ||
       snapshot.intent.coordinator_id != config.coordinator_id {
       raise ApiError::Cluster("invalid migration authority")

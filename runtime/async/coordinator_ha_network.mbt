@@ -122,7 +122,7 @@ pub fn NetworkHaConfig::new(
   let seen : Set[String] = Set([])
   let mut found = false
   for peer in copied {
-    if !seen.add_and_check(peer.node_id()) {
+    if !seen.insert_and_check(peer.node_id()) {
       raise NetworkHaError::DuplicatePeer(peer.node_id())
     }
     if peer.node_id() == node_id {
@@ -325,7 +325,7 @@ fn network_encode(value : NetworkHaRequest) -> Bytes {
   let body = @utf8.encode(@json.to_json(value).stringify())
   let buffer = Buffer()
   buffer.write_uint_be(body.length().reinterpret_as_uint())
-  buffer.write_bytes(body[:])
+  buffer.write_bytesview(body[:])
   buffer.to_bytes()
 }
 
@@ -363,7 +363,7 @@ async fn network_write_reply(
   let body = @utf8.encode(@json.to_json(reply).stringify())
   let buffer = Buffer()
   buffer.write_uint_be(body.length().reinterpret_as_uint())
-  buffer.write_bytes(body[:])
+  buffer.write_bytesview(body[:])
   connection.write(buffer.to_bytes()) catch {
     error => raise NetworkHaError::Io(@debug.to_string(error))
   }
@@ -863,9 +863,7 @@ async fn NetworkHaNode::handle(
   if request.kind == "ping" || request.kind == "leader" {
     return self.handle_unlocked(request)
   }
-  self.state_lock.acquire() catch {
-    error => raise NetworkHaError::Io(@debug.to_string(error))
-  }
+  self.state_lock.acquire()
   defer self.state_lock.release()
   self.handle_unlocked(request)
 }
@@ -931,9 +929,7 @@ async fn NetworkHaNode::peer_rpc(
 pub async fn NetworkHaNode::tick(
   self : NetworkHaNode,
 ) -> NetworkHaStatus raise NetworkHaError {
-  self.state_lock.acquire() catch {
-    error => raise NetworkHaError::Io(@debug.to_string(error))
-  }
+  self.state_lock.acquire()
   defer self.state_lock.release()
   self.tick_unlocked()
 }
@@ -961,7 +957,7 @@ async fn NetworkHaNode::tick_unlocked(
     match self.peer_rpc(peer, "ping", self.commit_index, None) {
       Some(reply) if reply.ok => {
         replies.push(reply)
-        self.reachable.add(peer.node_id())
+        self.reachable.insert(peer.node_id())
         alive += 1
         if reply.term > observed_term {
           observed_term = reply.term
@@ -1056,7 +1052,7 @@ async fn NetworkHaNode::tick_unlocked(
       if reply.ok &&
         reply.term == self.term &&
         reply.voted_for == self.node_id() {
-        supporters.add(reply.node_id)
+        supporters.insert(reply.node_id)
       }
     }
     alive = supporters.length()
@@ -1202,9 +1198,7 @@ pub async fn NetworkHaNode::propose(
   expected_index? : Int64,
   expected_term? : Int64,
 ) -> Unit raise NetworkHaError {
-  self.state_lock.acquire() catch {
-    error => raise NetworkHaError::Io(@debug.to_string(error))
-  }
+  self.state_lock.acquire()
   defer self.state_lock.release()
   self.propose_unlocked(state, expected_index?, expected_term?)
 }

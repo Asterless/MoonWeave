@@ -398,7 +398,7 @@ pub fn JobState::from_snapshot(
   let state = JobState::new(spec)
   let seen : Set[Int32] = Set([])
   for value in snapshot.partitions {
-    if !seen.add_and_check(value.partition) {
+    if !seen.insert_and_check(value.partition) {
       raise JobError::AssignmentConflict(value.partition)
     }
     validate_snapshot_partition(spec, value)
@@ -790,7 +790,7 @@ pub fn JobState::reassign_many(
   let seen : Set[Int32] = Set([])
   let result : Array[JobPartition] = []
   for item in reassignments {
-    if !seen.add_and_check(item.partition) {
+    if !seen.insert_and_check(item.partition) {
       raise JobError::AssignmentConflict(item.partition)
     }
     result.push(
@@ -830,7 +830,7 @@ pub fn JobState::recover_many(
   let preview = JobState::from_snapshot(self.snapshot())
   let seen : Set[Int32] = Set([])
   for item in reassignments {
-    if !seen.add_and_check(item.partition) {
+    if !seen.insert_and_check(item.partition) {
       raise JobError::AssignmentConflict(item.partition)
     }
     let current = preview.checked_partition(item.partition)
@@ -971,7 +971,7 @@ pub extend JobPhase with Debug::{to_repr}
 pub extend JobPhase with Eq::{not_equal, equal}
 
 ///|
-pub extend JobPhase with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend JobPhase with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend JobPhase with ToJson::{to_json}
@@ -986,7 +986,7 @@ pub extend JobPartitionPhase with Debug::{to_repr}
 pub extend JobPartitionPhase with Eq::{not_equal, equal}
 
 ///|
-pub extend JobPartitionPhase with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend JobPartitionPhase with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend JobPartitionPhase with ToJson::{to_json}

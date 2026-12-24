@@ -92,8 +92,8 @@ pub async fn[R : @io.Reader] read_optional_frame(
   guard reader.read_some(max_len=4) is Some(first) else { return None }
   let header = if first.length() < 4 {
     let buffer = Buffer()
-    buffer.write_bytes(first)
-    buffer.write_bytes(reader.read_exactly(4 - first.length()))
+    buffer.write_bytesview(first)
+    buffer.write_bytesview(reader.read_exactly(4 - first.length()))
     buffer.to_bytes()
   } else {
     first
@@ -111,6 +111,22 @@ pub async fn[R : @io.Reader] read_optional_frame(
       maximum_frame_bytes~,
     ),
   )
+}
+
+///|
+/// Wait for the peer to close after a Drain frame was sent, consuming any
+/// in-flight frames. This lets the peer observe Drain before close resets the
+/// connection (notably on Windows).
+pub async fn wait_for_peer_close(
+  connection : @socket.Tcp,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
+) -> Unit raise FrameIoError {
+  for ;; {
+    let next = read_optional_frame(connection, maximum_frame_bytes~) catch {
+      _ => break
+    }
+    guard next is Some(_) else { break }
+  }
 }
 
 ///|

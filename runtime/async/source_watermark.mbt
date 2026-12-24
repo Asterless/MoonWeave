@@ -40,7 +40,7 @@ pub fn SourceWatermarks::new(
   let seen : Set[String] = Set([])
   let inputs : Array[InputWatermark] = []
   for input_id in ids {
-    if input_id.is_empty() || !seen.add_and_check(input_id) {
+    if input_id.is_empty() || !seen.insert_and_check(input_id) {
       raise FrameIoError::Handler("empty or duplicate source input")
     }
     inputs.push({
@@ -79,7 +79,7 @@ pub fn SourceWatermarks::restore(
 ) -> SourceWatermarks raise FrameIoError {
   let logical_ids : Set[String] = Set([])
   for input in snapshot.inputs {
-    logical_ids.add(input.input_id)
+    logical_ids.insert(input.input_id)
   }
   let result = SourceWatermarks::new(
     logical_ids.to_array(),
@@ -93,7 +93,7 @@ pub fn SourceWatermarks::restore(
   let placeholders : Set[String] = Set([])
   let physical_inputs : Set[String] = Set([])
   for input in snapshot.inputs {
-    if !identities.add_and_check((input.input_id, input.source_id)) ||
+    if !identities.insert_and_check((input.input_id, input.source_id)) ||
       input.source_id == Some("") ||
       input.maximum_timestamp < -1L ||
       input.maximum_timestamp == 9223372036854775807L ||
@@ -101,8 +101,8 @@ pub fn SourceWatermarks::restore(
       raise FrameIoError::Handler("invalid source input snapshot")
     }
     match input.source_id {
-      None => placeholders.add(input.input_id)
-      Some(_) => physical_inputs.add(input.input_id)
+      None => placeholders.insert(input.input_id)
+      Some(_) => physical_inputs.insert(input.input_id)
     }
   }
   for input_id in placeholders {
@@ -172,7 +172,7 @@ pub fn SourceWatermarks::assign_partitions(
   let seen : Set[String] = Set([])
   let next : Array[InputWatermark] = []
   for id in ids {
-    if id.is_empty() || !seen.add_and_check(id) {
+    if id.is_empty() || !seen.insert_and_check(id) {
       raise FrameIoError::Handler("invalid source partitions")
     }
     let existing = previous
@@ -213,7 +213,7 @@ pub fn SourceWatermarks::assign_partitions(
 fn SourceWatermarks::input_ids(self : SourceWatermarks) -> Array[String] {
   let ids : Set[String] = Set([])
   for input in self.inputs {
-    ids.add(input.input_id)
+    ids.insert(input.input_id)
   }
   let sorted = ids.to_array()
   sorted.sort()

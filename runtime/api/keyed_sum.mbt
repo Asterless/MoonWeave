@@ -480,7 +480,7 @@ pub extend KeyedSumUpdate with Debug::{to_repr}
 pub extend KeyedSumUpdate with Eq::{not_equal, equal}
 
 ///|
-pub extend KeyedSumUpdate with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend KeyedSumUpdate with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend KeyedSumUpdate with ToJson::{to_json}

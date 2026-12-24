@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/runtime/task"
 
 import {
@@ -84,7 +84,7 @@ pub fn CustomOperator::version(Self) -> Int32
 
 #derive(@json.FromJson, @json.ToJson)
 type CustomStateSnapshot
-pub fn CustomStateSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CustomStateSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CustomStateSnapshot::to_json(Self) -> @json.Json
 
 #derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
@@ -102,14 +102,14 @@ pub fn OperatorKind::dependency_digest(Self) -> String
 pub fn OperatorKind::deterministic(Self) -> Bool
 pub fn OperatorKind::equal(Self, Self) -> Bool
 pub fn OperatorKind::from_id(String) -> Self raise TaskError
-pub fn OperatorKind::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn OperatorKind::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn OperatorKind::ge(Self, Self) -> Bool
+pub fn OperatorKind::gt(Self, Self) -> Bool
 pub fn OperatorKind::id(Self) -> String
 pub fn OperatorKind::input_schema(Self) -> String
+pub fn OperatorKind::le(Self, Self) -> Bool
+pub fn OperatorKind::lt(Self, Self) -> Bool
 pub fn OperatorKind::not_equal(Self, Self) -> Bool
-pub fn OperatorKind::op_ge(Self, Self) -> Bool
-pub fn OperatorKind::op_gt(Self, Self) -> Bool
-pub fn OperatorKind::op_le(Self, Self) -> Bool
-pub fn OperatorKind::op_lt(Self, Self) -> Bool
 pub fn OperatorKind::output_schema(Self) -> String
 pub fn OperatorKind::runtime_abi(Self) -> String
 pub fn OperatorKind::state_schema(Self) -> String
@@ -199,7 +199,7 @@ pub(all) struct TaskDispatch {
 }
 pub fn TaskDispatch::epoch(Self) -> Int32
 pub fn TaskDispatch::equal(Self, Self) -> Bool
-pub fn TaskDispatch::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskDispatch::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskDispatch::not_equal(Self, Self) -> Bool
 pub fn TaskDispatch::outputs(Self) -> ArrayView[TaskOutput]
 pub fn TaskDispatch::partition(Self) -> Int32
@@ -210,7 +210,7 @@ pub fn TaskDispatch::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type TaskEventPayload
 pub fn TaskEventPayload::equal(Self, Self) -> Bool
-pub fn TaskEventPayload::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskEventPayload::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskEventPayload::not_equal(Self, Self) -> Bool
 pub fn TaskEventPayload::to_json(Self) -> @json.Json
 pub fn TaskEventPayload::to_repr(Self) -> @debug.Repr
@@ -224,7 +224,7 @@ pub(all) struct TaskEventTimeConfig {
 }
 pub fn TaskEventTimeConfig::allowed_lateness_ms(Self) -> Int64
 pub fn TaskEventTimeConfig::equal(Self, Self) -> Bool
-pub fn TaskEventTimeConfig::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskEventTimeConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskEventTimeConfig::join_after_ms(Self) -> Int64
 pub fn TaskEventTimeConfig::join_before_ms(Self) -> Int64
 pub fn TaskEventTimeConfig::new(window_size_ms? : Int64, allowed_lateness_ms? : Int64, join_before_ms? : Int64, join_after_ms? : Int64) -> Self raise TaskError
@@ -240,7 +240,7 @@ pub(all) struct TaskGraphConfig {
   emit_packets : Bool
 }
 pub fn TaskGraphConfig::equal(Self, Self) -> Bool
-pub fn TaskGraphConfig::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskGraphConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskGraphConfig::not_equal(Self, Self) -> Bool
 pub fn TaskGraphConfig::to_json(Self) -> @json.Json
 pub fn TaskGraphConfig::to_repr(Self) -> @debug.Repr
@@ -252,7 +252,7 @@ pub(all) struct TaskGraphPacket {
   outputs : Array[TaskOutput]
 }
 pub fn TaskGraphPacket::equal(Self, Self) -> Bool
-pub fn TaskGraphPacket::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskGraphPacket::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskGraphPacket::not_equal(Self, Self) -> Bool
 pub fn TaskGraphPacket::to_json(Self) -> @json.Json
 pub fn TaskGraphPacket::to_repr(Self) -> @debug.Repr
@@ -263,7 +263,7 @@ pub(all) struct TaskInput {
 }
 pub fn TaskInput::equal(Self, Self) -> Bool
 pub fn TaskInput::event(Self) -> @protocol.EventRecord
-pub fn TaskInput::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskInput::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskInput::new(@protocol.EventRecord) -> Self
 pub fn TaskInput::not_equal(Self, Self) -> Bool
 pub fn TaskInput::to_json(Self) -> @json.Json
@@ -279,12 +279,12 @@ pub(all) enum TaskOutput {
 }
 pub fn TaskOutput::compare(Self, Self) -> Int32
 pub fn TaskOutput::equal(Self, Self) -> Bool
-pub fn TaskOutput::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskOutput::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaskOutput::ge(Self, Self) -> Bool
+pub fn TaskOutput::gt(Self, Self) -> Bool
+pub fn TaskOutput::le(Self, Self) -> Bool
+pub fn TaskOutput::lt(Self, Self) -> Bool
 pub fn TaskOutput::not_equal(Self, Self) -> Bool
-pub fn TaskOutput::op_ge(Self, Self) -> Bool
-pub fn TaskOutput::op_gt(Self, Self) -> Bool
-pub fn TaskOutput::op_le(Self, Self) -> Bool
-pub fn TaskOutput::op_lt(Self, Self) -> Bool
 pub fn TaskOutput::to_json(Self) -> @json.Json
 pub fn TaskOutput::to_repr(Self) -> @debug.Repr
 pub impl Compare for TaskOutput
@@ -299,12 +299,12 @@ pub(all) enum TaskPhase {
 }
 pub fn TaskPhase::compare(Self, Self) -> Int32
 pub fn TaskPhase::equal(Self, Self) -> Bool
-pub fn TaskPhase::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskPhase::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaskPhase::ge(Self, Self) -> Bool
+pub fn TaskPhase::gt(Self, Self) -> Bool
+pub fn TaskPhase::le(Self, Self) -> Bool
+pub fn TaskPhase::lt(Self, Self) -> Bool
 pub fn TaskPhase::not_equal(Self, Self) -> Bool
-pub fn TaskPhase::op_ge(Self, Self) -> Bool
-pub fn TaskPhase::op_gt(Self, Self) -> Bool
-pub fn TaskPhase::op_le(Self, Self) -> Bool
-pub fn TaskPhase::op_lt(Self, Self) -> Bool
 pub fn TaskPhase::to_json(Self) -> @json.Json
 pub fn TaskPhase::to_repr(Self) -> @debug.Repr
 
@@ -321,7 +321,7 @@ pub(all) struct TaskProgress {
 pub fn TaskProgress::emitted_outputs(Self) -> Int32
 pub fn TaskProgress::epoch(Self) -> Int32
 pub fn TaskProgress::equal(Self, Self) -> Bool
-pub fn TaskProgress::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskProgress::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskProgress::frontier_digest(Self) -> String
 pub fn TaskProgress::not_equal(Self, Self) -> Bool
 pub fn TaskProgress::offset(Self) -> Int64
@@ -369,12 +369,12 @@ pub(all) enum TaskSetPhase {
 }
 pub fn TaskSetPhase::compare(Self, Self) -> Int32
 pub fn TaskSetPhase::equal(Self, Self) -> Bool
-pub fn TaskSetPhase::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskSetPhase::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaskSetPhase::ge(Self, Self) -> Bool
+pub fn TaskSetPhase::gt(Self, Self) -> Bool
+pub fn TaskSetPhase::le(Self, Self) -> Bool
+pub fn TaskSetPhase::lt(Self, Self) -> Bool
 pub fn TaskSetPhase::not_equal(Self, Self) -> Bool
-pub fn TaskSetPhase::op_ge(Self, Self) -> Bool
-pub fn TaskSetPhase::op_gt(Self, Self) -> Bool
-pub fn TaskSetPhase::op_le(Self, Self) -> Bool
-pub fn TaskSetPhase::op_lt(Self, Self) -> Bool
 pub fn TaskSetPhase::to_json(Self) -> @json.Json
 pub fn TaskSetPhase::to_repr(Self) -> @debug.Repr
 
@@ -407,7 +407,7 @@ pub fn TaskSnapshot::epoch(Self) -> Int32
 pub fn TaskSnapshot::equal(Self, Self) -> Bool
 pub fn TaskSnapshot::event_time_config(Self) -> TaskEventTimeConfig?
 pub fn TaskSnapshot::events(Self) -> ArrayView[@protocol.EventRecord]
-pub fn TaskSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskSnapshot::frontier_digest(Self) -> String
 pub fn TaskSnapshot::join_emitted(Self) -> ArrayView[(@causal.EventId, @causal.EventId)]
 pub fn TaskSnapshot::join_left(Self) -> ArrayView[@protocol.EventRecord]
@@ -444,7 +444,7 @@ pub fn TaskSpec::epoch(Self) -> Int32
 pub fn TaskSpec::equal(Self, Self) -> Bool
 pub fn TaskSpec::event_time_config(Self) -> TaskEventTimeConfig?
 pub fn TaskSpec::from_job(@plan.JobSpec, @protocol.AssignmentSpec) -> Self raise TaskError
-pub fn TaskSpec::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskSpec::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskSpec::job_id(Self) -> String
 pub fn TaskSpec::not_equal(Self, Self) -> Bool
 pub fn TaskSpec::operator(Self) -> OperatorKind
@@ -462,7 +462,7 @@ pub(all) struct TaskWindowBucket {
   total : Int64
 }
 pub fn TaskWindowBucket::equal(Self, Self) -> Bool
-pub fn TaskWindowBucket::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskWindowBucket::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskWindowBucket::not_equal(Self, Self) -> Bool
 pub fn TaskWindowBucket::to_json(Self) -> @json.Json
 pub fn TaskWindowBucket::to_repr(Self) -> @debug.Repr
@@ -477,13 +477,13 @@ pub(all) struct WindowedSum {
 pub fn WindowedSum::compare(Self, Self) -> Int32
 pub fn WindowedSum::end_ms(Self) -> Int64
 pub fn WindowedSum::equal(Self, Self) -> Bool
-pub fn WindowedSum::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WindowedSum::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn WindowedSum::ge(Self, Self) -> Bool
+pub fn WindowedSum::gt(Self, Self) -> Bool
 pub fn WindowedSum::key(Self) -> String
+pub fn WindowedSum::le(Self, Self) -> Bool
+pub fn WindowedSum::lt(Self, Self) -> Bool
 pub fn WindowedSum::not_equal(Self, Self) -> Bool
-pub fn WindowedSum::op_ge(Self, Self) -> Bool
-pub fn WindowedSum::op_gt(Self, Self) -> Bool
-pub fn WindowedSum::op_le(Self, Self) -> Bool
-pub fn WindowedSum::op_lt(Self, Self) -> Bool
 pub fn WindowedSum::start_ms(Self) -> Int64
 pub fn WindowedSum::to_json(Self) -> @json.Json
 pub fn WindowedSum::to_repr(Self) -> @debug.Repr

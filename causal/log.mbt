@@ -150,7 +150,7 @@ fn[T] CausalLog::admit_one(
   for parent in event.parents() {
     self.frontier.remove(parent)
   }
-  self.frontier.add(event.id())
+  self.frontier.insert(event.id())
   self.admitted[event.id()] = event
   newly_admitted.push(event)
 }
@@ -254,7 +254,7 @@ fn[T] CausalLog::is_ancestor_or_equal(
   let stack = [descendant]
   let visited : Set[EventId] = Set([])
   while stack.pop() is Some(current) {
-    if !visited.add_and_check(current) {
+    if !visited.insert_and_check(current) {
       continue
     }
     match self.admitted.get(current) {

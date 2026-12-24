@@ -96,7 +96,8 @@ async fn JsonLinesSink::refresh_file(
   self : JsonLinesSink,
 ) -> Unit raise JsonLinesSinkError {
   try {
-    let file = @fs.open(self.path, mode=@fs.ReadOnly)
+    // Open read-write so the durability sync below is permitted on Windows.
+    let file = @fs.open(self.path, mode=@fs.ReadWrite)
     defer file.close()
     let size = file.size()
     if size < self.next_offset {

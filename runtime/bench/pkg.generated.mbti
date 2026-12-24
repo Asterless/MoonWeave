@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/runtime/bench"
 
 import {
@@ -28,7 +28,7 @@ pub fn BenchmarkMetrics::barrier_rounds(Self) -> Int32
 pub fn BenchmarkMetrics::candidate_step(Self) -> Int32
 pub fn BenchmarkMetrics::equal(Self, Self) -> Bool
 pub fn BenchmarkMetrics::events(Self) -> Int32
-pub fn BenchmarkMetrics::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn BenchmarkMetrics::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn BenchmarkMetrics::not_equal(Self, Self) -> Bool
 pub fn BenchmarkMetrics::stable_step(Self) -> Int32
 pub fn BenchmarkMetrics::targeted_messages(Self) -> Int32

@@ -376,7 +376,7 @@ pub extend TaskSetPhase with Debug::{to_repr}
 pub extend TaskSetPhase with Eq::{not_equal, equal}
 
 ///|
-pub extend TaskSetPhase with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend TaskSetPhase with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend TaskSetPhase with ToJson::{to_json}

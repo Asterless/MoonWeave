@@ -389,7 +389,7 @@ test "coordinator rejects progress ahead of the source cursor" {
     )
   catch {
     @protocol.SessionError::Assignment(
-      @protocol.ProtocolError::InvalidOffset(0L)
+      @protocol.ProtocolError::InvalidOffset(0L),
     ) => ()
     _ => fail("expected progress cursor rejection")
   } noraise {

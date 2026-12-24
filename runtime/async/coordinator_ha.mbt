@@ -117,10 +117,10 @@ pub async fn CoordinatorHa::open(
   let ids : Set[String] = Set([])
   let paths : Set[String] = Set([])
   for config in configs {
-    if !ids.add_and_check(config.replica_id) {
+    if !ids.insert_and_check(config.replica_id) {
       raise CoordinatorHaError::DuplicateReplica(config.replica_id)
     }
-    if !paths.add_and_check(config.journal_path) {
+    if !paths.insert_and_check(config.journal_path) {
       raise CoordinatorHaError::DuplicatePath(config.journal_path)
     }
   }

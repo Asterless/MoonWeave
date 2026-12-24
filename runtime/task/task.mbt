@@ -1467,7 +1467,7 @@ fn Task::flush_event_time(
             (lt > rt && lt - rt <= config.join_before_ms())
           ) {
           let pair = (left.id(), right.id())
-          if self.join_emitted.add_and_check(pair) {
+          if self.join_emitted.insert_and_check(pair) {
             outputs.push(
               TaskOutput::Custom(
                 if self.graph_config
@@ -1620,7 +1620,7 @@ pub extend TaskPhase with Debug::{to_repr}
 pub extend TaskPhase with Eq::{not_equal, equal}
 
 ///|
-pub extend TaskPhase with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend TaskPhase with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend TaskPhase with ToJson::{to_json}
@@ -1659,7 +1659,7 @@ pub extend TaskOutput with ToJson::{to_json}
 pub extend TaskOutput with FromJson::{from_json}
 
 ///|
-pub extend TaskOutput with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend TaskOutput with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend TaskProgress with Debug::{to_repr}

@@ -36,9 +36,7 @@ pub fn ExecutionLane::admissions(self : ExecutionLane) -> Int64 {
 pub async fn ExecutionLane::acquire(
   self : ExecutionLane,
 ) -> ExecutionPermit raise FrameIoError {
-  self.mutex.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.mutex.acquire()
   self.admissions += 1L
   { lane: self, held: true, }
 }

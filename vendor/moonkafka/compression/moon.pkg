@@ -3,7 +3,7 @@ import {
 }
 
 options(
-  "native-stub": [ "stub.c", "zstddeclib.c" ],
+  "native-stub": [ "stub.c" ],
   targets: { "ffi.mbt": [ "native" ] },
   link: { "native": { "cc-link-flags": "-lz" } },
 )

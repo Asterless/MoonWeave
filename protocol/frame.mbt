@@ -190,7 +190,7 @@ pub fn Frame::encode(
   }
   let buffer = Buffer()
   buffer.write_uint_be(body.length().reinterpret_as_uint())
-  buffer.write_bytes(body[:])
+  buffer.write_bytesview(body[:])
   buffer.to_bytes()
 }
 

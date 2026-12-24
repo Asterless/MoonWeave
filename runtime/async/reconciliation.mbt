@@ -143,7 +143,7 @@ fn validate_reconciliation_plan(
   partitions.sort_by((left, right) => left.partition.compare(right.partition))
   for partition in partitions {
     validate_reconciliation_partition(partition)
-    if !seen.add_and_check(partition.partition) {
+    if !seen.insert_and_check(partition.partition) {
       raise ReconciliationError::TransactionConflict(
         reconciliation_key(partition.partition.to_string()),
       )
@@ -239,7 +239,7 @@ fn install_reconciliation_entry(
         raise ReconciliationError::UnknownTransaction(key)
       }
       pending.remove(entry.transaction_id)
-      committed.add(entry.transaction_id)
+      committed.insert(entry.transaction_id)
     }
     _ => raise ReconciliationError::Malformed
   }

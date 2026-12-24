@@ -126,9 +126,7 @@ pub async fn DriverCoordinator::shutdown_gracefully(
       }
       if self.store.phase() == JobRunPhase::Running ||
         self.store.phase() == JobRunPhase::Draining {
-        self.command_lock.acquire() catch {
-          error => raise driver_error("lock graceful Driver shutdown", error)
-        }
+        self.command_lock.acquire()
         defer self.command_lock.release()
         if !self.closed && self.store.phase() == JobRunPhase::Running {
           ignore(self.store.drain())
@@ -153,9 +151,7 @@ pub async fn DriverCoordinator::shutdown_gracefully(
             // The normal tick can start the execution while shutdown yields.
             // Own the same lock and recheck before running inline, otherwise
             // two supervisors may claim the same durable JobStore.
-            self.command_lock.acquire() catch {
-              error => raise driver_error("lock graceful execution", error)
-            }
+            self.command_lock.acquire()
             defer self.command_lock.release()
             if self.live_task is None &&
               self.store.phase() == JobRunPhase::Draining {
@@ -322,7 +318,7 @@ fn DriverCoordinator::validate_rescale_workers(
   }
   let seen : Set[String] = Set([])
   for id in workers {
-    if !seen.add_and_check(id) ||
+    if !seen.insert_and_check(id) ||
       !self.data_listener.config.workers.any(slot => slot.worker_id() == id) {
       raise ApiError::InvalidWorkerAssignment(id)
     }
@@ -415,9 +411,7 @@ async fn DriverCoordinator::apply_command(
   self : DriverCoordinator,
   command : JobCommand,
 ) -> JobRunStatus raise ApiError {
-  self.command_lock.acquire() catch {
-    error => raise driver_error("lock Driver command", error)
-  }
+  self.command_lock.acquire()
   defer self.command_lock.release()
   if self.closed {
     raise ApiError::DriverClosed

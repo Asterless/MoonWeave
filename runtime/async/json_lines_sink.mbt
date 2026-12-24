@@ -134,9 +134,7 @@ pub async fn JsonLinesSink::write(
   self : JsonLinesSink,
   record : TaskOutputRecord,
 ) -> Unit raise JsonLinesSinkError {
-  self.write_lock.acquire() catch {
-    error => raise JsonLinesSinkError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.release_write()
   if self.closed {
     raise JsonLinesSinkError::Closed

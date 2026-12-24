@@ -453,7 +453,7 @@ pub fn CoordinatorState::assign_round_robin(
     if worker_id.is_empty() {
       raise CoordinatorError::EmptyWorkerId
     }
-    unique.add(worker_id)
+    unique.insert(worker_id)
   }
   if partition_count > 0 && unique.is_empty() {
     raise CoordinatorError::EmptyWorkerSet

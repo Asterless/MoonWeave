@@ -115,7 +115,7 @@ pub extend KeyedSum with Debug::{to_repr}
 pub extend KeyedSum with Eq::{not_equal, equal}
 
 ///|
-pub extend KeyedSum with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend KeyedSum with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend KeyedSum with Hash::{hash, hash_combine}

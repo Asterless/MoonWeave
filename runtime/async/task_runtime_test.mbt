@@ -433,6 +433,7 @@ async test "worker task restores operator state and replays only the WAL suffix"
       write_frame(connection, duplicate)
       coordinator.accept_frame(read_frame(connection))
       coordinator.accept_frame(read_frame(connection))
+      coordinator.accept_frame(read_frame(connection))
       write_frame(connection, outbound.build(@protocol.FrameKind::Drain, "{}"))
     }
     let connection = @socket.Tcp::connect(second_addr)
@@ -497,6 +498,7 @@ async test "worker task restores operator state and replays only the WAL suffix"
         connection,
         outbound.build(@protocol.FrameKind::EventBatch, batch.to_payload()),
       )
+      coordinator.accept_frame(read_frame(connection))
       coordinator.accept_frame(read_frame(connection))
       coordinator.accept_frame(read_frame(connection))
       write_frame(connection, outbound.build(@protocol.FrameKind::Drain, "{}"))

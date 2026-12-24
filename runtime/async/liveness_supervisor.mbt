@@ -194,9 +194,7 @@ pub async fn run_liveness_watchdog(
   job_store? : JobStore,
 ) -> Unit raise FrameIoError {
   for ;; {
-    @async.sleep(policy.scan_interval_ms()) catch {
-      error => raise FrameIoError::Io(@debug.to_string(error))
-    }
+    @async.sleep(policy.scan_interval_ms())
     let _ = run_liveness_scan(control, store, @async.now(), policy, job_store?)
   }
 }

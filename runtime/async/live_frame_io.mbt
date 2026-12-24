@@ -38,9 +38,7 @@ async fn LiveFrameInbox::poll(
     error => raise FrameIoError::Io(@debug.to_string(error))
   }
   if incoming is None {
-    @async.sleep(timeout_ms) catch {
-      error => raise FrameIoError::Io(@debug.to_string(error))
-    }
+    @async.sleep(timeout_ms)
     incoming = self.queue.try_get() catch {
       error => raise FrameIoError::Io(@debug.to_string(error))
     }

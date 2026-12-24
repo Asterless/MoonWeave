@@ -127,6 +127,8 @@ async test "worker recovers WAL and suppresses a resent batch" {
         coordinator.accept_frame(persisted)
         let applied = read_frame(connection)
         coordinator.accept_frame(applied)
+        let applied_credit = read_frame(connection)
+        coordinator.accept_frame(applied_credit)
         let drain = outbound.build(@protocol.FrameKind::Drain, "{}")
         write_frame(connection, drain)
       }
@@ -179,6 +181,8 @@ async test "worker recovers WAL and suppresses a resent batch" {
         coordinator.accept_frame(duplicate_ack)
         let duplicate_progress = read_frame(connection)
         coordinator.accept_frame(duplicate_progress)
+        let duplicate_credit = read_frame(connection)
+        coordinator.accept_frame(duplicate_credit)
         assert_eq(coordinator.last_persisted_offset(), 0L)
         assert_eq(coordinator.last_applied_offset(), 0L)
         let drain = outbound.build(@protocol.FrameKind::Drain, "{}")

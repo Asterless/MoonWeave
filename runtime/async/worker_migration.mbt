@@ -427,7 +427,7 @@ fn WorkerMigration::validate(
     }
     if delta.target_partition() != identity.partition ||
       delta.target_epoch() != identity.source_epoch ||
-      !ids.add_and_check(delta.delta_id()) {
+      !ids.insert_and_check(delta.delta_id()) {
       raise WorkerMigrationError::CheckpointMismatch
     }
     if index < self.delta_records {
@@ -720,10 +720,12 @@ const MIGRATION_WIRE_HEADER_BYTES : Int32 = 13
 
 ///|
 fn migration_wire_header(length : Int32) -> Bytes {
-  let buffer = Buffer(size_hint=MIGRATION_WIRE_HEADER_BYTES)
-  buffer.write_bytes(MIGRATION_WIRE_MAGIC[:])
+  let buffer = Buffer(capacity=MIGRATION_WIRE_HEADER_BYTES)
+  buffer.write_bytesview(MIGRATION_WIRE_MAGIC[:])
   buffer.write_byte(1)
-  buffer.write_bytes(length.to_int64().reinterpret_as_uint64().to_be_bytes()[:])
+  buffer.write_bytesview(
+    length.to_int64().reinterpret_as_uint64().to_be_bytes()[:],
+  )
   buffer.to_bytes()
 }
 
@@ -1507,19 +1509,9 @@ pub async fn commit_worker_migration(
     (None, None) => ()
     _ => raise WorkerMigrationError::Malformed
   }
-  job.write_lock.acquire() catch {
-    error =>
-      raise WorkerMigrationError::JobStore(
-        JobStoreError::Io(@debug.to_string(error)),
-      )
-  }
+  job.write_lock.acquire()
   defer job.write_lock.release()
-  coordinator.write_lock.acquire() catch {
-    error =>
-      raise WorkerMigrationError::CoordinatorStore(
-        CoordinatorStoreError::Io(@debug.to_string(error)),
-      )
-  }
+  coordinator.write_lock.acquire()
   defer coordinator.write_lock.release()
   let pending = match pending {
     Some(value) => {

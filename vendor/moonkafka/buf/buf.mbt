@@ -248,7 +248,7 @@ pub fn Decoder::read_i64(self : Decoder) -> Int64 raise DecodeError {
   self.need(8)
   let mut v = 0L
   for _ in 0..<8 {
-    v = (v << 8) | Int64::from_int(self.data[self.pos].to_int())
+    v = (v << 8) | self.data[self.pos].to_int().to_int64()
     self.pos += 1
   }
   v
@@ -261,7 +261,7 @@ pub fn Decoder::read_f64(self : Decoder) -> Double raise DecodeError {
   let mut bits = 0UL
   for _ in 0..<8 {
     bits = (bits << 8) |
-      Int64::from_int(self.data[self.pos].to_int()).reinterpret_as_uint64()
+      self.data[self.pos].to_int().to_int64().reinterpret_as_uint64()
     self.pos += 1
   }
   bits.reinterpret_as_double()

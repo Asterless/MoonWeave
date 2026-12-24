@@ -507,9 +507,7 @@ pub async fn SourceLog::replace_snapshot(
   if snapshot.version != 1 {
     raise SourceLogError::UnsupportedVersion(snapshot.version)
   }
-  self.write_lock.acquire() catch {
-    error => raise SourceLogError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let entries : Map[Int32, Array[SourceEntry]] = Map([])
   let locations : Map[@causal.EventId, SourceLocation] = Map([])
@@ -560,7 +558,7 @@ pub async fn SourceLog::replace_snapshot(
   for item in snapshot.offsets {
     if item.partition < 0 ||
       item.next_offset < 0L ||
-      !declared.add_and_check(item.partition) ||
+      !declared.insert_and_check(item.partition) ||
       offsets.get(item.partition) != Some(item.next_offset) {
       raise SourceLogError::Malformed
     }
@@ -707,9 +705,7 @@ pub async fn SourceLog::append(
     _ => ()
   }
   let event = validate_source_event(event)
-  self.write_lock.acquire() catch {
-    error => raise SourceLogError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   if self.retired.any(range => range.contains(event.id())) {
     return self.retention
@@ -772,9 +768,7 @@ pub async fn SourceLog::compact(
   barrier : SourceRetentionBarrier,
 ) -> Unit raise SourceLogError {
   let partition = barrier.partition
-  self.write_lock.acquire() catch {
-    error => raise SourceLogError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let all = self.entries.get(partition).unwrap_or([])
   let expected = self.retention_barrier(partition, barrier.retain_from)

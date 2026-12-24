@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/runtime/async"
 
 import {
@@ -90,6 +90,8 @@ pub async fn serve_echo(@socket.Tcp, maximum_frame_bytes? : Int32) -> Unit raise
 pub fn task_snapshot_digest(@task.TaskSnapshot) -> String
 
 pub async fn validate_migration_target(String, String, String, String, String, Int32, String) -> Unit raise WorkerMigrationError
+
+pub async fn wait_for_peer_close(@socket.Tcp, maximum_frame_bytes? : Int32) -> Unit raise FrameIoError
 
 pub async fn worker_handshake(@socket.Tcp, String, String, String, String, Array[String], maximum_frame_bytes? : Int32, requested_partition? : Int32, auth_token? : String, job_id? : String) -> (@protocol.WorkerSession, @protocol.FrameBuilder) raise FrameIoError
 
@@ -496,7 +498,7 @@ pub fn Checkpoint::applied_offset(Self) -> Int64
 pub fn Checkpoint::delta_wal_offset(Self) -> Int64
 pub fn Checkpoint::epoch(Self) -> Int32
 pub fn Checkpoint::equal(Self, Self) -> Bool
-pub fn Checkpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Checkpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Checkpoint::frontier_digest(Self) -> String
 pub async fn Checkpoint::load(String) -> Self? raise CheckpointError
 pub fn Checkpoint::new(Int32, Int32, Int64, Int64, Int64, String, delta_wal_offset? : Int64, state_schema~ : String, operator_state? : @json.Json, watermark? : Int64) -> Self raise CheckpointError
@@ -541,7 +543,7 @@ pub fn CoordinatorHa::statuses(Self) -> Array[CoordinatorReplicaStatus]
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type CoordinatorHaAck
 pub fn CoordinatorHaAck::equal(Self, Self) -> Bool
-pub fn CoordinatorHaAck::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaAck::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorHaAck::not_equal(Self, Self) -> Bool
 pub fn CoordinatorHaAck::to_json(Self) -> @json.Json
 pub fn CoordinatorHaAck::to_repr(Self) -> @debug.Repr
@@ -549,7 +551,7 @@ pub fn CoordinatorHaAck::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type CoordinatorHaCommand
 pub fn CoordinatorHaCommand::equal(Self, Self) -> Bool
-pub fn CoordinatorHaCommand::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaCommand::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorHaCommand::not_equal(Self, Self) -> Bool
 pub fn CoordinatorHaCommand::to_json(Self) -> @json.Json
 pub fn CoordinatorHaCommand::to_repr(Self) -> @debug.Repr
@@ -557,7 +559,7 @@ pub fn CoordinatorHaCommand::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type CoordinatorHaHeartbeat
 pub fn CoordinatorHaHeartbeat::equal(Self, Self) -> Bool
-pub fn CoordinatorHaHeartbeat::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaHeartbeat::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorHaHeartbeat::not_equal(Self, Self) -> Bool
 pub fn CoordinatorHaHeartbeat::to_json(Self) -> @json.Json
 pub fn CoordinatorHaHeartbeat::to_repr(Self) -> @debug.Repr
@@ -596,7 +598,7 @@ pub(all) struct CoordinatorHaNodeConfig {
 pub fn CoordinatorHaNodeConfig::cluster_id(Self) -> String
 pub fn CoordinatorHaNodeConfig::coordinator_id(Self) -> String
 pub fn CoordinatorHaNodeConfig::equal(Self, Self) -> Bool
-pub fn CoordinatorHaNodeConfig::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaNodeConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorHaNodeConfig::lease_ms(Self) -> Int64
 pub fn CoordinatorHaNodeConfig::new(String, String, String, ArrayView[String], String, lease_ms? : Int64, maximum_bytes? : Int64) -> Self raise CoordinatorHaNodeError
 pub fn CoordinatorHaNodeConfig::node_id(Self) -> String
@@ -614,7 +616,7 @@ pub(all) struct CoordinatorHaStateBundle {
   source : @json.Json
 }
 pub fn CoordinatorHaStateBundle::equal(Self, Self) -> Bool
-pub fn CoordinatorHaStateBundle::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaStateBundle::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorHaStateBundle::not_equal(Self, Self) -> Bool
 pub fn CoordinatorHaStateBundle::to_json(Self) -> @json.Json
 pub fn CoordinatorHaStateBundle::to_repr(Self) -> @debug.Repr
@@ -622,7 +624,7 @@ pub fn CoordinatorHaStateBundle::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type CoordinatorHaTerm
 pub fn CoordinatorHaTerm::equal(Self, Self) -> Bool
-pub fn CoordinatorHaTerm::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorHaTerm::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorHaTerm::not_equal(Self, Self) -> Bool
 pub fn CoordinatorHaTerm::to_json(Self) -> @json.Json
 pub fn CoordinatorHaTerm::to_repr(Self) -> @debug.Repr
@@ -630,7 +632,7 @@ pub fn CoordinatorHaTerm::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type CoordinatorJournalEntry
 pub fn CoordinatorJournalEntry::equal(Self, Self) -> Bool
-pub fn CoordinatorJournalEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorJournalEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorJournalEntry::not_equal(Self, Self) -> Bool
 pub fn CoordinatorJournalEntry::to_json(Self) -> @json.Json
 pub fn CoordinatorJournalEntry::to_repr(Self) -> @debug.Repr
@@ -638,7 +640,7 @@ pub fn CoordinatorJournalEntry::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type CoordinatorJournalGenerationMarker
 pub fn CoordinatorJournalGenerationMarker::equal(Self, Self) -> Bool
-pub fn CoordinatorJournalGenerationMarker::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorJournalGenerationMarker::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorJournalGenerationMarker::not_equal(Self, Self) -> Bool
 pub fn CoordinatorJournalGenerationMarker::to_json(Self) -> @json.Json
 pub fn CoordinatorJournalGenerationMarker::to_repr(Self) -> @debug.Repr
@@ -717,7 +719,7 @@ pub fn CoordinatorStore::snapshot(Self) -> @control.CoordinatorSnapshot
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type CoordinatorStoreCheckpoint
 pub fn CoordinatorStoreCheckpoint::equal(Self, Self) -> Bool
-pub fn CoordinatorStoreCheckpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorStoreCheckpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorStoreCheckpoint::not_equal(Self, Self) -> Bool
 pub fn CoordinatorStoreCheckpoint::to_json(Self) -> @json.Json
 pub fn CoordinatorStoreCheckpoint::to_repr(Self) -> @debug.Repr
@@ -725,7 +727,7 @@ pub fn CoordinatorStoreCheckpoint::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type DeltaOrderWalRecord
 pub fn DeltaOrderWalRecord::equal(Self, Self) -> Bool
-pub fn DeltaOrderWalRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DeltaOrderWalRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DeltaOrderWalRecord::not_equal(Self, Self) -> Bool
 pub fn DeltaOrderWalRecord::to_json(Self) -> @json.Json
 pub fn DeltaOrderWalRecord::to_repr(Self) -> @debug.Repr
@@ -733,7 +735,7 @@ pub fn DeltaOrderWalRecord::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type DeltaWalRecord
 pub fn DeltaWalRecord::equal(Self, Self) -> Bool
-pub fn DeltaWalRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DeltaWalRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DeltaWalRecord::not_equal(Self, Self) -> Bool
 pub fn DeltaWalRecord::to_json(Self) -> @json.Json
 pub fn DeltaWalRecord::to_repr(Self) -> @debug.Repr
@@ -778,14 +780,14 @@ pub async fn DurableExchangeOutbox::try_push(Self, @protocol.DeltaBatch) -> Bool
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type DurableOutboxEntry
 pub fn DurableOutboxEntry::equal(Self, Self) -> Bool
-pub fn DurableOutboxEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DurableOutboxEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DurableOutboxEntry::not_equal(Self, Self) -> Bool
 pub fn DurableOutboxEntry::to_json(Self) -> @json.Json
 pub fn DurableOutboxEntry::to_repr(Self) -> @debug.Repr
 
 #derive(@json.FromJson, @json.ToJson)
 type EmbeddedDeltaRecord
-pub fn EmbeddedDeltaRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EmbeddedDeltaRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn EmbeddedDeltaRecord::to_json(Self) -> @json.Json
 
 pub struct ExchangeOutbox {
@@ -863,7 +865,7 @@ pub(all) struct InputWatermark {
   last_activity : Int64
 }
 pub fn InputWatermark::equal(Self, Self) -> Bool
-pub fn InputWatermark::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn InputWatermark::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn InputWatermark::not_equal(Self, Self) -> Bool
 pub fn InputWatermark::to_json(Self) -> @json.Json
 pub fn InputWatermark::to_repr(Self) -> @debug.Repr
@@ -871,7 +873,7 @@ pub fn InputWatermark::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JobExecutionPlan
 pub fn JobExecutionPlan::equal(Self, Self) -> Bool
-pub fn JobExecutionPlan::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobExecutionPlan::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobExecutionPlan::not_equal(Self, Self) -> Bool
 pub fn JobExecutionPlan::to_json(Self) -> @json.Json
 pub fn JobExecutionPlan::to_repr(Self) -> @debug.Repr
@@ -879,7 +881,7 @@ pub fn JobExecutionPlan::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JobJournalEntry
 pub fn JobJournalEntry::equal(Self, Self) -> Bool
-pub fn JobJournalEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobJournalEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobJournalEntry::not_equal(Self, Self) -> Bool
 pub fn JobJournalEntry::to_json(Self) -> @json.Json
 pub fn JobJournalEntry::to_repr(Self) -> @debug.Repr
@@ -887,7 +889,7 @@ pub fn JobJournalEntry::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JobJournalGenerationMarker
 pub fn JobJournalGenerationMarker::equal(Self, Self) -> Bool
-pub fn JobJournalGenerationMarker::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobJournalGenerationMarker::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobJournalGenerationMarker::not_equal(Self, Self) -> Bool
 pub fn JobJournalGenerationMarker::to_json(Self) -> @json.Json
 pub fn JobJournalGenerationMarker::to_repr(Self) -> @debug.Repr
@@ -906,7 +908,7 @@ pub(all) struct JobOutputCertificate {
 }
 pub fn JobOutputCertificate::digest(Self) -> String
 pub fn JobOutputCertificate::equal(Self, Self) -> Bool
-pub fn JobOutputCertificate::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputCertificate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobOutputCertificate::frontier_digest(Self) -> String
 pub fn JobOutputCertificate::job_id(Self) -> String
 pub fn JobOutputCertificate::new(String, String, String, String, String, String, String, String, @json.Json) -> Self raise JobOutputManifestError
@@ -935,7 +937,7 @@ pub fn JobOutputConsumerSummary::checkpoint_path(Self) -> String
 pub fn JobOutputConsumerSummary::consumer_id(Self) -> String
 pub fn JobOutputConsumerSummary::epoch(Self) -> Int32
 pub fn JobOutputConsumerSummary::equal(Self, Self) -> Bool
-pub fn JobOutputConsumerSummary::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputConsumerSummary::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobOutputConsumerSummary::not_equal(Self, Self) -> Bool
 pub fn JobOutputConsumerSummary::partition(Self) -> Int32
 pub fn JobOutputConsumerSummary::task_id(Self) -> String
@@ -986,7 +988,7 @@ pub fn JobOutputManifest::verify_certificate(Self, JobOutputCertificate) -> Bool
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JobOutputManifestEntry
 pub fn JobOutputManifestEntry::equal(Self, Self) -> Bool
-pub fn JobOutputManifestEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputManifestEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobOutputManifestEntry::not_equal(Self, Self) -> Bool
 pub fn JobOutputManifestEntry::to_json(Self) -> @json.Json
 pub fn JobOutputManifestEntry::to_repr(Self) -> @debug.Repr
@@ -1006,7 +1008,7 @@ pub fn JobOutputManifestSnapshot::certificate(Self) -> JobOutputCertificate?
 pub fn JobOutputManifestSnapshot::consumers(Self) -> ArrayView[JobOutputConsumerSummary]
 pub fn JobOutputManifestSnapshot::equal(Self, Self) -> Bool
 pub fn JobOutputManifestSnapshot::final_digest(Self) -> String
-pub fn JobOutputManifestSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputManifestSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobOutputManifestSnapshot::job_id(Self) -> String
 pub fn JobOutputManifestSnapshot::not_equal(Self, Self) -> Bool
 pub fn JobOutputManifestSnapshot::operator_id(Self) -> String
@@ -1035,7 +1037,7 @@ pub fn JobOutputPartitionSummary::applied_offset(Self) -> Int64
 pub fn JobOutputPartitionSummary::complete(Self) -> Bool
 pub fn JobOutputPartitionSummary::epoch(Self) -> Int32
 pub fn JobOutputPartitionSummary::equal(Self, Self) -> Bool
-pub fn JobOutputPartitionSummary::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputPartitionSummary::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobOutputPartitionSummary::frontier_digest(Self) -> String
 pub fn JobOutputPartitionSummary::not_equal(Self, Self) -> Bool
 pub fn JobOutputPartitionSummary::output_count(Self) -> Int64
@@ -1056,7 +1058,7 @@ pub(all) enum JobOutputQuery {
   SecurityAlert(String)
 }
 pub fn JobOutputQuery::equal(Self, Self) -> Bool
-pub fn JobOutputQuery::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputQuery::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobOutputQuery::not_equal(Self, Self) -> Bool
 pub fn JobOutputQuery::to_json(Self) -> @json.Json
 pub fn JobOutputQuery::to_repr(Self) -> @debug.Repr
@@ -1069,7 +1071,7 @@ pub(all) struct JobOutputTaskProof {
   outputs : Array[TaskOutputRecord]
 }
 pub fn JobOutputTaskProof::equal(Self, Self) -> Bool
-pub fn JobOutputTaskProof::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobOutputTaskProof::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobOutputTaskProof::new(Int32, String, @task.TaskSnapshot, ArrayView[TaskOutputRecord]) -> Self
 pub fn JobOutputTaskProof::not_equal(Self, Self) -> Bool
 pub fn JobOutputTaskProof::outputs(Self) -> ArrayView[TaskOutputRecord]
@@ -1126,7 +1128,7 @@ pub(all) struct JobStoreAuthoritySnapshot {
   work_plans : Array[@json.Json]
 }
 pub fn JobStoreAuthoritySnapshot::equal(Self, Self) -> Bool
-pub fn JobStoreAuthoritySnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobStoreAuthoritySnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobStoreAuthoritySnapshot::not_equal(Self, Self) -> Bool
 pub fn JobStoreAuthoritySnapshot::to_json(Self) -> @json.Json
 pub fn JobStoreAuthoritySnapshot::to_repr(Self) -> @debug.Repr
@@ -1134,7 +1136,7 @@ pub fn JobStoreAuthoritySnapshot::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JobStoreCheckpoint
 pub fn JobStoreCheckpoint::equal(Self, Self) -> Bool
-pub fn JobStoreCheckpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobStoreCheckpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobStoreCheckpoint::not_equal(Self, Self) -> Bool
 pub fn JobStoreCheckpoint::to_json(Self) -> @json.Json
 pub fn JobStoreCheckpoint::to_repr(Self) -> @debug.Repr
@@ -1175,7 +1177,7 @@ pub(all) struct LiveJobAuthoritySnapshot {
   retirement_acks : Array[(Int32, String)]
 }
 pub fn LiveJobAuthoritySnapshot::equal(Self, Self) -> Bool
-pub fn LiveJobAuthoritySnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn LiveJobAuthoritySnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn LiveJobAuthoritySnapshot::not_equal(Self, Self) -> Bool
 pub fn LiveJobAuthoritySnapshot::to_json(Self) -> @json.Json
 pub fn LiveJobAuthoritySnapshot::to_repr(Self) -> @debug.Repr
@@ -1230,7 +1232,7 @@ pub async fn NetworkHaClient::read(Self) -> @json.Json? raise NetworkHaError
 #derive(Eq, @json.FromJson, @json.ToJson)
 type NetworkHaCommand
 pub fn NetworkHaCommand::equal(Self, Self) -> Bool
-pub fn NetworkHaCommand::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaCommand::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaCommand::not_equal(Self, Self) -> Bool
 pub fn NetworkHaCommand::to_json(Self) -> @json.Json
 
@@ -1249,7 +1251,7 @@ pub fn NetworkHaConfig::bind(Self) -> NetworkHaEndpoint
 pub fn NetworkHaConfig::cluster_id(Self) -> String
 pub fn NetworkHaConfig::coordinator_id(Self) -> String
 pub fn NetworkHaConfig::equal(Self, Self) -> Bool
-pub fn NetworkHaConfig::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaConfig::lease_ms(Self) -> Int64
 pub fn NetworkHaConfig::new(String, String, String, NetworkHaEndpoint, ArrayView[NetworkHaPeer], String, lease_ms? : Int64, maximum_bytes? : Int64) -> Self raise NetworkHaError
 pub fn NetworkHaConfig::node_id(Self) -> String
@@ -1265,7 +1267,7 @@ pub(all) struct NetworkHaEndpoint {
   port : Int32
 }
 pub fn NetworkHaEndpoint::equal(Self, Self) -> Bool
-pub fn NetworkHaEndpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaEndpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaEndpoint::host(Self) -> String
 pub fn NetworkHaEndpoint::new(String, Int32) -> Self raise NetworkHaError
 pub fn NetworkHaEndpoint::not_equal(Self, Self) -> Bool
@@ -1276,7 +1278,7 @@ pub fn NetworkHaEndpoint::to_repr(Self) -> @debug.Repr
 #derive(Eq, @json.FromJson, @json.ToJson)
 type NetworkHaMeta
 pub fn NetworkHaMeta::equal(Self, Self) -> Bool
-pub fn NetworkHaMeta::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaMeta::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaMeta::not_equal(Self, Self) -> Bool
 pub fn NetworkHaMeta::to_json(Self) -> @json.Json
 
@@ -1314,7 +1316,7 @@ pub(all) struct NetworkHaPeer {
 }
 pub fn NetworkHaPeer::endpoint(Self) -> NetworkHaEndpoint
 pub fn NetworkHaPeer::equal(Self, Self) -> Bool
-pub fn NetworkHaPeer::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaPeer::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaPeer::new(String, NetworkHaEndpoint, String) -> Self raise NetworkHaError
 pub fn NetworkHaPeer::node_id(Self) -> String
 pub fn NetworkHaPeer::not_equal(Self, Self) -> Bool
@@ -1325,14 +1327,14 @@ pub fn NetworkHaPeer::to_repr(Self) -> @debug.Repr
 #derive(Eq, @json.FromJson, @json.ToJson)
 type NetworkHaReply
 pub fn NetworkHaReply::equal(Self, Self) -> Bool
-pub fn NetworkHaReply::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaReply::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaReply::not_equal(Self, Self) -> Bool
 pub fn NetworkHaReply::to_json(Self) -> @json.Json
 
 #derive(Eq, @json.FromJson, @json.ToJson)
 type NetworkHaRequest
 pub fn NetworkHaRequest::equal(Self, Self) -> Bool
-pub fn NetworkHaRequest::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaRequest::not_equal(Self, Self) -> Bool
 pub fn NetworkHaRequest::to_json(Self) -> @json.Json
 
@@ -1348,7 +1350,7 @@ pub(all) struct NetworkHaStatus {
 pub fn NetworkHaStatus::available_peers(Self) -> Int32
 pub fn NetworkHaStatus::commit_index(Self) -> Int64
 pub fn NetworkHaStatus::equal(Self, Self) -> Bool
-pub fn NetworkHaStatus::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn NetworkHaStatus::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NetworkHaStatus::leader(Self) -> String
 pub fn NetworkHaStatus::node_id(Self) -> String
 pub fn NetworkHaStatus::not_equal(Self, Self) -> Bool
@@ -1360,7 +1362,7 @@ pub fn NetworkHaStatus::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type OutputConsumerEntry
 pub fn OutputConsumerEntry::equal(Self, Self) -> Bool
-pub fn OutputConsumerEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn OutputConsumerEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn OutputConsumerEntry::not_equal(Self, Self) -> Bool
 pub fn OutputConsumerEntry::to_json(Self) -> @json.Json
 pub fn OutputConsumerEntry::to_repr(Self) -> @debug.Repr
@@ -1368,7 +1370,7 @@ pub fn OutputConsumerEntry::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type OutputRetentionMarker
 pub fn OutputRetentionMarker::equal(Self, Self) -> Bool
-pub fn OutputRetentionMarker::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn OutputRetentionMarker::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn OutputRetentionMarker::not_equal(Self, Self) -> Bool
 pub fn OutputRetentionMarker::to_json(Self) -> @json.Json
 pub fn OutputRetentionMarker::to_repr(Self) -> @debug.Repr
@@ -1388,7 +1390,7 @@ pub fn OutputTaskIdentity::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type ReconciliationEntry
 pub fn ReconciliationEntry::equal(Self, Self) -> Bool
-pub fn ReconciliationEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ReconciliationEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ReconciliationEntry::not_equal(Self, Self) -> Bool
 pub fn ReconciliationEntry::to_json(Self) -> @json.Json
 pub fn ReconciliationEntry::to_repr(Self) -> @debug.Repr
@@ -1396,7 +1398,7 @@ pub fn ReconciliationEntry::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type ReconciliationPartition
 pub fn ReconciliationPartition::equal(Self, Self) -> Bool
-pub fn ReconciliationPartition::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ReconciliationPartition::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ReconciliationPartition::not_equal(Self, Self) -> Bool
 pub fn ReconciliationPartition::to_json(Self) -> @json.Json
 pub fn ReconciliationPartition::to_repr(Self) -> @debug.Repr
@@ -1404,7 +1406,7 @@ pub fn ReconciliationPartition::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type ReconciliationPlan
 pub fn ReconciliationPlan::equal(Self, Self) -> Bool
-pub fn ReconciliationPlan::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ReconciliationPlan::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ReconciliationPlan::not_equal(Self, Self) -> Bool
 pub fn ReconciliationPlan::to_json(Self) -> @json.Json
 pub fn ReconciliationPlan::to_repr(Self) -> @debug.Repr
@@ -1492,14 +1494,14 @@ pub fn SourceBackedJob::set_authority_barrier(Self, async () -> Unit raise Frame
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type SourceEntry
 pub fn SourceEntry::equal(Self, Self) -> Bool
-pub fn SourceEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceEntry::not_equal(Self, Self) -> Bool
 pub fn SourceEntry::to_json(Self) -> @json.Json
 pub fn SourceEntry::to_repr(Self) -> @debug.Repr
 
 #derive(@json.FromJson, @json.ToJson)
 type SourceIdentityRetirement
-pub fn SourceIdentityRetirement::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceIdentityRetirement::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceIdentityRetirement::to_json(Self) -> @json.Json
 
 type SourceLocation
@@ -1533,7 +1535,7 @@ pub(all) struct SourceLogEntrySnapshot {
   event : @protocol.EventRecord
 }
 pub fn SourceLogEntrySnapshot::equal(Self, Self) -> Bool
-pub fn SourceLogEntrySnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceLogEntrySnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceLogEntrySnapshot::not_equal(Self, Self) -> Bool
 pub fn SourceLogEntrySnapshot::to_json(Self) -> @json.Json
 pub fn SourceLogEntrySnapshot::to_repr(Self) -> @debug.Repr
@@ -1544,7 +1546,7 @@ pub(all) struct SourceLogOffsetSnapshot {
   next_offset : Int64
 }
 pub fn SourceLogOffsetSnapshot::equal(Self, Self) -> Bool
-pub fn SourceLogOffsetSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceLogOffsetSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceLogOffsetSnapshot::not_equal(Self, Self) -> Bool
 pub fn SourceLogOffsetSnapshot::to_json(Self) -> @json.Json
 pub fn SourceLogOffsetSnapshot::to_repr(Self) -> @debug.Repr
@@ -1559,7 +1561,7 @@ pub(all) struct SourceLogRetentionSnapshot {
   event_hash : UInt64
 }
 pub fn SourceLogRetentionSnapshot::equal(Self, Self) -> Bool
-pub fn SourceLogRetentionSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceLogRetentionSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceLogRetentionSnapshot::not_equal(Self, Self) -> Bool
 pub fn SourceLogRetentionSnapshot::to_json(Self) -> @json.Json
 pub fn SourceLogRetentionSnapshot::to_repr(Self) -> @debug.Repr
@@ -1573,7 +1575,7 @@ pub(all) struct SourceLogSnapshot {
   retired : Array[@causal.EventRange]
 }
 pub fn SourceLogSnapshot::equal(Self, Self) -> Bool
-pub fn SourceLogSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceLogSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceLogSnapshot::not_equal(Self, Self) -> Bool
 pub fn SourceLogSnapshot::to_json(Self) -> @json.Json
 pub fn SourceLogSnapshot::to_repr(Self) -> @debug.Repr
@@ -1592,7 +1594,7 @@ pub fn SourceRetentionBarrier::equal(Self, Self) -> Bool
 pub fn SourceRetentionBarrier::event_count(Self) -> Int32
 pub fn SourceRetentionBarrier::event_digest(Self) -> String
 pub fn SourceRetentionBarrier::event_hash(Self) -> UInt64
-pub fn SourceRetentionBarrier::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceRetentionBarrier::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceRetentionBarrier::new(Int32, Int64, Int64, Int32, String, UInt64) -> Self raise SourceLogError
 pub fn SourceRetentionBarrier::not_equal(Self, Self) -> Bool
 pub fn SourceRetentionBarrier::partition(Self) -> Int32
@@ -1603,7 +1605,7 @@ pub fn SourceRetentionBarrier::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type SourceRetentionMarker
 pub fn SourceRetentionMarker::equal(Self, Self) -> Bool
-pub fn SourceRetentionMarker::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceRetentionMarker::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceRetentionMarker::not_equal(Self, Self) -> Bool
 pub fn SourceRetentionMarker::to_json(Self) -> @json.Json
 pub fn SourceRetentionMarker::to_repr(Self) -> @debug.Repr
@@ -1615,7 +1617,7 @@ pub(all) struct SourceWatermarkSnapshot {
   idle_timeout_ms : Int64
 }
 pub fn SourceWatermarkSnapshot::equal(Self, Self) -> Bool
-pub fn SourceWatermarkSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SourceWatermarkSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceWatermarkSnapshot::not_equal(Self, Self) -> Bool
 pub fn SourceWatermarkSnapshot::to_json(Self) -> @json.Json
 pub fn SourceWatermarkSnapshot::to_repr(Self) -> @debug.Repr
@@ -1740,7 +1742,7 @@ pub(all) struct TaskOutputRecord {
 }
 pub fn TaskOutputRecord::epoch(Self) -> Int32
 pub fn TaskOutputRecord::equal(Self, Self) -> Bool
-pub fn TaskOutputRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn TaskOutputRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn TaskOutputRecord::idempotency_key(Self) -> String
 pub fn TaskOutputRecord::not_equal(Self, Self) -> Bool
 pub fn TaskOutputRecord::output(Self) -> @task.TaskOutput
@@ -1841,7 +1843,7 @@ pub fn WalStats::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type WatermarkWalRecord
 pub fn WatermarkWalRecord::equal(Self, Self) -> Bool
-pub fn WatermarkWalRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WatermarkWalRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WatermarkWalRecord::not_equal(Self, Self) -> Bool
 pub fn WatermarkWalRecord::to_json(Self) -> @json.Json
 pub fn WatermarkWalRecord::to_repr(Self) -> @debug.Repr
@@ -1849,7 +1851,7 @@ pub fn WatermarkWalRecord::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type WorkerJournalCheckpoint
 pub fn WorkerJournalCheckpoint::equal(Self, Self) -> Bool
-pub fn WorkerJournalCheckpoint::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerJournalCheckpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerJournalCheckpoint::not_equal(Self, Self) -> Bool
 pub fn WorkerJournalCheckpoint::to_json(Self) -> @json.Json
 pub fn WorkerJournalCheckpoint::to_repr(Self) -> @debug.Repr
@@ -1872,7 +1874,7 @@ pub async fn WorkerMigration::capture(WorkerMigrationIdentity, WorkerStoragePath
 pub fn WorkerMigration::digest(Self) -> String
 pub fn WorkerMigration::equal(Self, Self) -> Bool
 pub fn WorkerMigration::from_bytes(Bytes) -> Self raise WorkerMigrationError
-pub fn WorkerMigration::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerMigration::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerMigration::identity(Self) -> WorkerMigrationIdentity
 pub async fn WorkerMigration::install(Self, WorkerMigrationIdentity, WorkerStoragePaths) -> Unit raise WorkerMigrationError
 pub async fn WorkerMigration::load(String, maximum_bundle_bytes? : Int32) -> Self raise WorkerMigrationError
@@ -1890,7 +1892,7 @@ pub fn WorkerMigration::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type WorkerMigrationCursorEntry
 pub fn WorkerMigrationCursorEntry::equal(Self, Self) -> Bool
-pub fn WorkerMigrationCursorEntry::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerMigrationCursorEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerMigrationCursorEntry::not_equal(Self, Self) -> Bool
 pub fn WorkerMigrationCursorEntry::to_json(Self) -> @json.Json
 pub fn WorkerMigrationCursorEntry::to_repr(Self) -> @debug.Repr
@@ -1912,7 +1914,7 @@ pub(all) struct WorkerMigrationIdentity {
 pub fn WorkerMigrationIdentity::cluster_id(Self) -> String
 pub fn WorkerMigrationIdentity::coordinator_id(Self) -> String
 pub fn WorkerMigrationIdentity::equal(Self, Self) -> Bool
-pub fn WorkerMigrationIdentity::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerMigrationIdentity::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerMigrationIdentity::job_id(Self) -> String
 pub fn WorkerMigrationIdentity::new(String, String, String, Int32, Int64, String, String, Int32, String, String, Int32) -> Self raise WorkerMigrationError
 pub fn WorkerMigrationIdentity::not_equal(Self, Self) -> Bool
@@ -1930,7 +1932,7 @@ pub fn WorkerMigrationIdentity::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type WorkerMigrationInstallation
 pub fn WorkerMigrationInstallation::equal(Self, Self) -> Bool
-pub fn WorkerMigrationInstallation::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerMigrationInstallation::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerMigrationInstallation::not_equal(Self, Self) -> Bool
 pub fn WorkerMigrationInstallation::to_json(Self) -> @json.Json
 pub fn WorkerMigrationInstallation::to_repr(Self) -> @debug.Repr
@@ -1938,7 +1940,7 @@ pub fn WorkerMigrationInstallation::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type WorkerRecoveryIntent
 pub fn WorkerRecoveryIntent::equal(Self, Self) -> Bool
-pub fn WorkerRecoveryIntent::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerRecoveryIntent::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerRecoveryIntent::not_equal(Self, Self) -> Bool
 pub fn WorkerRecoveryIntent::to_json(Self) -> @json.Json
 pub fn WorkerRecoveryIntent::to_repr(Self) -> @debug.Repr
@@ -1970,7 +1972,7 @@ pub(all) struct WorkerStoragePaths {
 pub fn WorkerStoragePaths::checkpoint_path(Self) -> String
 pub fn WorkerStoragePaths::delta_wal_path(Self) -> String?
 pub fn WorkerStoragePaths::equal(Self, Self) -> Bool
-pub fn WorkerStoragePaths::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerStoragePaths::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerStoragePaths::new(String, String, String?, String?) -> Self raise WorkerMigrationError
 pub fn WorkerStoragePaths::not_equal(Self, Self) -> Bool
 pub fn WorkerStoragePaths::output_log_path(Self) -> String?
@@ -2045,7 +2047,7 @@ pub fn WorkerTaskWork::task_id(Self) -> String
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type WorkerWalRecord
 pub fn WorkerWalRecord::equal(Self, Self) -> Bool
-pub fn WorkerWalRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerWalRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerWalRecord::not_equal(Self, Self) -> Bool
 pub fn WorkerWalRecord::to_json(Self) -> @json.Json
 pub fn WorkerWalRecord::to_repr(Self) -> @debug.Repr

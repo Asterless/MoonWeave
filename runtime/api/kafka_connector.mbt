@@ -737,9 +737,7 @@ pub async fn KafkaSource::poll(
       } else {
         10
       }
-      @async_runtime.sleep(delay_ms) catch {
-        error => raise kafka_source_error("wait for assignment", error)
-      }
+      @async_runtime.sleep(delay_ms)
       self.sync_group_assignments() catch {
         error => raise kafka_source_error("sync assignments", error)
       }
@@ -769,11 +767,11 @@ pub async fn KafkaSource::poll(
   }
   let active_partitions : Set[Int32] = Set([])
   if self.partition >= 0 {
-    active_partitions.add(self.partition)
+    active_partitions.insert(self.partition)
   } else {
     for pair in self.consumer.assignment() {
       if pair.0 == self.topic {
-        active_partitions.add(pair.1)
+        active_partitions.insert(pair.1)
       }
     }
   }
@@ -895,7 +893,7 @@ pub async fn KafkaSource::commit_offsets(
   let current : Set[Int32] = Set([])
   for pair in self.consumer.assignment() {
     if pair.0 == self.topic {
-      current.add(pair.1)
+      current.insert(pair.1)
     }
   }
   guard self.pending_partitions is Some(pending) else {

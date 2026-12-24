@@ -439,7 +439,7 @@ fn verify_job_output_task_proof(
   if partition < 0 || partition >= manifest.partition_count {
     raise JobOutputManifestError::InvalidPartition(partition)
   }
-  if !seen.add_and_check(partition) {
+  if !seen.insert_and_check(partition) {
     raise JobOutputManifestError::DuplicatePartition(partition)
   }
   guard manifest.partitions.get(partition) is Some(summary) else {
@@ -1330,10 +1330,7 @@ pub async fn JobOutputManifest::record_partition(
     complete,
     applied_offset~,
   )
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.append_entry(JobOutputManifestEntry::{
     ..empty_manifest_entry(
@@ -1430,10 +1427,7 @@ pub async fn JobOutputManifest::record_partition_summary(
     retained_from,
   }
   validate_partition_summary(value, self.partition_count)
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.append_entry(JobOutputManifestEntry::{
     ..empty_manifest_entry(
@@ -1479,10 +1473,7 @@ pub async fn JobOutputManifest::sync_consumer(
     checkpoint_path: consumer.checkpoint_path(),
     acked_sequence: consumer.next_sequence() - 1L,
   }
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.append_entry(JobOutputManifestEntry::{
     ..empty_manifest_entry(
@@ -1509,10 +1500,7 @@ pub async fn JobOutputManifest::seal_partition_for_retention(
   if partition < 0 || partition >= self.partition_count {
     raise JobOutputManifestError::InvalidPartition(partition)
   }
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   guard self.partitions.get(partition) is Some(summary) else {
     raise JobOutputManifestError::MissingSummary(partition)
@@ -1602,10 +1590,7 @@ async fn JobOutputManifest::append_certificate(
     certificate.task_state_digest != self.task_state_digest() {
     raise JobOutputManifestError::DigestMismatch
   }
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   match self.certificate {
     Some(previous) if previous != certificate =>

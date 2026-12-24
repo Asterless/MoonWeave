@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/operator/reachability"
 
 import {
@@ -51,14 +51,14 @@ pub(all) struct CoordinationObligation {
 }
 pub fn CoordinationObligation::compare(Self, Self) -> Int32
 pub fn CoordinationObligation::equal(Self, Self) -> Bool
+pub fn CoordinationObligation::ge(Self, Self) -> Bool
+pub fn CoordinationObligation::gt(Self, Self) -> Bool
 pub fn CoordinationObligation::hash(Self) -> Int32
 pub fn CoordinationObligation::hash_combine(Self, Hasher) -> Unit
+pub fn CoordinationObligation::le(Self, Self) -> Bool
+pub fn CoordinationObligation::lt(Self, Self) -> Bool
 pub fn CoordinationObligation::new(String, Int32, String) -> Self
 pub fn CoordinationObligation::not_equal(Self, Self) -> Bool
-pub fn CoordinationObligation::op_ge(Self, Self) -> Bool
-pub fn CoordinationObligation::op_gt(Self, Self) -> Bool
-pub fn CoordinationObligation::op_le(Self, Self) -> Bool
-pub fn CoordinationObligation::op_lt(Self, Self) -> Bool
 pub fn CoordinationObligation::partition(Self) -> Int32
 pub fn CoordinationObligation::query_id(Self) -> String
 pub fn CoordinationObligation::reason(Self) -> String
@@ -72,14 +72,14 @@ pub struct Edge {
 pub fn Edge::compare(Self, Self) -> Int32
 pub fn Edge::equal(Self, Self) -> Bool
 pub fn Edge::from_json(@json.Json) -> Self raise ReachabilityError
+pub fn Edge::ge(Self, Self) -> Bool
+pub fn Edge::gt(Self, Self) -> Bool
 pub fn Edge::hash(Self) -> Int32
 pub fn Edge::hash_combine(Self, Hasher) -> Unit
+pub fn Edge::le(Self, Self) -> Bool
+pub fn Edge::lt(Self, Self) -> Bool
 pub fn Edge::new(String, String) -> Self raise ReachabilityError
 pub fn Edge::not_equal(Self, Self) -> Bool
-pub fn Edge::op_ge(Self, Self) -> Bool
-pub fn Edge::op_gt(Self, Self) -> Bool
-pub fn Edge::op_le(Self, Self) -> Bool
-pub fn Edge::op_lt(Self, Self) -> Bool
 pub fn Edge::source(Self) -> String
 pub fn Edge::target(Self) -> String
 pub fn Edge::to_json(Self) -> @json.Json
@@ -91,7 +91,7 @@ pub(all) struct EdgePayload {
   target : String
 }
 pub fn EdgePayload::equal(Self, Self) -> Bool
-pub fn EdgePayload::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EdgePayload::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn EdgePayload::new(String, String) -> Self
 pub fn EdgePayload::not_equal(Self, Self) -> Bool
 pub fn EdgePayload::source(Self) -> String
@@ -131,7 +131,7 @@ pub(all) struct EngineSnapshot {
   query : QuerySnapshot?
 }
 pub fn EngineSnapshot::equal(Self, Self) -> Bool
-pub fn EngineSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EngineSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn EngineSnapshot::not_equal(Self, Self) -> Bool
 pub fn EngineSnapshot::to_json(Self) -> @json.Json
 pub fn EngineSnapshot::to_repr(Self) -> @debug.Repr
@@ -168,7 +168,7 @@ pub(all) struct QuerySnapshot {
   open : Array[Int32]
 }
 pub fn QuerySnapshot::equal(Self, Self) -> Bool
-pub fn QuerySnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn QuerySnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn QuerySnapshot::not_equal(Self, Self) -> Bool
 pub fn QuerySnapshot::to_json(Self) -> @json.Json
 pub fn QuerySnapshot::to_repr(Self) -> @debug.Repr
@@ -180,7 +180,7 @@ pub(all) enum QueryStatus {
   ResolvedNoMatch
 }
 pub fn QueryStatus::equal(Self, Self) -> Bool
-pub fn QueryStatus::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn QueryStatus::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn QueryStatus::not_equal(Self, Self) -> Bool
 pub fn QueryStatus::to_json(Self) -> @json.Json
 pub fn QueryStatus::to_repr(Self) -> @debug.Repr
@@ -192,15 +192,15 @@ pub struct Reachable {
 }
 pub fn Reachable::compare(Self, Self) -> Int32
 pub fn Reachable::equal(Self, Self) -> Bool
-pub fn Reachable::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Reachable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Reachable::ge(Self, Self) -> Bool
+pub fn Reachable::gt(Self, Self) -> Bool
 pub fn Reachable::hash(Self) -> Int32
 pub fn Reachable::hash_combine(Self, Hasher) -> Unit
+pub fn Reachable::le(Self, Self) -> Bool
+pub fn Reachable::lt(Self, Self) -> Bool
 pub fn Reachable::new(String, String) -> Self
 pub fn Reachable::not_equal(Self, Self) -> Bool
-pub fn Reachable::op_ge(Self, Self) -> Bool
-pub fn Reachable::op_gt(Self, Self) -> Bool
-pub fn Reachable::op_le(Self, Self) -> Bool
-pub fn Reachable::op_lt(Self, Self) -> Bool
 pub fn Reachable::source(Self) -> String
 pub fn Reachable::target(Self) -> String
 pub fn Reachable::to_json(Self) -> @json.Json
@@ -217,7 +217,7 @@ pub(all) struct ResultCertificate {
   supporting_events : Array[@causal.EventId]
 }
 pub fn ResultCertificate::equal(Self, Self) -> Bool
-pub fn ResultCertificate::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ResultCertificate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ResultCertificate::frontier_digest(Self) -> String
 pub fn ResultCertificate::not_equal(Self, Self) -> Bool
 pub fn ResultCertificate::query_id(Self) -> String

@@ -13,9 +13,7 @@ pub async fn JobStore::replace_authority_snapshot(
     raise JobStoreError::AlreadyRunning
   }
   defer self.supervisor_lock.release()
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let before = self.state.snapshot()
   let snapshot = authority.snapshot

@@ -441,7 +441,7 @@ async fn run_job_supervisor_impl(
   let frozen_works = []
   let seen : Set[Int32] = Set([])
   for work in works {
-    if !seen.add_and_check(work.partition()) {
+    if !seen.insert_and_check(work.partition()) {
       raise FrameIoError::SupervisorPlan(
         SupervisorPlanError::DuplicatePartition(work.partition()),
       )

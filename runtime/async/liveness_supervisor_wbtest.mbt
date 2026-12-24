@@ -43,7 +43,7 @@ async test "liveness recovery leaves both stores unchanged when supervisor claim
     )
   catch {
     FrameIoError::Reconciliation(
-      ReconciliationError::JobStore(JobStoreError::AlreadyRunning)
+      ReconciliationError::JobStore(JobStoreError::AlreadyRunning),
     ) => ()
     error =>
       fail("expected active supervisor rejection: " + @debug.to_string(error))

@@ -593,7 +593,7 @@ pub extend SaslConfig with Debug::{to_repr}
 pub extend HostPort with Eq::{not_equal, equal}
 
 ///|
-pub extend HostPort with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend HostPort with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend HostPort with Hash::{hash, hash_combine}

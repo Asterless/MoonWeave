@@ -1,7 +1,7 @@
 ///|
 async fn with_output_consumer_directory(f : async (String) -> Unit) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-output-consumer")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(directory) {
       @fs.remove(directory + "/" + name) catch {
         _ => ()
@@ -10,7 +10,7 @@ async fn with_output_consumer_directory(f : async (String) -> Unit) -> Unit {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async_runtime.with_timeout(10000, () => f(directory))
 }
 
@@ -152,7 +152,7 @@ async test "sink failure leaves the failed output replayable with its stable ide
     let sink : Set[String] = Set([])
     try
       consumer.consume(record => {
-        sink.add(record.idempotency_key())
+        sink.insert(record.idempotency_key())
         if record.sequence() == 1L {
           fail("sink response was lost")
         }
@@ -168,7 +168,10 @@ async test "sink failure leaves the failed output replayable with its stable ide
       log, checkpoint, "sink", "task", 0, 0,
     )
     defer restored.close()
-    assert_eq(restored.consume(record => sink.add(record.idempotency_key())), 1)
+    assert_eq(
+      restored.consume(record => sink.insert(record.idempotency_key())),
+      1,
+    )
     assert_eq(sink.length(), 2)
     assert_eq(restored.next_sequence(), 2L)
   }

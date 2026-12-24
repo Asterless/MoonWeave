@@ -129,7 +129,7 @@ pub fn JobSpec::new(
     if worker_id.is_empty() {
       raise PlanError::EmptyWorkerId
     }
-    if !unique.add_and_check(worker_id) {
+    if !unique.insert_and_check(worker_id) {
       raise PlanError::DuplicateWorker(worker_id)
     }
   }
@@ -149,7 +149,7 @@ pub fn JobSpec::new(
         target=route.target_partition(),
       )
     }
-    if !seen_routes.add_and_check(route) {
+    if !seen_routes.insert_and_check(route) {
       raise PlanError::InvalidExchangeRoute(
         source=route.source_partition(),
         target=route.target_partition(),
@@ -434,7 +434,7 @@ pub extend ExchangeRoute with Debug::{to_repr}
 pub extend ExchangeRoute with Eq::{not_equal, equal}
 
 ///|
-pub extend ExchangeRoute with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend ExchangeRoute with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend ExchangeRoute with Hash::{hash, hash_combine}

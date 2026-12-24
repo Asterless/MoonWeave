@@ -131,11 +131,11 @@ pub fn SecurityState::apply(
       value
     }
   }
-  stages.add(event.kind())
+  stages.insert(event.kind())
   if stages.contains(SecurityEventKind::LoginSuccess) &&
     stages.contains(SecurityEventKind::GrantAdmin) &&
     stages.contains(SecurityEventKind::BulkExport) &&
-    self.alerts.add_and_check(event.user_id()) {
+    self.alerts.insert_and_check(event.user_id()) {
     [SecurityAlert::{ user_id: event.user_id(), }]
   } else {
     []
@@ -291,7 +291,7 @@ pub extend SecurityEventKind with Debug::{to_repr}
 pub extend SecurityEventKind with Eq::{not_equal, equal}
 
 ///|
-pub extend SecurityEventKind with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend SecurityEventKind with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend SecurityEventKind with Hash::{hash, hash_combine}
@@ -333,7 +333,7 @@ pub extend SecurityAlert with Debug::{to_repr}
 pub extend SecurityAlert with Eq::{not_equal, equal}
 
 ///|
-pub extend SecurityAlert with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend SecurityAlert with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend SecurityAlert with ToJson::{to_json}

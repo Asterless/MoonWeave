@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/operator/aggregation"
 
 import {
@@ -66,7 +66,7 @@ pub(all) struct EngineSnapshot {
   outputs : Array[KeyedSum]
 }
 pub fn EngineSnapshot::equal(Self, Self) -> Bool
-pub fn EngineSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EngineSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn EngineSnapshot::not_equal(Self, Self) -> Bool
 pub fn EngineSnapshot::to_json(Self) -> @json.Json
 pub fn EngineSnapshot::to_repr(Self) -> @debug.Repr
@@ -78,16 +78,16 @@ pub(all) struct KeyedSum {
 }
 pub fn KeyedSum::compare(Self, Self) -> Int32
 pub fn KeyedSum::equal(Self, Self) -> Bool
-pub fn KeyedSum::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn KeyedSum::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn KeyedSum::ge(Self, Self) -> Bool
+pub fn KeyedSum::gt(Self, Self) -> Bool
 pub fn KeyedSum::hash(Self) -> Int32
 pub fn KeyedSum::hash_combine(Self, Hasher) -> Unit
 pub fn KeyedSum::key(Self) -> String
+pub fn KeyedSum::le(Self, Self) -> Bool
+pub fn KeyedSum::lt(Self, Self) -> Bool
 pub fn KeyedSum::new(String, Int64) -> Self
 pub fn KeyedSum::not_equal(Self, Self) -> Bool
-pub fn KeyedSum::op_ge(Self, Self) -> Bool
-pub fn KeyedSum::op_gt(Self, Self) -> Bool
-pub fn KeyedSum::op_le(Self, Self) -> Bool
-pub fn KeyedSum::op_lt(Self, Self) -> Bool
 pub fn KeyedSum::to_json(Self) -> @json.Json
 pub fn KeyedSum::to_repr(Self) -> @debug.Repr
 pub fn KeyedSum::total(Self) -> Int64
@@ -110,7 +110,7 @@ pub(all) struct SumPayload {
   value : Int64
 }
 pub fn SumPayload::equal(Self, Self) -> Bool
-pub fn SumPayload::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn SumPayload::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SumPayload::not_equal(Self, Self) -> Bool
 pub fn SumPayload::to_json(Self) -> @json.Json
 pub fn SumPayload::to_repr(Self) -> @debug.Repr

@@ -192,6 +192,7 @@ pub async fn run_managed_exchange(
         error => raise FrameIoError::Protocol(error)
       }
       write_frame(connection, drain, maximum_frame_bytes~)
+      wait_for_peer_close(connection, maximum_frame_bytes~)
       break
     }
   }

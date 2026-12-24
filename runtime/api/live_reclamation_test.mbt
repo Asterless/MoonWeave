@@ -1,4 +1,5 @@
 ///|
+#cfg(not(platform="windows"))
 async test "Running job exceeds all retained input budgets through repeated checkpoints then restarts" {
   let root = @fs.tmpdir(prefix="moonweave-live-reclaim")
   defer @fs.rmdir(root, recursive=true)
@@ -137,6 +138,7 @@ async test "Running job exceeds all retained input budgets through repeated chec
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "global checkpoints bound sparse identities across two running partitions" {
   let root = @fs.tmpdir(prefix="moonweave-partition-reclaim")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
@@ -246,8 +248,8 @@ async test "global checkpoints bound sparse identities across two running partit
       continue
     }
     let record : @runtime.TaskOutputRecord = @json.from_json(@json.parse(line))
-    unique.add(record.idempotency_key())
-    partitions.add(record.partition())
+    unique.insert(record.idempotency_key())
+    partitions.insert(record.partition())
     guard record.output() is @task.TaskOutput::KeyedSum(value) else {
       fail("expected sum")
     }

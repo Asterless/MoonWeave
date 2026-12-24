@@ -185,12 +185,12 @@ fn validate_worker_task_work(
   let partitions : Set[Int32] = Set([])
   let task_ids : Set[String] = Set([])
   for work in works {
-    if !partitions.add_and_check(work.partition()) {
+    if !partitions.insert_and_check(work.partition()) {
       raise FrameIoError::TaskSet(
         @task.TaskSetError::DuplicatePartition(work.partition()),
       )
     }
-    if !task_ids.add_and_check(work.task_id()) {
+    if !task_ids.insert_and_check(work.task_id()) {
       raise FrameIoError::TaskSet(
         @task.TaskSetError::DuplicateTaskId(work.task_id()),
       )

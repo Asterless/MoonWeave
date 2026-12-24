@@ -89,9 +89,7 @@ pub async fn[X, Y] retry_transport(
             }
             let delay = policy.backoff_ms(attempt)
             if delay > 0 {
-              @async.sleep(delay) catch {
-                error => raise FrameIoError::Io(@debug.to_string(error))
-              }
+              @async.sleep(delay)
             }
             attempt += 1
           }

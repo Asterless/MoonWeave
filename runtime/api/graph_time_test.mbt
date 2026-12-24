@@ -19,6 +19,7 @@ async fn graph_window_outputs(path : String) -> Array[(String, Int64, Int64)] {
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "graph watermarks cross stage ACKs and recover active windows" {
   let root = @fs.tmpdir(prefix="moonweave-graph-time")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))

@@ -21,7 +21,7 @@ test "event identities retain all Int64 bits in JSON comparison and hashing" {
     )
     assert_eq(decoded, id)
     assert_eq(decoded.sequence(), sequence)
-    assert_true(unique.add_and_check(decoded))
+    assert_true(unique.insert_and_check(decoded))
     assert_true(unique.contains(id))
     ordered.push(id)
   }

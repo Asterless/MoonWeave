@@ -109,7 +109,7 @@ pub fn Uuid::parse(s : String) -> Uuid raise @buf.DecodeError {
 pub extend Uuid with Eq::{not_equal, equal}
 
 ///|
-pub extend Uuid with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Uuid with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend Uuid with Hash::{hash, hash_combine}

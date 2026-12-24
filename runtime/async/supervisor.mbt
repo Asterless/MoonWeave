@@ -214,12 +214,12 @@ fn validate_supervisor_plan(
     let worker_partition_key = work.worker_id() +
       "#" +
       work.partition().to_string()
-    if !worker_partitions.add_and_check(worker_partition_key) {
+    if !worker_partitions.insert_and_check(worker_partition_key) {
       raise FrameIoError::SupervisorPlan(
         SupervisorPlanError::DuplicateWorker(work.worker_id()),
       )
     }
-    if !partitions.add_and_check(work.partition()) {
+    if !partitions.insert_and_check(work.partition()) {
       raise FrameIoError::SupervisorPlan(
         SupervisorPlanError::DuplicatePartition(work.partition()),
       )
@@ -229,14 +229,14 @@ fn validate_supervisor_plan(
         SupervisorPlanError::InvalidPartition(work.partition()),
       )
     }
-    if !sessions.add_and_check(work.session_id()) {
+    if !sessions.insert_and_check(work.session_id()) {
       raise FrameIoError::SupervisorPlan(
         SupervisorPlanError::DuplicateSession(work.session_id()),
       )
     }
     for delta in work.deltas() {
       if delta.delta_id().is_empty() ||
-        !delta_ids.add_and_check(delta.delta_id()) {
+        !delta_ids.insert_and_check(delta.delta_id()) {
         raise FrameIoError::SupervisorPlan(
           SupervisorPlanError::DuplicateDelta(delta.delta_id()),
         )
@@ -633,6 +633,7 @@ async fn run_supervised_session(
             error => raise FrameIoError::Protocol(error)
           }
           write_frame(connection, drain, maximum_frame_bytes~)
+          wait_for_peer_close(connection, maximum_frame_bytes~)
         }
       }
       break
@@ -672,9 +673,7 @@ async fn release_supervisor_claim(
   if claim_id.is_empty() {
     return
   }
-  claim_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  claim_lock.acquire()
   claimed.remove(claim_id)
   claim_lock.release()
 }
@@ -684,9 +683,7 @@ async fn accept_supervisor_connection(
   server : @socket.TcpServer,
   accept_lock : @async.Mutex,
 ) -> (@socket.Tcp, @socket.Addr) raise FrameIoError {
-  accept_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  accept_lock.acquire()
   defer accept_lock.release()
   server.accept() catch {
     error => raise FrameIoError::Io(@debug.to_string(error))
@@ -741,10 +738,8 @@ async fn supervise_one_connection(
         _ => ()
       }
       let claim_key = hello.worker_id() + "#" + work.partition().to_string()
-      claim_lock.acquire() catch {
-        error => raise FrameIoError::Io(@debug.to_string(error))
-      }
-      let unique = claimed.add_and_check(claim_key)
+      claim_lock.acquire()
+      let unique = claimed.insert_and_check(claim_key)
       claim_lock.release()
       if !unique {
         continue
@@ -806,9 +801,7 @@ async fn supervise_one_connection(
           attempt < retry_policy.max_attempts() {
           let delay = retry_policy.backoff_ms(attempt)
           if delay > 0 {
-            @async.sleep(delay) catch {
-              error => raise FrameIoError::Io(@debug.to_string(error))
-            }
+            @async.sleep(delay)
           }
           attempt += 1
           identity.attempts = attempt

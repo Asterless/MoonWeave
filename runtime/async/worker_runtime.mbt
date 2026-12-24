@@ -109,18 +109,54 @@ fn check_causal_state_limit(
 /// distinguish its own deadline from a peer closing the socket.
 async fn read_frame_for_timeout(
   connection : @socket.Tcp,
+  buffer : Buffer,
+  pending : Array[@protocol.Frame],
   maximum_frame_bytes : Int32,
-) -> @protocol.Frame {
-  let header = connection.read_exactly(4)
+) -> Unit {
+  // Partial reads must survive a timeout cancellation and resume on the next
+  // poll; otherwise bytes already consumed from the socket are lost and the
+  // stream framing is corrupted.
+  while buffer.length() < 4 {
+    let remaining = 4 - buffer.length()
+    match connection.read_some(max_len=remaining) {
+      None => raise FrameIoError::Io("unexpected end of frame header")
+      Some(chunk) => {
+        if chunk.is_empty() {
+          raise FrameIoError::Io("unexpected end of frame header")
+        }
+        buffer.write_bytesview(chunk)
+      }
+    }
+  }
+  let header = buffer.to_bytes()
   let length = (header[0].to_int() << 24) +
     (header[1].to_int() << 16) +
     (header[2].to_int() << 8) +
     header[3].to_int()
   if length < 0 || length > maximum_frame_bytes {
+    buffer.reset()
     raise FrameIoError::FrameTooLarge(actual=length, limit=maximum_frame_bytes)
   }
-  let body = connection.read_exactly(length)
-  @protocol.Frame::decode_payload(body, maximum_frame_bytes~)
+  let total = 4 + length
+  while buffer.length() < total {
+    let remaining = total - buffer.length()
+    match connection.read_some(max_len=remaining) {
+      None => raise FrameIoError::Io("unexpected end of frame body")
+      Some(chunk) => {
+        if chunk.is_empty() {
+          raise FrameIoError::Io("unexpected end of frame body")
+        }
+        buffer.write_bytesview(chunk)
+      }
+    }
+  }
+  let frame_bytes = buffer.to_bytes()
+  buffer.reset()
+  let frame = @protocol.Frame::decode_payload(
+    frame_bytes[4:].to_owned(),
+    maximum_frame_bytes~,
+  )
+  pending.push(frame)
 }
 
 ///|
@@ -1023,6 +1059,8 @@ async fn run_worker_impl(
     .unwrap_or(-1L)
   let mut journal_compacted = journal_checkpoint is Some(_)
   let mut reported_watermark = -1L
+  let frame_buffer = Buffer()
+  let pending_frames : Array[@protocol.Frame] = []
   for ;; {
     acquire()
     defer release()
@@ -1075,25 +1113,29 @@ async fn run_worker_impl(
     let frame = match heartbeat_interval_ms {
       0 => read_frame(connection, maximum_frame_bytes~)
       interval => {
-        let incoming = @async.with_timeout_opt(interval, () => {
-          read_frame_for_timeout(connection, maximum_frame_bytes)
-        }) catch {
-          error => raise FrameIoError::Io(@debug.to_string(error))
+        if pending_frames.is_empty() {
+          ignore(
+            @async.with_timeout_opt(interval, () => {
+              read_frame_for_timeout(
+                connection, frame_buffer, pending_frames, maximum_frame_bytes,
+              )
+            }) catch {
+              error => raise FrameIoError::Io(@debug.to_string(error))
+            },
+          )
         }
-        match incoming {
-          None => {
-            send_worker_heartbeat(
-              connection,
-              outbound,
-              assignment.partition(),
-              assignment.epoch(),
-              session.last_persisted_offset(),
-              maximum_frame_bytes,
-            )
-            continue
-          }
-          Some(value) => value
+        if pending_frames.is_empty() {
+          send_worker_heartbeat(
+            connection,
+            outbound,
+            assignment.partition(),
+            assignment.epoch(),
+            session.last_persisted_offset(),
+            maximum_frame_bytes,
+          )
+          continue
         }
+        pending_frames.remove(0)
       }
     }
     acquire()

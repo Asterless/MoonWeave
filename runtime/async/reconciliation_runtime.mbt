@@ -469,19 +469,9 @@ pub async fn reconcile_job_coordinator(
     maximum_bytes=coordinator.journal.maximum_bytes(),
   )
   defer log.close()
-  job.write_lock.acquire() catch {
-    error =>
-      raise ReconciliationError::JobStore(
-        JobStoreError::Io(@debug.to_string(error)),
-      )
-  }
+  job.write_lock.acquire()
   defer job.write_lock.release()
-  coordinator.write_lock.acquire() catch {
-    error =>
-      raise ReconciliationError::CoordinatorStore(
-        CoordinatorStoreError::Io(@debug.to_string(error)),
-      )
-  }
+  coordinator.write_lock.acquire()
   defer coordinator.write_lock.release()
   let (recovered_transactions, recovered_partitions) = replay_reconciliation_unlocked(
     log, coordinator, job,

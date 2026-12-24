@@ -62,7 +62,7 @@ pub fn CoordinatorHaNodeConfig::new(
     if id.is_empty() || id.contains("/") {
       raise CoordinatorHaNodeError::InvalidNode
     }
-    if !seen.add_and_check(id) {
+    if !seen.insert_and_check(id) {
       raise CoordinatorHaNodeError::DuplicateNode(id)
     }
     if id == node_id {
@@ -296,9 +296,7 @@ async fn ha_mkdir(path : String) -> Unit raise CoordinatorHaNodeError {
 
 ///|
 async fn ha_sleep(milliseconds : Int32) -> Unit raise CoordinatorHaNodeError {
-  @async.sleep(milliseconds) catch {
-    error => raise ha_node_error("sleep", error)
-  }
+  @async.sleep(milliseconds)
 }
 
 ///|

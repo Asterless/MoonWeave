@@ -295,7 +295,7 @@ async test "supervisor rejects ambiguous plans before accepting sockets" {
   defer server.close()
   try run_supervisor(server, control, [work, work]) catch {
     FrameIoError::SupervisorPlan(
-      SupervisorPlanError::DuplicateWorker(worker_id)
+      SupervisorPlanError::DuplicateWorker(worker_id),
     ) => assert_eq(worker_id, "worker-a")
     _ => fail("expected duplicate worker plan rejection")
   } noraise {
@@ -328,7 +328,7 @@ async test "supervisor rejects a worker without the registered operator capabili
   // fails before accepting a socket.
   try run_supervisor(server, control, [work]) catch {
     FrameIoError::SupervisorPlan(
-      SupervisorPlanError::MissingCapability(worker~, capability=reported)
+      SupervisorPlanError::MissingCapability(worker~, capability=reported),
     ) => {
       assert_eq(worker, "worker")
       assert_eq(reported, required_capability)

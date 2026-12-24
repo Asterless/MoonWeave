@@ -28,7 +28,7 @@ pub fn[T] Event::new(
     if canonical_parent == canonical_id {
       raise CausalError::SelfDependency(canonical_id)
     }
-    if !seen.add_and_check(canonical_parent) {
+    if !seen.insert_and_check(canonical_parent) {
       raise CausalError::DuplicateParent(canonical_parent)
     }
     canonical_parents.push(canonical_parent)

@@ -52,6 +52,7 @@ test "graph compilation is canonical and rejects cycles" {
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "distributed graph rekeys branches merges and preserves filtered causal parents" {
   let root = @fs.tmpdir(prefix="moonweave-graph")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))

@@ -79,7 +79,7 @@ pub fn Engine::restore(snapshot : EngineSnapshot) -> Engine raise EngineError {
     }
     query.open.clear()
     for partition in saved.open {
-      query.open.add(partition)
+      query.open.insert(partition)
     }
     query.matched = saved.matched
     query

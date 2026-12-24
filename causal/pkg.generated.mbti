@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/causal"
 
 import {
@@ -46,7 +46,7 @@ pub(all) struct CausalEventSnapshot[T] {
   payload : T
 }
 pub fn[T : Eq] CausalEventSnapshot::equal(Self[T], Self[T]) -> Bool
-pub fn[T : @json.FromJson] CausalEventSnapshot::from_json(@json.Json, @json.JsonPath) -> Self[T] raise @json.JsonDecodeError
+pub fn[T : @json.FromJson] CausalEventSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self[T] raise @json.JsonDecodeError
 pub fn[T : Eq] CausalEventSnapshot::not_equal(Self[T], Self[T]) -> Bool
 pub fn[T : @json.ToJson] CausalEventSnapshot::to_json(Self[T]) -> @json.Json
 pub fn[T : @debug.Debug] CausalEventSnapshot::to_repr(Self[T]) -> @debug.Repr
@@ -84,7 +84,7 @@ pub(all) struct CausalLogSnapshot[T] {
   maximum_pending : Int32
 }
 pub fn[T : Eq] CausalLogSnapshot::equal(Self[T], Self[T]) -> Bool
-pub fn[T : @json.FromJson] CausalLogSnapshot::from_json(@json.Json, @json.JsonPath) -> Self[T] raise @json.JsonDecodeError
+pub fn[T : @json.FromJson] CausalLogSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self[T] raise @json.JsonDecodeError
 pub fn[T : Eq] CausalLogSnapshot::not_equal(Self[T], Self[T]) -> Bool
 pub fn[T : @json.ToJson] CausalLogSnapshot::to_json(Self[T]) -> @json.Json
 pub fn[T : @debug.Debug] CausalLogSnapshot::to_repr(Self[T]) -> @debug.Repr
@@ -98,7 +98,7 @@ pub fn CausalRetirement::checkpoint_id(Self) -> String
 pub fn CausalRetirement::equal(Self, Self) -> Bool
 pub fn CausalRetirement::excluding(Self, ArrayView[EventId]) -> Self raise CausalError
 pub fn CausalRetirement::from_ids(String, ArrayView[EventId]) -> Self raise CausalError
-pub fn CausalRetirement::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CausalRetirement::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CausalRetirement::new(String, ArrayView[EventRange]) -> Self raise CausalError
 pub fn CausalRetirement::not_equal(Self, Self) -> Bool
 pub fn CausalRetirement::ranges(Self) -> ArrayView[EventRange]
@@ -128,15 +128,15 @@ pub struct EventId {
 }
 pub fn EventId::compare(Self, Self) -> Int32
 pub fn EventId::equal(Self, Self) -> Bool
-pub fn EventId::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EventId::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn EventId::ge(Self, Self) -> Bool
+pub fn EventId::gt(Self, Self) -> Bool
 pub fn EventId::hash(Self) -> Int32
 pub fn EventId::hash_combine(Self, Hasher) -> Unit
+pub fn EventId::le(Self, Self) -> Bool
+pub fn EventId::lt(Self, Self) -> Bool
 pub fn EventId::new(String, Int64) -> Self raise CausalError
 pub fn EventId::not_equal(Self, Self) -> Bool
-pub fn EventId::op_ge(Self, Self) -> Bool
-pub fn EventId::op_gt(Self, Self) -> Bool
-pub fn EventId::op_le(Self, Self) -> Bool
-pub fn EventId::op_lt(Self, Self) -> Bool
 pub fn EventId::origin(Self) -> String
 pub fn EventId::sequence(Self) -> Int64
 pub fn EventId::to_json(Self) -> @json.Json
@@ -152,14 +152,14 @@ pub fn EventRange::compare(Self, Self) -> Int32
 pub fn EventRange::contains(Self, EventId) -> Bool
 pub fn EventRange::equal(Self, Self) -> Bool
 pub fn EventRange::first(Self) -> Int64
-pub fn EventRange::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EventRange::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn EventRange::ge(Self, Self) -> Bool
+pub fn EventRange::gt(Self, Self) -> Bool
 pub fn EventRange::last(Self) -> Int64
+pub fn EventRange::le(Self, Self) -> Bool
+pub fn EventRange::lt(Self, Self) -> Bool
 pub fn EventRange::new(String, Int64, Int64) -> Self raise CausalError
 pub fn EventRange::not_equal(Self, Self) -> Bool
-pub fn EventRange::op_ge(Self, Self) -> Bool
-pub fn EventRange::op_gt(Self, Self) -> Bool
-pub fn EventRange::op_le(Self, Self) -> Bool
-pub fn EventRange::op_lt(Self, Self) -> Bool
 pub fn EventRange::origin(Self) -> String
 pub fn EventRange::to_json(Self) -> @json.Json
 pub fn EventRange::to_repr(Self) -> @debug.Repr

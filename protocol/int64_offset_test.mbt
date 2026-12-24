@@ -65,7 +65,7 @@ test "event batches reject an unrepresentable next offset" {
     }
     try @protocol.EventBatch::from_payload(batch.to_payload()) catch {
       @protocol.MessageError::Protocol(
-        @protocol.ProtocolError::InvalidBatchOffset
+        @protocol.ProtocolError::InvalidBatchOffset,
       ) => ()
       _ => fail("expected wire offset overflow rejection")
     } noraise {

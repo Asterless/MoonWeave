@@ -90,7 +90,7 @@ pub fn Query::new(
     if partition < 0 {
       raise QueryError::InvalidPartition(partition)
     }
-    obligations.add(partition)
+    obligations.insert(partition)
   }
   {
     query_id,
@@ -345,13 +345,7 @@ pub extend CoordinationObligation with Debug::{to_repr}
 pub extend CoordinationObligation with Eq::{not_equal, equal}
 
 ///|
-pub extend CoordinationObligation with Compare::{
-  op_lt,
-  op_le,
-  op_ge,
-  compare,
-  op_gt,
-}
+pub extend CoordinationObligation with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend CoordinationObligation with Hash::{hash, hash_combine}

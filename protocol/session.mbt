@@ -1389,13 +1389,7 @@ pub extend DriverSessionPhase with Debug::{to_repr}
 pub extend DriverSessionPhase with Eq::{not_equal, equal}
 
 ///|
-pub extend DriverSessionPhase with Compare::{
-  op_lt,
-  op_le,
-  op_ge,
-  compare,
-  op_gt,
-}
+pub extend DriverSessionPhase with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend DriverSessionPhase with ToJson::{to_json}

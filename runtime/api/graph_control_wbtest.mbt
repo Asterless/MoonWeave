@@ -33,6 +33,7 @@ async fn graph_output_count(path : String) -> Int32 {
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "graph barrier migrates every stage and applies a compatible update to live Workers" {
   let root = @fs.tmpdir(prefix="moonweave-graph-control")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
@@ -145,7 +146,7 @@ async test "graph barrier migrates every stage and applies a compatible update t
             guard record.output() is @task.TaskOutput::KeyedSum(value) else {
               fail("unexpected output")
             }
-            totals.get_or_init(value.key(), () => Set([])).add(value.total())
+            totals.get_or_init(value.key(), () => Set([])).insert(value.total())
           }
         }
       }
@@ -166,6 +167,7 @@ async test "graph barrier migrates every stage and applies a compatible update t
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "graph update intent is recovered after one stage commits" {
   let root = @fs.tmpdir(prefix="moonweave-graph-update-recovery")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))

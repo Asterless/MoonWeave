@@ -194,7 +194,7 @@ fn[T, S, U] windowed_aggregate_records(
         if !states.contains(key) {
           states[key] = (aggregate.initial)(key)
           counts[key] = 0
-          if seen_keys.add_and_check(key) {
+          if seen_keys.insert_and_check(key) {
             key_order.push(key)
           }
         }
@@ -316,7 +316,7 @@ pub extend Window with Debug::{to_repr}
 pub extend Window with Eq::{not_equal, equal}
 
 ///|
-pub extend Window with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Window with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend Window with ToJson::{to_json}
@@ -331,7 +331,7 @@ pub extend SinkMode with Debug::{to_repr}
 pub extend SinkMode with Eq::{not_equal, equal}
 
 ///|
-pub extend SinkMode with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend SinkMode with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend SinkMode with ToJson::{to_json}
@@ -346,7 +346,7 @@ pub extend RunStatus with Debug::{to_repr}
 pub extend RunStatus with Eq::{not_equal, equal}
 
 ///|
-pub extend RunStatus with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend RunStatus with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend RunStatus with ToJson::{to_json}

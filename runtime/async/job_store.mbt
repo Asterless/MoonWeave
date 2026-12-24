@@ -641,9 +641,7 @@ async fn JobStore::reconcile_record_progress_unlocked(
 
 ///|
 pub async fn JobStore::checkpoint(self : JobStore) -> Unit raise JobStoreError {
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let work_plans = self.work_plans.values().to_array()
   work_plans.sort_by((left, right) => left.partition.compare(right.partition))
@@ -676,9 +674,7 @@ pub async fn JobStore::checkpoint(self : JobStore) -> Unit raise JobStoreError {
 pub async fn JobStore::checkpoint_and_compact(
   self : JobStore,
 ) -> Unit raise JobStoreError {
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.checkpoint_plans_and_compact(self.work_plans)
 }
@@ -757,9 +753,7 @@ async fn JobStore::retire_live_work(
   self : JobStore,
   cuts : Array[Int64],
 ) -> Unit raise JobStoreError {
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   if self.phase() != @control.JobPhase::Running ||
     cuts.length() != self.state.partition_count() {
@@ -798,9 +792,7 @@ async fn JobStore::retire_live_work(
 pub async fn JobStore::compact_completed(
   self : JobStore,
 ) -> Unit raise JobStoreError {
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   if self.state.phase() == @control.JobPhase::Succeeded {
     self.work_plans = Map([])
@@ -833,9 +825,7 @@ pub async fn JobStore::assign(
     epoch,
     start_offset,
   }
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   let assignment = preview.assign(partition, worker_id, epoch, start_offset) catch {
@@ -853,9 +843,7 @@ pub async fn JobStore::assign(
 ///|
 pub async fn JobStore::start(self : JobStore) -> Unit raise JobStoreError {
   let entry = empty_job_entry("start")
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.commit(entry)
 }
@@ -866,9 +854,7 @@ pub async fn JobStore::allow_worker(
   self : JobStore,
   worker_id : String,
 ) -> Unit raise JobStoreError {
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   if self.state.snapshot().workers().contains(worker_id) {
     return
@@ -893,9 +879,7 @@ pub async fn JobStore::record_batch_sent(
     first_offset,
     event_count,
   }
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   let end = preview.record_batch_sent(
@@ -931,9 +915,7 @@ pub async fn JobStore::record_progress(
     persisted_offset,
     applied_offset,
   }
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.commit(entry)
 }
@@ -941,9 +923,7 @@ pub async fn JobStore::record_progress(
 ///|
 pub async fn JobStore::drain(self : JobStore) -> Unit raise JobStoreError {
   let entry = empty_job_entry("drain")
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.commit(entry)
 }
@@ -963,9 +943,7 @@ pub async fn JobStore::stop_partition(
     epoch,
     pending_events,
   }
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.commit(entry)
 }
@@ -985,9 +963,7 @@ pub async fn JobStore::fail_partition(
     epoch,
     reason,
   }
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.commit(entry)
 }
@@ -1007,9 +983,7 @@ pub async fn JobStore::reassign(
     epoch,
     start_offset,
   }
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   let assignment = preview.reassign(partition, worker_id, epoch, start_offset) catch {
@@ -1040,9 +1014,7 @@ pub async fn JobStore::move_partition(
     epoch: source_epoch,
     replacement_worker_id,
   }
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let preview = self.preview_state()
   let result = preview.move_partition(
@@ -1068,9 +1040,7 @@ pub async fn JobStore::reassign_many(
   reassignments : ArrayView[@control.JobReassignment],
 ) -> Array[@control.JobPartition] raise JobStoreError {
   let copied = reassignments.to_owned()
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.reconcile_reassign_many_unlocked(copied[:])
 }
@@ -1129,9 +1099,7 @@ pub async fn JobStore::fail(
   reason : String,
 ) -> Unit raise JobStoreError {
   let entry = JobJournalEntry::{ ..empty_job_entry("fail"), reason, }
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.commit(entry)
 }
@@ -1139,9 +1107,7 @@ pub async fn JobStore::fail(
 ///|
 pub async fn JobStore::cancel(self : JobStore) -> Unit raise JobStoreError {
   let entry = empty_job_entry("cancel")
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.commit(entry)
 }

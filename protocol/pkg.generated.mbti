@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/protocol"
 
 import {
@@ -77,7 +77,7 @@ pub(all) struct AckPersisted {
 }
 pub fn AckPersisted::epoch(Self) -> Int32
 pub fn AckPersisted::equal(Self, Self) -> Bool
-pub fn AckPersisted::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn AckPersisted::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn AckPersisted::from_payload(String) -> Self raise MessageError
 pub fn AckPersisted::new(Int32, Int32, Int64) -> Self raise ProtocolError
 pub fn AckPersisted::not_equal(Self, Self) -> Bool
@@ -116,7 +116,7 @@ pub(all) struct AssignmentSpec {
 }
 pub fn AssignmentSpec::epoch(Self) -> Int32
 pub fn AssignmentSpec::equal(Self, Self) -> Bool
-pub fn AssignmentSpec::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn AssignmentSpec::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn AssignmentSpec::from_payload(String) -> Self raise MessageError
 pub fn AssignmentSpec::incarnation(Self) -> String
 pub fn AssignmentSpec::new(Int32, Int32, String, start_offset? : Int64) -> Self raise ProtocolError
@@ -173,7 +173,7 @@ pub fn Credit::bytes(Self) -> Int64
 pub fn Credit::epoch(Self) -> Int32
 pub fn Credit::equal(Self, Self) -> Bool
 pub fn Credit::events(Self) -> Int64
-pub fn Credit::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Credit::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Credit::from_payload(String) -> Self raise MessageError
 pub fn Credit::new(Int32, Int32, Int64, Int64) -> Self raise ProtocolError
 pub fn Credit::not_equal(Self, Self) -> Bool
@@ -190,7 +190,7 @@ pub(all) struct DeltaAck {
 }
 pub fn DeltaAck::delta_id(Self) -> String
 pub fn DeltaAck::equal(Self, Self) -> Bool
-pub fn DeltaAck::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DeltaAck::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DeltaAck::from_payload(String) -> Self raise MessageError
 pub fn DeltaAck::new(String, Int32, Int32) -> Self raise ProtocolError
 pub fn DeltaAck::not_equal(Self, Self) -> Bool
@@ -212,7 +212,7 @@ pub(all) struct DeltaBatch {
 pub fn DeltaBatch::delta_id(Self) -> String
 pub fn DeltaBatch::equal(Self, Self) -> Bool
 pub fn DeltaBatch::events(Self) -> ArrayView[EventRecord]
-pub fn DeltaBatch::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DeltaBatch::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DeltaBatch::from_payload(String) -> Self raise MessageError
 pub fn DeltaBatch::new(String, Int32, Int32, Int32, Int32, Array[EventRecord]) -> Self raise ProtocolError
 pub fn DeltaBatch::not_equal(Self, Self) -> Bool
@@ -242,7 +242,7 @@ pub(all) struct DrainAck {
   output_retained_from : Int64?
 }
 pub fn DrainAck::equal(Self, Self) -> Bool
-pub fn DrainAck::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DrainAck::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DrainAck::from_payload(String) -> Self raise MessageError
 pub fn DrainAck::new(String, Int32, Int32, Int64, Int64, Int32, String, task_id? : String, output_count? : Int64, output_digest? : String, task_state_digest? : String, output_consumer_id? : String, output_acked_sequence? : Int64, output_retained_from? : Int64) -> Self raise ProtocolError
 pub fn DrainAck::not_equal(Self, Self) -> Bool
@@ -264,7 +264,7 @@ pub(all) struct DrainRequest {
   target_offset : Int64
 }
 pub fn DrainRequest::equal(Self, Self) -> Bool
-pub fn DrainRequest::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DrainRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DrainRequest::from_payload(String) -> Self raise MessageError
 pub fn DrainRequest::new(Int32, Int32, Int64) -> Self raise ProtocolError
 pub fn DrainRequest::not_equal(Self, Self) -> Bool
@@ -294,7 +294,7 @@ pub(all) struct DriverCommand {
 }
 pub fn DriverCommand::command(Self) -> String
 pub fn DriverCommand::equal(Self, Self) -> Bool
-pub fn DriverCommand::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DriverCommand::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DriverCommand::from_payload(String) -> Self raise MessageError
 pub fn DriverCommand::new(String, payload? : @json.Json) -> Self raise ProtocolError
 pub fn DriverCommand::not_equal(Self, Self) -> Bool
@@ -318,7 +318,7 @@ pub(all) struct DriverReply {
   result : Result[DriverStatus, String]
 }
 pub fn DriverReply::equal(Self, Self) -> Bool
-pub fn DriverReply::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DriverReply::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DriverReply::from_payload(String) -> Self raise MessageError
 pub fn DriverReply::not_equal(Self, Self) -> Bool
 pub fn DriverReply::to_json(Self) -> @json.Json
@@ -351,12 +351,12 @@ pub(all) enum DriverSessionPhase {
 }
 pub fn DriverSessionPhase::compare(Self, Self) -> Int32
 pub fn DriverSessionPhase::equal(Self, Self) -> Bool
-pub fn DriverSessionPhase::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DriverSessionPhase::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn DriverSessionPhase::ge(Self, Self) -> Bool
+pub fn DriverSessionPhase::gt(Self, Self) -> Bool
+pub fn DriverSessionPhase::le(Self, Self) -> Bool
+pub fn DriverSessionPhase::lt(Self, Self) -> Bool
 pub fn DriverSessionPhase::not_equal(Self, Self) -> Bool
-pub fn DriverSessionPhase::op_ge(Self, Self) -> Bool
-pub fn DriverSessionPhase::op_gt(Self, Self) -> Bool
-pub fn DriverSessionPhase::op_le(Self, Self) -> Bool
-pub fn DriverSessionPhase::op_lt(Self, Self) -> Bool
 pub fn DriverSessionPhase::to_json(Self) -> @json.Json
 pub fn DriverSessionPhase::to_repr(Self) -> @debug.Repr
 
@@ -374,7 +374,7 @@ pub(all) struct DriverStatus {
 pub fn DriverStatus::accepted_events(Self) -> Int64
 pub fn DriverStatus::equal(Self, Self) -> Bool
 pub fn DriverStatus::failure(Self) -> String?
-pub fn DriverStatus::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DriverStatus::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DriverStatus::from_payload(String) -> Self raise MessageError
 pub fn DriverStatus::is_paused(Self) -> Bool
 pub fn DriverStatus::job_id(Self) -> String
@@ -395,7 +395,7 @@ pub(all) struct DriverSubmit {
 }
 pub fn DriverSubmit::auth_token(Self) -> String?
 pub fn DriverSubmit::equal(Self, Self) -> Bool
-pub fn DriverSubmit::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn DriverSubmit::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn DriverSubmit::from_payload(String) -> Self raise MessageError
 pub fn DriverSubmit::job(Self) -> @json.Json
 pub fn DriverSubmit::new(String, @json.Json, auth_token? : String) -> Self raise ProtocolError
@@ -418,7 +418,7 @@ pub fn EventBatch::epoch(Self) -> Int32
 pub fn EventBatch::equal(Self, Self) -> Bool
 pub fn EventBatch::events(Self) -> ArrayView[EventRecord]
 pub fn EventBatch::first_offset(Self) -> Int64
-pub fn EventBatch::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EventBatch::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn EventBatch::from_payload(String) -> Self raise MessageError
 pub fn EventBatch::new(Int32, Int32, Int64, Array[EventRecord]) -> Self raise ProtocolError
 pub fn EventBatch::not_equal(Self, Self) -> Bool
@@ -438,7 +438,7 @@ pub(all) struct EventRecord {
 }
 pub fn EventRecord::equal(Self, Self) -> Bool
 pub fn EventRecord::event_time(Self) -> Int64?
-pub fn EventRecord::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EventRecord::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn EventRecord::id(Self) -> @causal.EventId
 pub fn EventRecord::input_id(Self) -> String
 pub fn EventRecord::key(Self) -> String
@@ -453,7 +453,7 @@ pub impl @json.FromJson for EventRecord
 
 #derive(@json.FromJson)
 type EventRecordJson
-pub fn EventRecordJson::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EventRecordJson::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub struct Frame {
@@ -473,7 +473,7 @@ pub fn Frame::cluster_id(Self) -> String
 pub fn Frame::decode_payload(Bytes, maximum_frame_bytes? : Int32) -> Self raise ProtocolError
 pub fn Frame::encode(Self, maximum_frame_bytes? : Int32) -> Bytes raise ProtocolError
 pub fn Frame::equal(Self, Self) -> Bool
-pub fn Frame::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Frame::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Frame::kind(Self) -> FrameKind
 pub fn Frame::message_id(Self) -> String
 pub fn Frame::message_sequence(Self) -> Int64
@@ -539,7 +539,7 @@ pub(all) enum FrameKind {
   Error
 }
 pub fn FrameKind::equal(Self, Self) -> Bool
-pub fn FrameKind::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn FrameKind::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn FrameKind::not_equal(Self, Self) -> Bool
 pub fn FrameKind::to_json(Self) -> @json.Json
 pub fn FrameKind::to_repr(Self) -> @debug.Repr
@@ -553,7 +553,7 @@ pub(all) struct Heartbeat {
 }
 pub fn Heartbeat::epoch(Self) -> Int32
 pub fn Heartbeat::equal(Self, Self) -> Bool
-pub fn Heartbeat::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Heartbeat::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Heartbeat::from_payload(String) -> Self raise MessageError
 pub fn Heartbeat::new(Int32, Int32, Int32, Int64) -> Self raise ProtocolError
 pub fn Heartbeat::not_equal(Self, Self) -> Bool
@@ -577,7 +577,7 @@ pub(all) struct Hello {
 pub fn Hello::auth_token(Self) -> String?
 pub fn Hello::capabilities(Self) -> ArrayView[String]
 pub fn Hello::equal(Self, Self) -> Bool
-pub fn Hello::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Hello::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Hello::from_payload(String) -> Self raise MessageError
 pub fn Hello::incarnation(Self) -> String
 pub fn Hello::job_id(Self) -> String?
@@ -597,14 +597,14 @@ pub struct Incarnation {
 }
 pub fn Incarnation::compare(Self, Self) -> Int32
 pub fn Incarnation::equal(Self, Self) -> Bool
+pub fn Incarnation::ge(Self, Self) -> Bool
+pub fn Incarnation::gt(Self, Self) -> Bool
 pub fn Incarnation::hash(Self) -> Int32
 pub fn Incarnation::hash_combine(Self, Hasher) -> Unit
+pub fn Incarnation::le(Self, Self) -> Bool
+pub fn Incarnation::lt(Self, Self) -> Bool
 pub fn Incarnation::new(String) -> Self raise ProtocolError
 pub fn Incarnation::not_equal(Self, Self) -> Bool
-pub fn Incarnation::op_ge(Self, Self) -> Bool
-pub fn Incarnation::op_gt(Self, Self) -> Bool
-pub fn Incarnation::op_le(Self, Self) -> Bool
-pub fn Incarnation::op_lt(Self, Self) -> Bool
 pub fn Incarnation::to_repr(Self) -> @debug.Repr
 pub fn Incarnation::value(Self) -> String
 
@@ -617,7 +617,7 @@ pub(all) struct Probe {
 }
 pub fn Probe::epoch(Self) -> Int32
 pub fn Probe::equal(Self, Self) -> Bool
-pub fn Probe::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Probe::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Probe::from_payload(String) -> Self raise MessageError
 pub fn Probe::new(String, Int32, Int32, Int64) -> Self raise ProtocolError
 pub fn Probe::not_equal(Self, Self) -> Bool
@@ -638,7 +638,7 @@ pub(all) struct ProbeReply {
 }
 pub fn ProbeReply::epoch(Self) -> Int32
 pub fn ProbeReply::equal(Self, Self) -> Bool
-pub fn ProbeReply::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ProbeReply::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ProbeReply::from_payload(String) -> Self raise MessageError
 pub fn ProbeReply::frontier_digest(Self) -> String
 pub fn ProbeReply::new(String, Int32, Int32, Int64, String) -> Self raise ProtocolError
@@ -662,7 +662,7 @@ pub(all) struct Progress {
 pub fn Progress::applied_offset(Self) -> Int64
 pub fn Progress::epoch(Self) -> Int32
 pub fn Progress::equal(Self, Self) -> Bool
-pub fn Progress::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Progress::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Progress::from_payload(String) -> Self raise MessageError
 pub fn Progress::frontier_digest(Self) -> String
 pub fn Progress::new(Int32, Int32, Int64, Int64, String, watermark? : Int64) -> Self raise ProtocolError
@@ -681,7 +681,7 @@ pub(all) struct Resume {
 }
 pub fn Resume::epoch(Self) -> Int32
 pub fn Resume::equal(Self, Self) -> Bool
-pub fn Resume::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Resume::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Resume::from_payload(String) -> Self raise MessageError
 pub fn Resume::new(Int32, Int32, Int64) -> Self raise ProtocolError
 pub fn Resume::not_equal(Self, Self) -> Bool
@@ -699,7 +699,7 @@ pub(all) struct Retire {
   certificate : @causal.CausalRetirement
 }
 pub fn Retire::equal(Self, Self) -> Bool
-pub fn Retire::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Retire::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Retire::from_payload(String) -> Self raise MessageError
 pub fn Retire::not_equal(Self, Self) -> Bool
 pub fn Retire::to_json(Self) -> @json.Json
@@ -714,7 +714,7 @@ pub(all) struct RetireAck {
   checkpoint_id : String
 }
 pub fn RetireAck::equal(Self, Self) -> Bool
-pub fn RetireAck::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn RetireAck::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RetireAck::from_payload(String) -> Self raise MessageError
 pub fn RetireAck::not_equal(Self, Self) -> Bool
 pub fn RetireAck::to_json(Self) -> @json.Json
@@ -731,7 +731,7 @@ pub(all) struct Seal {
 }
 pub fn Seal::epoch(Self) -> Int32
 pub fn Seal::equal(Self, Self) -> Bool
-pub fn Seal::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Seal::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Seal::from_payload(String) -> Self raise MessageError
 pub fn Seal::frontier_digest(Self) -> String
 pub fn Seal::new(String, Int32, Int32, Int64, String) -> Self raise ProtocolError
@@ -762,7 +762,7 @@ pub(all) struct Watermark {
 }
 pub fn Watermark::epoch(Self) -> Int32
 pub fn Watermark::equal(Self, Self) -> Bool
-pub fn Watermark::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Watermark::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Watermark::from_payload(String) -> Self raise MessageError
 pub fn Watermark::new(Int32, Int32, Int64) -> Self raise ProtocolError
 pub fn Watermark::not_equal(Self, Self) -> Bool
@@ -779,7 +779,7 @@ pub(all) struct Welcome {
 }
 pub fn Welcome::assignment(Self) -> AssignmentSpec?
 pub fn Welcome::equal(Self, Self) -> Bool
-pub fn Welcome::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Welcome::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Welcome::from_payload(String) -> Self raise MessageError
 pub fn Welcome::new(String, assignment? : AssignmentSpec) -> Self raise ProtocolError
 pub fn Welcome::not_equal(Self, Self) -> Bool

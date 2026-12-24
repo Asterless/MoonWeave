@@ -109,7 +109,7 @@ async fn CoordinatorListener::open_source_backed_execution(
     ignore(
       coordinator.register_worker(worker.worker_id(), incarnation, capabilities) catch {
         @runtime.CoordinatorStoreError::Coordinator(
-          @control.CoordinatorError::StaleIncarnation
+          @control.CoordinatorError::StaleIncarnation,
         ) => {
           let fenced = coordinator
             .snapshot()
@@ -361,9 +361,7 @@ async fn SourceBackedExecution::wait_for_kafka_source_stop(
   stage : String,
 ) -> Unit raise ApiError {
   while self.active_source_pumps > 0 {
-    @async_runtime.sleep(1) catch {
-      error => raise live_execution_error(stage, error)
-    }
+    @async_runtime.sleep(1)
   }
 }
 

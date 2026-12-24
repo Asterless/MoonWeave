@@ -114,7 +114,7 @@ fn GraphDefinition::ordered(
       !by_id.contains(edge.to) ||
       edge.input_id.is_empty() ||
       edge.input_id.contains("/") ||
-      !seen_edges.add_and_check(edge.identity()) {
+      !seen_edges.insert_and_check(edge.identity()) {
       raise ApiError::Cluster("invalid or duplicate graph edge")
     }
   }
@@ -128,7 +128,7 @@ fn GraphDefinition::ordered(
       if !done.contains(stage.id) &&
         self.edges.all(edge => edge.to != stage.id || done.contains(edge.from)) {
         ordered.push(stage)
-        done.add(stage.id)
+        done.insert(stage.id)
       }
     }
     if before == ordered.length() {
@@ -177,7 +177,7 @@ fn JobDefinition::compile_graph(
     }
     let inputs : Set[String] = Set([])
     for edge in incoming {
-      inputs.add(edge.input_id)
+      inputs.insert(edge.input_id)
     }
     let input_ids = inputs.to_array()
     input_ids.sort()
@@ -207,7 +207,7 @@ fn JobDefinition::compile_graph(
     }
     let compiled = definition.compile(registry~)
     for worker in compiled.definition.workers {
-      workers.add(worker)
+      workers.insert(worker)
     }
     stages.push({ id: stage.id, definition: compiled.definition, })
   }

@@ -86,7 +86,7 @@ fn validate_job_work_plan(
     }
     if delta.target_partition() != plan.partition ||
       delta.target_epoch() != plan.epoch ||
-      !ids.add_and_check(delta.delta_id()) {
+      !ids.insert_and_check(delta.delta_id()) {
       raise JobStoreError::PlanMismatch(plan.partition)
     }
     deltas.push(delta)
@@ -229,9 +229,7 @@ async fn JobStore::bind_work(
   work : SupervisorWork,
   append_only~ : Bool = false,
 ) -> Unit raise JobStoreError {
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let plan = self.check_work(work, append_only~)
   if self.work_plans.get(plan.partition) == Some(plan) {
@@ -248,9 +246,7 @@ pub async fn JobStore::drain_partition(
   worker_id : String,
   epoch : Int32,
 ) -> Unit raise JobStoreError {
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.commit({
     ..empty_job_entry("drain_partition"),

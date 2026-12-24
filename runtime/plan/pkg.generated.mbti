@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/runtime/plan"
 
 import {
@@ -35,15 +35,15 @@ pub(all) struct ExchangeRoute {
 }
 pub fn ExchangeRoute::compare(Self, Self) -> Int32
 pub fn ExchangeRoute::equal(Self, Self) -> Bool
-pub fn ExchangeRoute::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn ExchangeRoute::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn ExchangeRoute::ge(Self, Self) -> Bool
+pub fn ExchangeRoute::gt(Self, Self) -> Bool
 pub fn ExchangeRoute::hash(Self) -> Int32
 pub fn ExchangeRoute::hash_combine(Self, Hasher) -> Unit
+pub fn ExchangeRoute::le(Self, Self) -> Bool
+pub fn ExchangeRoute::lt(Self, Self) -> Bool
 pub fn ExchangeRoute::new(Int32, Int32) -> Self raise PlanError
 pub fn ExchangeRoute::not_equal(Self, Self) -> Bool
-pub fn ExchangeRoute::op_ge(Self, Self) -> Bool
-pub fn ExchangeRoute::op_gt(Self, Self) -> Bool
-pub fn ExchangeRoute::op_le(Self, Self) -> Bool
-pub fn ExchangeRoute::op_lt(Self, Self) -> Bool
 pub fn ExchangeRoute::source_partition(Self) -> Int32
 pub fn ExchangeRoute::target_partition(Self) -> Int32
 pub fn ExchangeRoute::to_json(Self) -> @json.Json

@@ -41,6 +41,10 @@ async fn with_live_recovery(
 }
 
 ///|
+/// Cancelling a worker blocked in a TCP read hangs on Windows even with
+/// moonbitlang/async 0.22.11, so this cancellation-heavy scenario runs on
+/// non-Windows platforms.
+#cfg(not(platform="windows"))
 async test "live reconnect resumes the same lease from its Worker checkpoint" {
   with_live_recovery <| ((directory, live, job) => {
     let server = @socket.TcpServer(

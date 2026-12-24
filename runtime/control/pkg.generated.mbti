@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/runtime/control"
 
 import {
@@ -85,7 +85,7 @@ pub(all) struct AssignmentSnapshot {
 pub fn AssignmentSnapshot::applied_offset(Self) -> Int64
 pub fn AssignmentSnapshot::epoch(Self) -> Int32
 pub fn AssignmentSnapshot::equal(Self, Self) -> Bool
-pub fn AssignmentSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn AssignmentSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn AssignmentSnapshot::next_offset(Self) -> Int64
 pub fn AssignmentSnapshot::not_equal(Self, Self) -> Bool
 pub fn AssignmentSnapshot::partition(Self) -> Int32
@@ -107,7 +107,7 @@ pub(all) struct CoordinatorSnapshot {
 pub fn CoordinatorSnapshot::assignments(Self) -> ArrayView[AssignmentSnapshot]
 pub fn CoordinatorSnapshot::epochs(Self) -> ArrayView[EpochSnapshot]
 pub fn CoordinatorSnapshot::equal(Self, Self) -> Bool
-pub fn CoordinatorSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn CoordinatorSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn CoordinatorSnapshot::not_equal(Self, Self) -> Bool
 pub fn CoordinatorSnapshot::to_json(Self) -> @json.Json
 pub fn CoordinatorSnapshot::to_repr(Self) -> @debug.Repr
@@ -154,7 +154,7 @@ pub(all) struct EpochSnapshot {
   epoch : Int32
 }
 pub fn EpochSnapshot::equal(Self, Self) -> Bool
-pub fn EpochSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn EpochSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn EpochSnapshot::not_equal(Self, Self) -> Bool
 pub fn EpochSnapshot::to_json(Self) -> @json.Json
 pub fn EpochSnapshot::to_repr(Self) -> @debug.Repr
@@ -175,7 +175,7 @@ pub fn JobPartition::applied_offset(Self) -> Int64
 pub fn JobPartition::epoch(Self) -> Int32
 pub fn JobPartition::equal(Self, Self) -> Bool
 pub fn JobPartition::failure_reason(Self) -> String?
-pub fn JobPartition::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobPartition::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobPartition::next_offset(Self) -> Int64
 pub fn JobPartition::not_equal(Self, Self) -> Bool
 pub fn JobPartition::partition(Self) -> Int32
@@ -197,12 +197,12 @@ pub(all) enum JobPartitionPhase {
 }
 pub fn JobPartitionPhase::compare(Self, Self) -> Int32
 pub fn JobPartitionPhase::equal(Self, Self) -> Bool
-pub fn JobPartitionPhase::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobPartitionPhase::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn JobPartitionPhase::ge(Self, Self) -> Bool
+pub fn JobPartitionPhase::gt(Self, Self) -> Bool
+pub fn JobPartitionPhase::le(Self, Self) -> Bool
+pub fn JobPartitionPhase::lt(Self, Self) -> Bool
 pub fn JobPartitionPhase::not_equal(Self, Self) -> Bool
-pub fn JobPartitionPhase::op_ge(Self, Self) -> Bool
-pub fn JobPartitionPhase::op_gt(Self, Self) -> Bool
-pub fn JobPartitionPhase::op_le(Self, Self) -> Bool
-pub fn JobPartitionPhase::op_lt(Self, Self) -> Bool
 pub fn JobPartitionPhase::to_json(Self) -> @json.Json
 pub fn JobPartitionPhase::to_repr(Self) -> @debug.Repr
 
@@ -217,12 +217,12 @@ pub(all) enum JobPhase {
 }
 pub fn JobPhase::compare(Self, Self) -> Int32
 pub fn JobPhase::equal(Self, Self) -> Bool
-pub fn JobPhase::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobPhase::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn JobPhase::ge(Self, Self) -> Bool
+pub fn JobPhase::gt(Self, Self) -> Bool
+pub fn JobPhase::le(Self, Self) -> Bool
+pub fn JobPhase::lt(Self, Self) -> Bool
 pub fn JobPhase::not_equal(Self, Self) -> Bool
-pub fn JobPhase::op_ge(Self, Self) -> Bool
-pub fn JobPhase::op_gt(Self, Self) -> Bool
-pub fn JobPhase::op_le(Self, Self) -> Bool
-pub fn JobPhase::op_lt(Self, Self) -> Bool
 pub fn JobPhase::to_json(Self) -> @json.Json
 pub fn JobPhase::to_repr(Self) -> @debug.Repr
 
@@ -235,7 +235,7 @@ pub(all) struct JobReassignment {
 }
 pub fn JobReassignment::epoch(Self) -> Int32
 pub fn JobReassignment::equal(Self, Self) -> Bool
-pub fn JobReassignment::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobReassignment::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobReassignment::new(Int32, String, Int32, Int64) -> Self
 pub fn JobReassignment::not_equal(Self, Self) -> Bool
 pub fn JobReassignment::partition(Self) -> Int32
@@ -258,7 +258,7 @@ pub(all) struct JobSnapshot {
 }
 pub fn JobSnapshot::equal(Self, Self) -> Bool
 pub fn JobSnapshot::failure_reason(Self) -> String?
-pub fn JobSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn JobSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobSnapshot::job_id(Self) -> String
 pub fn JobSnapshot::not_equal(Self, Self) -> Bool
 pub fn JobSnapshot::operator_id(Self) -> String
@@ -372,7 +372,7 @@ pub(all) enum WorkerLifecycle {
   Fenced
 }
 pub fn WorkerLifecycle::equal(Self, Self) -> Bool
-pub fn WorkerLifecycle::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerLifecycle::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerLifecycle::not_equal(Self, Self) -> Bool
 pub fn WorkerLifecycle::to_json(Self) -> @json.Json
 pub fn WorkerLifecycle::to_repr(Self) -> @debug.Repr
@@ -388,7 +388,7 @@ pub(all) struct WorkerSnapshot {
   last_heartbeat_tick : Int64?
 }
 pub fn WorkerSnapshot::equal(Self, Self) -> Bool
-pub fn WorkerSnapshot::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn WorkerSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerSnapshot::lifecycle(Self) -> WorkerLifecycle
 pub fn WorkerSnapshot::not_equal(Self, Self) -> Bool
 pub fn WorkerSnapshot::to_json(Self) -> @json.Json

@@ -208,7 +208,7 @@ pub extend EventRange with Debug::{to_repr}
 pub extend EventRange with Eq::{not_equal, equal}
 
 ///|
-pub extend EventRange with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend EventRange with Compare::{lt, le, ge, compare, gt}
 
 ///|
 pub extend EventRange with ToJson::{to_json}

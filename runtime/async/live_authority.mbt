@@ -29,17 +29,11 @@ pub fn SourceBackedJob::set_authority_barrier(
 pub async fn SourceBackedJob::authority_snapshot(
   self : SourceBackedJob,
 ) -> LiveJobAuthoritySnapshot raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
-  self.job_store.write_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.job_store.write_lock.acquire()
   defer self.job_store.write_lock.release()
-  self.coordinator.write_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.coordinator.write_lock.acquire()
   defer self.coordinator.write_lock.release()
   let confirmed_watermarks = self.confirmed_watermarks.to_array()
   confirmed_watermarks.sort_by((a, b) => a.0.compare(b.0))
@@ -114,7 +108,7 @@ async fn SourceBackedJob::restore_source_authority(
     if partition < 0 ||
       partition >= count ||
       timestamp < -1L ||
-      !seen.add_and_check(partition) {
+      !seen.insert_and_check(partition) {
       raise FrameIoError::Handler("invalid confirmed authority watermark")
     }
   }
@@ -122,7 +116,7 @@ async fn SourceBackedJob::restore_source_authority(
   for (partition, cuts) in snapshot.acknowledged_cuts {
     if partition < 0 ||
       partition >= count ||
-      !seen.add_and_check(partition) ||
+      !seen.insert_and_check(partition) ||
       cuts.length() != count ||
       cuts.any(cut => cut < 0L) {
       raise FrameIoError::Handler("invalid authority checkpoint cut")
@@ -137,7 +131,7 @@ async fn SourceBackedJob::restore_source_authority(
   for (partition, id) in snapshot.retirement_acks {
     if partition < 0 ||
       partition >= count ||
-      !seen.add_and_check(partition) ||
+      !seen.insert_and_check(partition) ||
       (retirement is Some(value) && value.checkpoint_id() != id) {
       raise FrameIoError::Handler("invalid authority retirement ACK")
     }

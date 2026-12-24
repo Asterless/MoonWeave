@@ -184,7 +184,7 @@ fn apply_durable_outbox_entry(
       guard known_digests.contains(entry.delta_id) else {
         raise DurableOutboxError::UnknownDelta(entry.delta_id)
       }
-      acked.add(entry.delta_id)
+      acked.insert(entry.delta_id)
       known.remove(entry.delta_id)
       let mut index = 0
       while index < pending.length() {
@@ -206,7 +206,7 @@ fn apply_durable_outbox_entry(
         _ => ()
       }
       known_digests[entry.delta_id] = digest
-      acked.add(entry.delta_id)
+      acked.insert(entry.delta_id)
       known.remove(entry.delta_id)
       let mut index = 0
       while index < pending.length() {
