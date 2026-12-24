@@ -130,7 +130,7 @@ async test "graph watermarks cross stage ACKs and recover active windows" {
             task.cancel()
           }
           for task in tasks {
-            ignore(task.wait() catch { _ => () })
+            ignore(task.wait() catch { error => Err(@debug.to_string(error)) })
           }
         } else {
           progress = "recovered input"
