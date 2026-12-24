@@ -22,8 +22,8 @@ fn drain_test_session() -> @protocol.CoordinatorSession raise {
 ///|
 fn drain_test_frame(
   ack : @protocol.DrainAck,
-  epoch? : Int = 3,
-  session_id? : String = "drain-session",
+  epoch~ : Int32 = 3,
+  session_id~ : String = "drain-session",
 ) -> @protocol.Frame raise {
   @protocol.Frame::new(
     @protocol.protocol_version(),

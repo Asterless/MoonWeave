@@ -33,9 +33,7 @@ async fn SourceBackedExecution::pump_json_lines_source(
     }
     source.commit(next_offset)
     if events.is_empty() {
-      @async_runtime.sleep(10) catch {
-        error => raise source_error("poll file", error)
-      }
+      @async_runtime.sleep(10)
     }
   }
 }

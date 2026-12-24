@@ -17,7 +17,7 @@ fn source_event(
 async test "source log recovers content and idempotent offsets" {
   let directory = @fs.tmpdir(prefix="moonweave-source-log")
   let path = directory + "/source.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -30,7 +30,7 @@ async test "source log recovers content and idempotent offsets" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let first = source_event("source", 0, "account", "B")
   let second = source_event("source", 1, "account", "C")
   let source = SourceLog::open(path)
@@ -61,7 +61,7 @@ async test "source log recovers content and idempotent offsets" {
 async test "source log applies an explicit in-memory event budget" {
   let directory = @fs.tmpdir(prefix="moonweave-source-limit")
   let path = directory + "/source.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -71,7 +71,7 @@ async test "source log applies an explicit in-memory event budget" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let source = SourceLog::open(path, maximum_entries=1)
   ignore(source.append(0, 0L, source_event("limited", 0L, "a", "B")))
   try source.append(0, 0L, source_event("limited", 1L, "a", "C")) catch {
@@ -90,7 +90,7 @@ async test "source log applies an explicit in-memory event budget" {
 async test "source log compaction preserves logical offsets and rejects retired offsets" {
   let directory = @fs.tmpdir(prefix="moonweave-source-compact")
   let path = directory + "/source.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -103,7 +103,7 @@ async test "source log compaction preserves logical offsets and rejects retired 
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let source = SourceLog::open(path)
   let first = source_event("compact", 0L, "a", "B")
   let second = source_event("compact", 1L, "a", "C")
@@ -134,7 +134,7 @@ async test "source log compaction preserves logical offsets and rejects retired 
 async test "source retention barrier covers appends after a previous compact" {
   let directory = @fs.tmpdir(prefix="moonweave-source-barrier")
   let path = directory + "/source.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -147,7 +147,7 @@ async test "source retention barrier covers appends after a previous compact" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let source = SourceLog::open(path)
   let first = source_event("barrier", 0L, "a", "B")
   let second = source_event("barrier", 1L, "a", "C")
@@ -167,7 +167,7 @@ async test "source retention barrier covers appends after a previous compact" {
 async test "ingress rebuilds work under a reassigned epoch" {
   let directory = @fs.tmpdir(prefix="moonweave-ingress")
   let path = directory + "/source.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -180,7 +180,7 @@ async test "ingress rebuilds work under a reassigned epoch" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let plan = @plan.JobSpec::new(
     "job",
     "reachability",
@@ -231,7 +231,7 @@ async test "ingress rebuilds work under a reassigned epoch" {
 async test "ingress dispatch checks every exchange destination before enqueue" {
   let directory = @fs.tmpdir(prefix="moonweave-ingress-dispatch")
   let path = directory + "/source.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -244,7 +244,7 @@ async test "ingress dispatch checks every exchange destination before enqueue" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let plan = @plan.JobSpec::new(
     "job",
     "reachability",
@@ -288,7 +288,7 @@ async test "ingress dispatch checks every exchange destination before enqueue" {
 }
 
 ///|
-fn key_for_partition(plan : @plan.JobSpec, partition : Int) -> String {
+fn key_for_partition(plan : @plan.JobSpec, partition : Int32) -> String {
   for index in 0..<10000 {
     let key = "partition-key-" + index.to_string()
     if plan.partition_for_key(key) == partition {
@@ -302,7 +302,7 @@ fn key_for_partition(plan : @plan.JobSpec, partition : Int) -> String {
 async test "ingress recovery rebuilds primary and inbound exchange work" {
   let directory = @fs.tmpdir(prefix="moonweave-ingress-recovery")
   let path = directory + "/source.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -315,7 +315,7 @@ async test "ingress recovery rebuilds primary and inbound exchange work" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let plan = @plan.JobSpec::new(
     "job",
     "reachability",
@@ -365,7 +365,7 @@ async test "ingress recovery rebuilds primary and inbound exchange work" {
 async test "supervisor work permits multiple partitions on one worker" {
   let directory = @fs.tmpdir(prefix="moonweave-ingress-duplicate-worker")
   let path = directory + "/source.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -375,7 +375,7 @@ async test "supervisor work permits multiple partitions on one worker" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let plan = @plan.JobSpec::new("job", "operator", 2, ["worker-a"], [])
   let control = @control.CoordinatorState::new("cluster-a", "coordinator")
   ignore(
@@ -399,7 +399,7 @@ async test "ingress dispatch can enqueue into a durable exchange outbox" {
   let directory = @fs.tmpdir(prefix="moonweave-ingress-durable-outbox")
   let source_path = directory + "/source.wal"
   let outbox_path = directory + "/exchange.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(source_path) catch {
       _ => ()
     }
@@ -421,7 +421,7 @@ async test "ingress dispatch can enqueue into a durable exchange outbox" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let plan = @plan.JobSpec::new(
     "durable-ingress",
     "reachability",
@@ -468,7 +468,7 @@ async test "completed source barrier retires acknowledged durable deltas" {
   let directory = @fs.tmpdir(prefix="moonweave-ingress-retention")
   let source_path = directory + "/source.wal"
   let outbox_path = directory + "/exchange.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(source_path) catch {
       _ => ()
     }
@@ -490,7 +490,7 @@ async test "completed source barrier retires acknowledged durable deltas" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let plan = @plan.JobSpec::new(
     "retention-ingress",
     "reachability",

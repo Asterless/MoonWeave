@@ -2,15 +2,16 @@
 /// A stable identity for code that can run on a Worker. Static custom
 /// operators are compiled into the Worker binary and selected through this
 /// identity; the artifact envelope does not load code dynamically.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct OperatorRef {
   id : String
-  version : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  version : Int32
+}
 
 ///|
 pub fn OperatorRef::new(
   id : String,
-  version : Int,
+  version : Int32,
 ) -> OperatorRef raise ApiError {
   if id.is_empty() {
     raise ApiError::EmptyOperatorId
@@ -42,7 +43,7 @@ pub fn OperatorRef::id(self : OperatorRef) -> String {
 }
 
 ///|
-pub fn OperatorRef::version(self : OperatorRef) -> Int {
+pub fn OperatorRef::version(self : OperatorRef) -> Int32 {
   self.version
 }
 
@@ -193,10 +194,10 @@ pub fn OperatorDescriptor::custom(
   output_schema : String,
   process : (@task.TaskInput) -> Array[Json] raise @task.TaskError,
   validate : (Json) -> Unit raise @task.TaskError,
-  runtime_abi? : String = "moonweave-task-json-v1",
-  dependency_digest? : String = "custom-v1",
-  deterministic? : Bool = true,
-  supports_proof? : Bool = false,
+  runtime_abi~ : String = "moonweave-task-json-v1",
+  dependency_digest~ : String = "custom-v1",
+  deterministic~ : Bool = true,
+  supports_proof~ : Bool = false,
 ) -> OperatorDescriptor raise ApiError {
   let implementation = @task.CustomOperator::new(
     reference.id(),
@@ -385,10 +386,10 @@ pub fn OperatorDescriptor::validate_event(
 fn OperatorDescriptor::create_task(
   self : OperatorDescriptor,
   task_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   start_offset : Int64,
-  max_state_events : Int,
+  max_state_events : Int32,
   event_time_config? : @task.TaskEventTimeConfig,
   graph_input? : @task.TaskGraphConfig,
 ) -> @task.Task raise ApiError {
@@ -473,3 +474,15 @@ pub fn OperatorRegistry::resolve_artifact(
   }
   descriptor
 }
+
+///|
+pub extend OperatorRef with Debug::{to_repr}
+
+///|
+pub extend OperatorRef with Eq::{not_equal, equal}
+
+///|
+pub extend OperatorRef with ToJson::{to_json}
+
+///|
+pub extend OperatorRef with FromJson::{from_json}

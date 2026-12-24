@@ -19,12 +19,12 @@ pub fn State::copy(self : State) -> State {
 }
 
 ///|
-pub fn State::edge_count(self : State) -> Int {
+pub fn State::edge_count(self : State) -> Int32 {
   self.edges.length()
 }
 
 ///|
-pub fn State::fact_count(self : State) -> Int {
+pub fn State::fact_count(self : State) -> Int32 {
   self.closure.length()
 }
 
@@ -61,7 +61,7 @@ pub fn State::facts(self : State) -> Array[Reachable] {
 /// Add one edge and return only newly derived reachability facts.
 pub fn State::apply(self : State, edge : Edge) -> Array[Reachable] {
   let input = (edge.source(), edge.target())
-  if !self.edges.add_and_check(input) {
+  if !self.edges.insert_and_check(input) {
     return []
   }
   let predecessors : Set[String] = Set([edge.source()])
@@ -69,16 +69,16 @@ pub fn State::apply(self : State, edge : Edge) -> Array[Reachable] {
   for pair in self.closure {
     let (source, target) = pair
     if target == edge.source() {
-      predecessors.add(source)
+      predecessors.insert(source)
     }
     if source == edge.target() {
-      successors.add(target)
+      successors.insert(target)
     }
   }
   let added = []
   for source in predecessors {
     for target in successors {
-      if self.closure.add_and_check((source, target)) {
+      if self.closure.insert_and_check((source, target)) {
         added.push(Reachable::new(source, target))
       }
     }

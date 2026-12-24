@@ -2,15 +2,16 @@
 /// Pure application state captured at a durable Worker checkpoint. The event
 /// set contains both admitted and causally pending inputs; replaying it into a
 /// fresh operator reconstructs the exact monotone state without any IO.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskSnapshot {
   task_id : String
   operator_id : String
   operator : OperatorKind
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   frontier_digest : String
-  emitted_outputs : Int
+  emitted_outputs : Int32
   events : Array[@protocol.EventRecord]
   operator_capability : String
   materialized_state : Json?
@@ -18,7 +19,7 @@ pub(all) struct TaskSnapshot {
   graph_state : Json?
   watermark : Int64?
   watermark_requested : Int64?
-  late_events : Int?
+  late_events : Int32?
   event_time_config : TaskEventTimeConfig?
   // Optional for compatibility with checkpoints written before event-time
   // state existed.  This remains the single v1 snapshot schema.
@@ -26,14 +27,15 @@ pub(all) struct TaskSnapshot {
   join_left : Array[@protocol.EventRecord]?
   join_right : Array[@protocol.EventRecord]?
   join_emitted : Array[(@causal.EventId, @causal.EventId)]?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskWindowBucket {
   key : String
   start_ms : Int64
   total : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn TaskSnapshot::task_id(self : TaskSnapshot) -> String {
@@ -61,12 +63,12 @@ pub fn TaskSnapshot::operator_capability(self : TaskSnapshot) -> String {
 }
 
 ///|
-pub fn TaskSnapshot::partition(self : TaskSnapshot) -> Int {
+pub fn TaskSnapshot::partition(self : TaskSnapshot) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn TaskSnapshot::epoch(self : TaskSnapshot) -> Int {
+pub fn TaskSnapshot::epoch(self : TaskSnapshot) -> Int32 {
   self.epoch
 }
 
@@ -81,7 +83,7 @@ pub fn TaskSnapshot::frontier_digest(self : TaskSnapshot) -> String {
 }
 
 ///|
-pub fn TaskSnapshot::emitted_outputs(self : TaskSnapshot) -> Int {
+pub fn TaskSnapshot::emitted_outputs(self : TaskSnapshot) -> Int32 {
   self.emitted_outputs
 }
 
@@ -96,7 +98,7 @@ pub fn TaskSnapshot::watermark_requested(self : TaskSnapshot) -> Int64 {
 }
 
 ///|
-pub fn TaskSnapshot::late_events(self : TaskSnapshot) -> Int {
+pub fn TaskSnapshot::late_events(self : TaskSnapshot) -> Int32 {
   self.late_events.unwrap_or(0)
 }
 
@@ -149,7 +151,7 @@ pub fn TaskSnapshot::events(
 pub fn TaskSnapshot::rebind(
   self : TaskSnapshot,
   task_id : String,
-  epoch : Int,
+  epoch : Int32,
 ) -> TaskSnapshot raise TaskError {
   if task_id.is_empty() {
     raise TaskError::EmptyTaskId
@@ -159,3 +161,27 @@ pub fn TaskSnapshot::rebind(
   }
   { ..self, task_id, epoch, }
 }
+
+///|
+pub extend TaskSnapshot with Debug::{to_repr}
+
+///|
+pub extend TaskSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend TaskSnapshot with ToJson::{to_json}
+
+///|
+pub extend TaskSnapshot with FromJson::{from_json}
+
+///|
+pub extend TaskWindowBucket with Debug::{to_repr}
+
+///|
+pub extend TaskWindowBucket with Eq::{not_equal, equal}
+
+///|
+pub extend TaskWindowBucket with ToJson::{to_json}
+
+///|
+pub extend TaskWindowBucket with FromJson::{from_json}

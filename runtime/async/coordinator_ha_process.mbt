@@ -1,9 +1,10 @@
 ///|
 /// Errors raised by the cross-process Coordinator quorum protocol.
+#derive(Debug, Eq)
 pub(all) suberror CoordinatorHaNodeError {
   InvalidCluster
   InvalidNode
-  InvalidReplicaCount(Int)
+  InvalidReplicaCount(Int32)
   DuplicateNode(String)
   InvalidLease(Int64)
   Io(String)
@@ -12,15 +13,16 @@ pub(all) suberror CoordinatorHaNodeError {
   Closed
   NotLeader(expected~ : String, actual~ : String)
   StaleTerm(expected~ : Int64, actual~ : Int64)
-  NoQuorum(required~ : Int, available~ : Int)
+  NoQuorum(required~ : Int32, available~ : Int32)
   CommandMissing(Int64)
   CommandGap(expected~ : Int64, actual~ : Int64)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Configuration for one process in a file-backed Coordinator quorum. The
 /// root directory is shared by the members for this local protocol; each
 /// member still owns a separate CoordinatorStore WAL below that directory.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CoordinatorHaNodeConfig {
   cluster_id : String
   coordinator_id : String
@@ -29,7 +31,7 @@ pub(all) struct CoordinatorHaNodeConfig {
   root : String
   lease_ms : Int64
   maximum_bytes : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn CoordinatorHaNodeConfig::new(
@@ -38,8 +40,8 @@ pub fn CoordinatorHaNodeConfig::new(
   node_id : String,
   node_ids : ArrayView[String],
   root : String,
-  lease_ms? : Int64 = 1000L,
-  maximum_bytes? : Int64 = 268435456L,
+  lease_ms~ : Int64 = 1000L,
+  maximum_bytes~ : Int64 = 268435456L,
 ) -> CoordinatorHaNodeConfig raise CoordinatorHaNodeError {
   if cluster_id.is_empty() || coordinator_id.is_empty() {
     raise CoordinatorHaNodeError::InvalidCluster
@@ -60,7 +62,7 @@ pub fn CoordinatorHaNodeConfig::new(
     if id.is_empty() || id.contains("/") {
       raise CoordinatorHaNodeError::InvalidNode
     }
-    if !seen.add_and_check(id) {
+    if !seen.insert_and_check(id) {
       raise CoordinatorHaNodeError::DuplicateNode(id)
     }
     if id == node_id {
@@ -88,12 +90,13 @@ pub fn CoordinatorHaNodeConfig::new(
 /// The current-schema durable state owned by one Coordinator deployment. The
 /// file protocol treats these values as an atomic commit unit: a follower may
 /// apply none of them until the command index is committed.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CoordinatorHaStateBundle {
   coordinator : Json
   job : Json
   driver : Json
   source : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn CoordinatorHaNodeConfig::cluster_id(
@@ -136,40 +139,44 @@ pub fn CoordinatorHaNodeConfig::lease_ms(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct CoordinatorHaTerm {
-  version : Int
+  version : Int32
   mut term : Int64
   mut leader : String
   mut lease_until : Int64
   mut commit_index : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct CoordinatorHaHeartbeat {
-  version : Int
+  version : Int32
   node_id : String
   term : Int64
   timestamp : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct CoordinatorHaCommand {
-  version : Int
+  version : Int32
   term : Int64
   index : Int64
   leader : String
   snapshot : @control.CoordinatorSnapshot
   state : CoordinatorHaStateBundle?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct CoordinatorHaAck {
-  version : Int
+  version : Int32
   node_id : String
   term : Int64
   index : Int64
   kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A process-local handle to one member of the file-backed quorum.
@@ -288,10 +295,8 @@ async fn ha_mkdir(path : String) -> Unit raise CoordinatorHaNodeError {
 }
 
 ///|
-async fn ha_sleep(milliseconds : Int) -> Unit raise CoordinatorHaNodeError {
-  @async.sleep(milliseconds) catch {
-    error => raise ha_node_error("sleep", error)
-  }
+async fn ha_sleep(milliseconds : Int32) -> Unit raise CoordinatorHaNodeError {
+  @async.sleep(milliseconds)
 }
 
 ///|
@@ -465,7 +470,7 @@ async fn CoordinatorHaNode::ack_count(
   self : CoordinatorHaNode,
   command : CoordinatorHaCommand,
   kind : String,
-) -> Int raise CoordinatorHaNodeError {
+) -> Int32 raise CoordinatorHaNodeError {
   let mut count = 0
   for node_id in self.config.node_ids {
     let path = ha_ack_path(self.config, command.index, node_id, kind)
@@ -644,7 +649,7 @@ pub async fn CoordinatorHaNode::tick(
 pub async fn CoordinatorHaNode::propose_snapshot(
   self : CoordinatorHaNode,
   snapshot : @control.CoordinatorSnapshot,
-  state? : CoordinatorHaStateBundle? = None,
+  state~ : CoordinatorHaStateBundle? = None,
 ) -> Unit raise CoordinatorHaNodeError {
   if self.closed {
     raise CoordinatorHaNodeError::Closed
@@ -767,7 +772,9 @@ pub async fn CoordinatorHaNode::register_worker(
   let result = self.store.register_worker(worker_id, incarnation, capabilities) catch {
     error => raise CoordinatorHaNodeError::Store(error)
   }
-  errdefer (self.store.replace_snapshot(before) catch { _ => () })
+  errdefer (@async.protect_from_cancel(() => self.store.replace_snapshot(before)) catch {
+    _ => ()
+  })
   self.propose_snapshot(self.store.snapshot())
   result
 }
@@ -776,15 +783,17 @@ pub async fn CoordinatorHaNode::register_worker(
 /// Mutate one partition assignment under the quorum protocol.
 pub async fn CoordinatorHaNode::assign(
   self : CoordinatorHaNode,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> @control.PartitionAssignment raise CoordinatorHaNodeError {
   let before = self.store.snapshot()
   let result = self.store.assign(partition, worker_id, start_offset~) catch {
     error => raise CoordinatorHaNodeError::Store(error)
   }
-  errdefer (self.store.replace_snapshot(before) catch { _ => () })
+  errdefer (@async.protect_from_cancel(() => self.store.replace_snapshot(before)) catch {
+    _ => ()
+  })
   self.propose_snapshot(self.store.snapshot())
   result
 }
@@ -796,3 +805,81 @@ pub fn CoordinatorHaNode::close(self : CoordinatorHaNode) -> Unit {
     self.store.close()
   }
 }
+
+///|
+pub extend CoordinatorHaNodeError with Debug::{to_repr}
+
+///|
+pub extend CoordinatorHaNodeError with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorHaNodeConfig with Debug::{to_repr}
+
+///|
+pub extend CoordinatorHaNodeConfig with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorHaNodeConfig with ToJson::{to_json}
+
+///|
+pub extend CoordinatorHaNodeConfig with FromJson::{from_json}
+
+///|
+pub extend CoordinatorHaStateBundle with Debug::{to_repr}
+
+///|
+pub extend CoordinatorHaStateBundle with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorHaStateBundle with ToJson::{to_json}
+
+///|
+pub extend CoordinatorHaStateBundle with FromJson::{from_json}
+
+///|
+pub extend CoordinatorHaTerm with Debug::{to_repr}
+
+///|
+pub extend CoordinatorHaTerm with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorHaTerm with ToJson::{to_json}
+
+///|
+pub extend CoordinatorHaTerm with FromJson::{from_json}
+
+///|
+pub extend CoordinatorHaHeartbeat with Debug::{to_repr}
+
+///|
+pub extend CoordinatorHaHeartbeat with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorHaHeartbeat with ToJson::{to_json}
+
+///|
+pub extend CoordinatorHaHeartbeat with FromJson::{from_json}
+
+///|
+pub extend CoordinatorHaCommand with Debug::{to_repr}
+
+///|
+pub extend CoordinatorHaCommand with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorHaCommand with ToJson::{to_json}
+
+///|
+pub extend CoordinatorHaCommand with FromJson::{from_json}
+
+///|
+pub extend CoordinatorHaAck with Debug::{to_repr}
+
+///|
+pub extend CoordinatorHaAck with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorHaAck with ToJson::{to_json}
+
+///|
+pub extend CoordinatorHaAck with FromJson::{from_json}

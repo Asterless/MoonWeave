@@ -3,7 +3,7 @@
 /// Embedded Coordinator + two Workers in one process, using real TCP sessions.
 async fn main {
   let dir = @fs.tmpdir(prefix="moonweave-quickstart-")
-  defer @fs.rmdir(dir, recursive=true)
+  defer @async.protect_from_cancel(() => @fs.rmdir(dir, recursive=true))
   let cluster = @flow.ClusterConfig::new("demo", "coordinator", dir)
   let orders = [("apple", 3L), ("banana", 2L), ("apple", 4L)].mapi((i, order) => {
     @flow.KeyedSumEvent::new(

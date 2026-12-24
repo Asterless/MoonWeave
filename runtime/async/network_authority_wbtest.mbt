@@ -29,7 +29,7 @@ async fn authority_node_config(root : String) -> NetworkHaConfig {
 ///|
 async test "quorum election promise survives restart and rejects a stale candidate" {
   let root = @fs.tmpdir(prefix="moonweave-network-vote")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let config = authority_node_config(root)
   let node = NetworkHaNode::open(config)
   let vote : NetworkHaRequest = {
@@ -57,7 +57,7 @@ async test "quorum election promise survives restart and rejects a stale candida
 ///|
 async test "quorum replay chooses later term at equal index without regressing an election" {
   let root = @fs.tmpdir(prefix="moonweave-network-authority")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let config = authority_node_config(root)
   let node = NetworkHaNode::open(config)
   node.install_snapshot(1L, "a", 1L, { "revision": "unconfirmed" })
@@ -82,7 +82,7 @@ async test "quorum replay chooses later term at equal index without regressing a
 ///|
 async test "identical quorum retry still rejects a minority" {
   let root = @fs.tmpdir(prefix="moonweave-network-minority")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let node = NetworkHaNode::open(authority_node_config(root))
   defer node.close()
   let state : Json = { "revision": "one" }

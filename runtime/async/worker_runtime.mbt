@@ -1,26 +1,27 @@
 ///|
 /// Summary of one worker connection run, including records replayed before the
 /// live session and the final logical offsets.
+#derive(Debug, Eq)
 pub struct WorkerRunSummary {
-  replayed_batches : Int
-  replayed_deltas : Int
-  live_batches : Int
+  replayed_batches : Int32
+  replayed_deltas : Int32
+  live_batches : Int32
   persisted_offset : Int64
   applied_offset : Int64
-} derive(Debug, Eq)
+}
 
 ///|
-pub fn WorkerRunSummary::replayed_batches(self : WorkerRunSummary) -> Int {
+pub fn WorkerRunSummary::replayed_batches(self : WorkerRunSummary) -> Int32 {
   self.replayed_batches
 }
 
 ///|
-pub fn WorkerRunSummary::replayed_deltas(self : WorkerRunSummary) -> Int {
+pub fn WorkerRunSummary::replayed_deltas(self : WorkerRunSummary) -> Int32 {
   self.replayed_deltas
 }
 
 ///|
-pub fn WorkerRunSummary::live_batches(self : WorkerRunSummary) -> Int {
+pub fn WorkerRunSummary::live_batches(self : WorkerRunSummary) -> Int32 {
   self.live_batches
 }
 
@@ -91,8 +92,8 @@ fn admit_causal_delta(
 /// descendants are state too, so they count against the same Job budget.
 fn check_causal_state_limit(
   log : @causal.CausalLog[Json],
-  limit : Int,
-  operator_count? : Int = 0,
+  limit : Int32,
+  operator_count~ : Int32 = 0,
 ) -> Unit raise FrameIoError {
   if limit > 0 {
     let actual = log.state_count() + operator_count
@@ -108,18 +109,54 @@ fn check_causal_state_limit(
 /// distinguish its own deadline from a peer closing the socket.
 async fn read_frame_for_timeout(
   connection : @socket.Tcp,
-  maximum_frame_bytes : Int,
-) -> @protocol.Frame {
-  let header = connection.read_exactly(4)
+  buffer : Buffer,
+  pending : Array[@protocol.Frame],
+  maximum_frame_bytes : Int32,
+) -> Unit {
+  // Partial reads must survive a timeout cancellation and resume on the next
+  // poll; otherwise bytes already consumed from the socket are lost and the
+  // stream framing is corrupted.
+  while buffer.length() < 4 {
+    let remaining = 4 - buffer.length()
+    match connection.read_some(max_len=remaining) {
+      None => raise FrameIoError::Io("unexpected end of frame header")
+      Some(chunk) => {
+        if chunk.is_empty() {
+          raise FrameIoError::Io("unexpected end of frame header")
+        }
+        buffer.write_bytesview(chunk)
+      }
+    }
+  }
+  let header = buffer.to_bytes()
   let length = (header[0].to_int() << 24) +
     (header[1].to_int() << 16) +
     (header[2].to_int() << 8) +
     header[3].to_int()
   if length < 0 || length > maximum_frame_bytes {
+    buffer.reset()
     raise FrameIoError::FrameTooLarge(actual=length, limit=maximum_frame_bytes)
   }
-  let body = connection.read_exactly(length)
-  @protocol.Frame::decode_payload(body, maximum_frame_bytes~)
+  let total = 4 + length
+  while buffer.length() < total {
+    let remaining = total - buffer.length()
+    match connection.read_some(max_len=remaining) {
+      None => raise FrameIoError::Io("unexpected end of frame body")
+      Some(chunk) => {
+        if chunk.is_empty() {
+          raise FrameIoError::Io("unexpected end of frame body")
+        }
+        buffer.write_bytesview(chunk)
+      }
+    }
+  }
+  let frame_bytes = buffer.to_bytes()
+  buffer.reset()
+  let frame = @protocol.Frame::decode_payload(
+    frame_bytes[4:].to_owned(),
+    maximum_frame_bytes~,
+  )
+  pending.push(frame)
 }
 
 ///|
@@ -134,10 +171,11 @@ fn decode_batch_payload(
 ///|
 /// Exchange WAL records retain the stable delta identity because a delta has no
 /// primary source offset on the target assignment.
+#derive(Debug, Eq, ToJson, FromJson)
 struct DeltaWalRecord {
   delta_id : String
   delta : @protocol.DeltaBatch
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn load_wal_deltas(
@@ -186,27 +224,30 @@ fn load_wal_deltas(
 ///|
 /// Watermarks use a tagged record in the same WAL as source batches.  Keeping
 /// one sequence is necessary to preserve event/control ordering on replay.
+#derive(Debug, Eq, ToJson, FromJson)
 struct WatermarkWalRecord {
   kind : String
   watermark : @protocol.Watermark
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// The payload remains in the exchange WAL. This marker records its exact
 /// position relative to source batches and watermarks in the primary journal.
+#derive(Debug, Eq, ToJson, FromJson)
 struct DeltaOrderWalRecord {
   kind : String
   delta_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 enum WorkerWalRecord {
   Checkpoint(WorkerJournalCheckpoint)
   EmbeddedDelta(@protocol.DeltaBatch)
   Batch(@protocol.EventBatch)
   Watermark(@protocol.Watermark)
   Delta(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn decode_worker_record(encoded : Bytes) -> WorkerWalRecord raise FrameIoError {
@@ -346,7 +387,7 @@ fn replay_wal_records(
   watermark_handler : ((Int64) -> Unit raise FrameIoError)?,
   delta_handler : ((@protocol.DeltaBatch) -> Unit raise)?,
   known_deltas : Map[String, @protocol.DeltaBatch],
-) -> (Int, Int) raise FrameIoError {
+) -> (Int32, Int32) raise FrameIoError {
   let mut replayed = 0
   let mut replayed_deltas = 0
   for record in records {
@@ -500,7 +541,7 @@ async fn save_checkpoint(
   delta_wal_offset : Int64,
   state_schema : String,
   operator_state? : Json,
-  watermark? : Int64 = -1L,
+  watermark~ : Int64 = -1L,
 ) -> Unit raise FrameIoError {
   match checkpoint_path {
     None => ()
@@ -535,10 +576,10 @@ async fn save_checkpoint(
 async fn send_worker_ack(
   connection : @socket.Tcp,
   outbound : @protocol.FrameBuilder,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   offset : Int64,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
 ) -> Unit raise FrameIoError {
   let ack = @protocol.AckPersisted::new(partition, epoch, offset) catch {
     error => raise FrameIoError::Protocol(error)
@@ -556,12 +597,12 @@ async fn send_worker_ack(
 async fn send_worker_progress(
   connection : @socket.Tcp,
   outbound : @protocol.FrameBuilder,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   persisted_offset : Int64,
   applied_offset : Int64,
   frontier_digest : String,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
   watermark? : Int64,
 ) -> Unit raise FrameIoError {
   let progress = @protocol.Progress::new(
@@ -590,11 +631,11 @@ async fn send_worker_progress(
 async fn send_worker_credit(
   connection : @socket.Tcp,
   outbound : @protocol.FrameBuilder,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   events : Int64,
   bytes : Int64,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
 ) -> Unit raise FrameIoError {
   let credit = @protocol.Credit::new(partition, epoch, events, bytes) catch {
     error => raise FrameIoError::Protocol(error)
@@ -612,7 +653,7 @@ async fn send_worker_probe_reply(
   probe : @protocol.Probe,
   reached_offset : Int64,
   frontier_digest : String,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
 ) -> Unit raise FrameIoError {
   let reply = @protocol.ProbeReply::new(
     probe.query_id(),
@@ -636,10 +677,10 @@ async fn send_worker_probe_reply(
 async fn send_worker_heartbeat(
   connection : @socket.Tcp,
   outbound : @protocol.FrameBuilder,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   persisted_offset : Int64,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
 ) -> Unit raise FrameIoError {
   let heartbeat = @protocol.Heartbeat::new(
     partition, epoch, 0, persisted_offset,
@@ -660,9 +701,9 @@ async fn send_worker_delta_ack(
   connection : @socket.Tcp,
   outbound : @protocol.FrameBuilder,
   delta_id : String,
-  partition : Int,
-  epoch : Int,
-  maximum_frame_bytes : Int,
+  partition : Int32,
+  epoch : Int32,
+  maximum_frame_bytes : Int32,
 ) -> Unit raise FrameIoError {
   let ack = @protocol.DeltaAck::new(delta_id, partition, epoch) catch {
     error => raise FrameIoError::Protocol(error)
@@ -686,10 +727,10 @@ async fn run_worker_impl(
   wal_path : String,
   handler : (@protocol.EventBatch) -> Unit raise,
   checkpoint_path? : String,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
-  initial_credit_events? : Int64 = 128L,
-  initial_credit_bytes? : Int64 = 4L * 1024L * 1024L,
-  heartbeat_interval_ms? : Int = 0,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
+  initial_credit_events~ : Int64 = 128L,
+  initial_credit_bytes~ : Int64 = 4L * 1024L * 1024L,
+  heartbeat_interval_ms~ : Int32 = 0,
   delta_handler? : (@protocol.DeltaBatch) -> Unit raise,
   delta_wal_path? : String,
   assignment_validator? : (@protocol.Assignment) -> Unit raise FrameIoError,
@@ -697,8 +738,8 @@ async fn run_worker_impl(
   state_snapshot? : () -> Json raise FrameIoError,
   watermark_handler? : (Int64) -> Unit raise FrameIoError,
   output_barrier? : async () -> Unit raise FrameIoError,
-  requested_partition? : Int,
-  state_schema? : String = "moonweave:transport:v1",
+  requested_partition? : Int32,
+  state_schema~ : String = "moonweave:transport:v1",
   assignment_setup? : () -> Unit raise FrameIoError,
   drain_handler? : () -> Unit raise FrameIoError,
   output_summary? : () -> (
@@ -715,10 +756,10 @@ async fn run_worker_impl(
   job_id? : String,
   storage_prepare? : async (@protocol.Assignment) -> (String, String?, String?) raise FrameIoError,
   storage_budget_bytes? : Int64,
-  causal_state_limit? : Int = 0,
-  primary_admission_validator? : (@protocol.EventBatch) -> Int raise FrameIoError,
-  delta_admission_validator? : (@protocol.DeltaBatch) -> Int raise FrameIoError,
-  operator_state_count? : () -> Int,
+  causal_state_limit~ : Int32 = 0,
+  primary_admission_validator? : (@protocol.EventBatch) -> Int32 raise FrameIoError,
+  delta_admission_validator? : (@protocol.DeltaBatch) -> Int32 raise FrameIoError,
+  operator_state_count? : () -> Int32,
   state_compact? : (@causal.CausalRetirement) -> Unit raise FrameIoError,
   state_watermark? : () -> Int64,
   reclamation_barrier? : async () -> Unit raise FrameIoError,
@@ -1018,6 +1059,8 @@ async fn run_worker_impl(
     .unwrap_or(-1L)
   let mut journal_compacted = journal_checkpoint is Some(_)
   let mut reported_watermark = -1L
+  let frame_buffer = Buffer()
+  let pending_frames : Array[@protocol.Frame] = []
   for ;; {
     acquire()
     defer release()
@@ -1070,25 +1113,29 @@ async fn run_worker_impl(
     let frame = match heartbeat_interval_ms {
       0 => read_frame(connection, maximum_frame_bytes~)
       interval => {
-        let incoming = @async.with_timeout_opt(interval, () => {
-          read_frame_for_timeout(connection, maximum_frame_bytes)
-        }) catch {
-          error => raise FrameIoError::Io(@debug.to_string(error))
+        if pending_frames.is_empty() {
+          ignore(
+            @async.with_timeout_opt(interval, () => {
+              read_frame_for_timeout(
+                connection, frame_buffer, pending_frames, maximum_frame_bytes,
+              )
+            }) catch {
+              error => raise FrameIoError::Io(@debug.to_string(error))
+            },
+          )
         }
-        match incoming {
-          None => {
-            send_worker_heartbeat(
-              connection,
-              outbound,
-              assignment.partition(),
-              assignment.epoch(),
-              session.last_persisted_offset(),
-              maximum_frame_bytes,
-            )
-            continue
-          }
-          Some(value) => value
+        if pending_frames.is_empty() {
+          send_worker_heartbeat(
+            connection,
+            outbound,
+            assignment.partition(),
+            assignment.epoch(),
+            session.last_persisted_offset(),
+            maximum_frame_bytes,
+          )
+          continue
         }
+        pending_frames.remove(0)
       }
     }
     acquire()
@@ -1656,13 +1703,13 @@ pub async fn run_worker(
   wal_path : String,
   handler : (@protocol.EventBatch) -> Unit raise,
   checkpoint_path? : String,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
-  initial_credit_events? : Int64 = 128L,
-  initial_credit_bytes? : Int64 = 4L * 1024L * 1024L,
-  heartbeat_interval_ms? : Int = 0,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
+  initial_credit_events~ : Int64 = 128L,
+  initial_credit_bytes~ : Int64 = 4L * 1024L * 1024L,
+  heartbeat_interval_ms~ : Int32 = 0,
   delta_handler? : (@protocol.DeltaBatch) -> Unit raise,
   delta_wal_path? : String,
-  requested_partition? : Int,
+  requested_partition? : Int32,
   auth_token? : String,
 ) -> WorkerRunSummary raise FrameIoError {
   run_worker_impl(
@@ -1685,3 +1732,57 @@ pub async fn run_worker(
     auth_token?,
   )
 }
+
+///|
+pub extend WorkerRunSummary with Debug::{to_repr}
+
+///|
+pub extend WorkerRunSummary with Eq::{not_equal, equal}
+
+///|
+pub extend DeltaWalRecord with Debug::{to_repr}
+
+///|
+pub extend DeltaWalRecord with Eq::{not_equal, equal}
+
+///|
+pub extend DeltaWalRecord with ToJson::{to_json}
+
+///|
+pub extend DeltaWalRecord with FromJson::{from_json}
+
+///|
+pub extend WatermarkWalRecord with Debug::{to_repr}
+
+///|
+pub extend WatermarkWalRecord with Eq::{not_equal, equal}
+
+///|
+pub extend WatermarkWalRecord with ToJson::{to_json}
+
+///|
+pub extend WatermarkWalRecord with FromJson::{from_json}
+
+///|
+pub extend DeltaOrderWalRecord with Debug::{to_repr}
+
+///|
+pub extend DeltaOrderWalRecord with Eq::{not_equal, equal}
+
+///|
+pub extend DeltaOrderWalRecord with ToJson::{to_json}
+
+///|
+pub extend DeltaOrderWalRecord with FromJson::{from_json}
+
+///|
+pub extend WorkerWalRecord with Debug::{to_repr}
+
+///|
+pub extend WorkerWalRecord with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerWalRecord with ToJson::{to_json}
+
+///|
+pub extend WorkerWalRecord with FromJson::{from_json}

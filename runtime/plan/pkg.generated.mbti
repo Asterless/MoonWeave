@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/runtime/plan"
 
 import {
@@ -8,68 +8,97 @@ import {
 }
 
 // Values
-pub fn key_partition(String, Int) -> Int
+pub fn key_partition(String, Int32) -> Int32
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PlanError {
   EmptyJobId
   EmptyOperatorId
   EmptyWorkerId
   DuplicateWorker(String)
-  InvalidPartitionCount(Int)
-  InvalidPartition(Int)
+  InvalidPartitionCount(Int32)
+  InvalidPartition(Int32)
   InvalidOffset(Int64)
-  InvalidExchangeRoute(source~ : Int, target~ : Int)
-  MissingExchangeRoute(source~ : Int, target~ : Int)
-} derive(Eq, @debug.Debug)
+  InvalidExchangeRoute(source~ : Int32, target~ : Int32)
+  MissingExchangeRoute(source~ : Int32, target~ : Int32)
+}
+pub fn PlanError::equal(Self, Self) -> Bool
+pub fn PlanError::not_equal(Self, Self) -> Bool
+pub fn PlanError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ExchangeRoute {
-  source_partition : Int
-  target_partition : Int
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug, @json.FromJson)
-pub fn ExchangeRoute::new(Int, Int) -> Self raise PlanError
-pub fn ExchangeRoute::source_partition(Self) -> Int
-pub fn ExchangeRoute::target_partition(Self) -> Int
+  source_partition : Int32
+  target_partition : Int32
+}
+pub fn ExchangeRoute::compare(Self, Self) -> Int32
+pub fn ExchangeRoute::equal(Self, Self) -> Bool
+pub fn ExchangeRoute::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn ExchangeRoute::ge(Self, Self) -> Bool
+pub fn ExchangeRoute::gt(Self, Self) -> Bool
+pub fn ExchangeRoute::hash(Self) -> Int32
+pub fn ExchangeRoute::hash_combine(Self, Hasher) -> Unit
+pub fn ExchangeRoute::le(Self, Self) -> Bool
+pub fn ExchangeRoute::lt(Self, Self) -> Bool
+pub fn ExchangeRoute::new(Int32, Int32) -> Self raise PlanError
+pub fn ExchangeRoute::not_equal(Self, Self) -> Bool
+pub fn ExchangeRoute::source_partition(Self) -> Int32
+pub fn ExchangeRoute::target_partition(Self) -> Int32
+pub fn ExchangeRoute::to_json(Self) -> @json.Json
+pub fn ExchangeRoute::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct JobSpec {
   job_id : String
   operator_id : String
-  partition_count : Int
-  parallelism : Int
+  partition_count : Int32
+  parallelism : Int32
   workers : ReadOnlyArray[String]
   routes : ReadOnlyArray[ExchangeRoute]
-} derive(Eq, @debug.Debug)
-pub fn JobSpec::delta(Self, Int, Int, Int, Int, ArrayView[@protocol.EventRecord]) -> @protocol.DeltaBatch raise PlanError
-pub fn JobSpec::exchange_targets(Self, Int) -> Array[RouteTarget] raise PlanError
+}
+pub fn JobSpec::delta(Self, Int32, Int32, Int32, Int32, ArrayView[@protocol.EventRecord]) -> @protocol.DeltaBatch raise PlanError
+pub fn JobSpec::equal(Self, Self) -> Bool
+pub fn JobSpec::exchange_targets(Self, Int32) -> Array[RouteTarget] raise PlanError
 pub fn JobSpec::job_id(Self) -> String
-pub fn JobSpec::new(String, String, Int, ArrayView[String], ArrayView[ExchangeRoute], parallelism? : Int) -> Self raise PlanError
+pub fn JobSpec::new(String, String, Int32, ArrayView[String], ArrayView[ExchangeRoute], parallelism? : Int32) -> Self raise PlanError
+pub fn JobSpec::not_equal(Self, Self) -> Bool
 pub fn JobSpec::operator_id(Self) -> String
-pub fn JobSpec::owner(Self, Int) -> String raise PlanError
-pub fn JobSpec::parallelism(Self) -> Int
-pub fn JobSpec::partition_count(Self) -> Int
-pub fn JobSpec::partition_for_key(Self, String) -> Int
+pub fn JobSpec::owner(Self, Int32) -> String raise PlanError
+pub fn JobSpec::parallelism(Self) -> Int32
+pub fn JobSpec::partition_count(Self) -> Int32
+pub fn JobSpec::partition_for_key(Self, String) -> Int32
 pub fn JobSpec::plan_partitions(Self, start_offset? : Int64) -> Array[PartitionPlan] raise PlanError
-pub fn JobSpec::route_batch(Self, Int, Int, Int, ArrayView[@protocol.EventRecord]) -> Array[@protocol.DeltaBatch] raise PlanError
+pub fn JobSpec::route_batch(Self, Int32, Int32, Int32, ArrayView[@protocol.EventRecord]) -> Array[@protocol.DeltaBatch] raise PlanError
 pub fn JobSpec::route_event(Self, @protocol.EventRecord) -> RouteTarget
 pub fn JobSpec::route_key(Self, String) -> RouteTarget
 pub fn JobSpec::routes(Self) -> ArrayView[ExchangeRoute]
+pub fn JobSpec::to_repr(Self) -> @debug.Repr
 pub fn JobSpec::workers(Self) -> ArrayView[String]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct PartitionPlan {
-  partition : Int
+  partition : Int32
   worker_id : String
   start_offset : Int64
-} derive(Eq, @debug.Debug)
-pub fn PartitionPlan::partition(Self) -> Int
+}
+pub fn PartitionPlan::equal(Self, Self) -> Bool
+pub fn PartitionPlan::not_equal(Self, Self) -> Bool
+pub fn PartitionPlan::partition(Self) -> Int32
 pub fn PartitionPlan::start_offset(Self) -> Int64
+pub fn PartitionPlan::to_repr(Self) -> @debug.Repr
 pub fn PartitionPlan::worker_id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RouteTarget {
-  partition : Int
+  partition : Int32
   worker_id : String
-} derive(Eq, @debug.Debug)
-pub fn RouteTarget::partition(Self) -> Int
+}
+pub fn RouteTarget::equal(Self, Self) -> Bool
+pub fn RouteTarget::not_equal(Self, Self) -> Bool
+pub fn RouteTarget::partition(Self) -> Int32
+pub fn RouteTarget::to_repr(Self) -> @debug.Repr
 pub fn RouteTarget::worker_id(Self) -> String
 
 // Type aliases

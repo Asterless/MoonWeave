@@ -16,10 +16,11 @@ pub struct DriverCoordinator {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct DriverCoordinatorSummary {
   status : JobRunStatus
   execution : CoordinatorNodeSummary?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DriverCoordinatorSummary::status(
@@ -125,9 +126,7 @@ pub async fn DriverCoordinator::shutdown_gracefully(
       }
       if self.store.phase() == JobRunPhase::Running ||
         self.store.phase() == JobRunPhase::Draining {
-        self.command_lock.acquire() catch {
-          error => raise driver_error("lock graceful Driver shutdown", error)
-        }
+        self.command_lock.acquire()
         defer self.command_lock.release()
         if !self.closed && self.store.phase() == JobRunPhase::Running {
           ignore(self.store.drain())
@@ -152,9 +151,7 @@ pub async fn DriverCoordinator::shutdown_gracefully(
             // The normal tick can start the execution while shutdown yields.
             // Own the same lock and recheck before running inline, otherwise
             // two supervisors may claim the same durable JobStore.
-            self.command_lock.acquire() catch {
-              error => raise driver_error("lock graceful execution", error)
-            }
+            self.command_lock.acquire()
             defer self.command_lock.release()
             if self.live_task is None &&
               self.store.phase() == JobRunPhase::Draining {
@@ -180,7 +177,7 @@ pub async fn DriverCoordinator::shutdown_gracefully(
 async fn DriverCoordinator::rescale_workers(
   self : DriverCoordinator,
   workers : ArrayView[String],
-  parallelism? : Int,
+  parallelism? : Int32,
 ) -> Unit raise ApiError {
   self.validate_rescale_workers(workers)
   guard self.store.compiled is Some(job) else {
@@ -217,7 +214,7 @@ async fn DriverCoordinator::rescale_workers(
     }
     None => ()
   }
-  let assignments : Map[Int, @control.PartitionAssignment] = Map([])
+  let assignments : Map[Int32, @control.PartitionAssignment] = Map([])
   for raw in execution.coordinator.snapshot().assignments() {
     let assignment = @control.PartitionAssignment::from_snapshot(raw) catch {
       error => raise live_execution_error("decode rescale assignment", error)
@@ -321,7 +318,7 @@ fn DriverCoordinator::validate_rescale_workers(
   }
   let seen : Set[String] = Set([])
   for id in workers {
-    if !seen.add_and_check(id) ||
+    if !seen.insert_and_check(id) ||
       !self.data_listener.config.workers.any(slot => slot.worker_id() == id) {
       raise ApiError::InvalidWorkerAssignment(id)
     }
@@ -414,9 +411,7 @@ async fn DriverCoordinator::apply_command(
   self : DriverCoordinator,
   command : JobCommand,
 ) -> JobRunStatus raise ApiError {
-  self.command_lock.acquire() catch {
-    error => raise driver_error("lock Driver command", error)
-  }
+  self.command_lock.acquire()
   defer self.command_lock.release()
   if self.closed {
     raise ApiError::DriverClosed
@@ -629,7 +624,7 @@ async fn[T] DriverCoordinator::tick(
 /// ingress; success is recorded only after every Worker acknowledges its cut.
 pub async fn DriverCoordinator::run(
   self : DriverCoordinator,
-  keep_terminal? : Bool = false,
+  keep_terminal~ : Bool = false,
 ) -> DriverCoordinatorSummary raise ApiError {
   if self.closed {
     raise ApiError::DriverClosed
@@ -679,3 +674,9 @@ pub async fn DriverCoordinator::run(
     error => raise driver_error("Driver coordinator", error)
   }
 }
+
+///|
+pub extend DriverCoordinatorSummary with Debug::{to_repr}
+
+///|
+pub extend DriverCoordinatorSummary with Eq::{not_equal, equal}

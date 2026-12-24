@@ -13,9 +13,7 @@ pub async fn JobStore::replace_authority_snapshot(
     raise JobStoreError::AlreadyRunning
   }
   defer self.supervisor_lock.release()
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let before = self.state.snapshot()
   let snapshot = authority.snapshot
@@ -28,7 +26,7 @@ pub async fn JobStore::replace_authority_snapshot(
   let state = @control.JobState::from_snapshot(snapshot) catch {
     error => raise JobStoreError::Job(error)
   }
-  let plans : Map[Int, JobExecutionPlan] = Map([])
+  let plans : Map[Int32, JobExecutionPlan] = Map([])
   for encoded in authority.work_plans {
     let raw : JobExecutionPlan = @json.from_json(encoded) catch {
       _ => raise JobStoreError::Malformed

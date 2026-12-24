@@ -47,7 +47,7 @@ fn Task::validate_event_time_state(self : Task) -> Unit raise TaskError {
         bucket.start_ms % config.window_size_ms() != 0L ||
         bucket.start_ms > 9223372036854775807L - config.window_size_ms() ||
         bucket.start_ms + config.window_size_ms() <= self.watermark ||
-        !buckets.add_and_check((bucket.key, bucket.start_ms)) {
+        !buckets.insert_and_check((bucket.key, bucket.start_ms)) {
         raise TaskError::InvalidTransition
       }
     }
@@ -67,7 +67,7 @@ fn Task::validate_event_time_state(self : Task) -> Unit raise TaskError {
         raise TaskError::InvalidTransition
       }
       if record.input_id() != side ||
-        !seen.add_and_check(record.id()) ||
+        !seen.insert_and_check(record.id()) ||
         self.watermark == 9223372036854775807L ||
         join_expiry(timestamp, interval) < self.watermark ||
         !self.event_time_log.unwrap().contains(record.id()) {
@@ -90,7 +90,7 @@ fn Task::validate_event_time_state(self : Task) -> Unit raise TaskError {
             (rt >= lt && rt - lt <= config.join_after_ms()) ||
             (lt > rt && lt - rt <= config.join_before_ms())
           ) {
-          expected.add((left.id(), right.id()))
+          expected.insert((left.id(), right.id()))
         }
       }
     }

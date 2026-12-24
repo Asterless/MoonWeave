@@ -47,7 +47,7 @@ async test "durable suspect and delayed reassignment survive restart" {
   let directory = @fs.tmpdir(prefix="moonweave-liveness-store")
   let journal_path = directory + "/coordinator.journal"
   let checkpoint_path = directory + "/coordinator.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(journal_path) catch {
       _ => ()
     }
@@ -66,7 +66,7 @@ async test "durable suspect and delayed reassignment survive restart" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = CoordinatorStore::open(
     "cluster-a",
     "coordinator",
@@ -113,7 +113,9 @@ async test "durable suspect and delayed reassignment survive restart" {
 ///|
 async test "durable liveness recovery moves Job and Coordinator leases together" {
   let directory = @fs.tmpdir(prefix="moonweave-liveness-job")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   let coordinator = CoordinatorStore::open(
     "liveness-job-cluster",
     "coordinator",
@@ -177,12 +179,12 @@ async test "liveness recovery rejects an invalid store combination without mutat
     [],
   )
   let job = JobStore::open(spec, directory + "/job.wal")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     job.close()
     @fs.rmdir(directory, recursive=true) catch {
       _ => ()
     }
-  }
+  })
   let old = @protocol.Incarnation::new("store-mismatch-old")
   let replacement = @protocol.Incarnation::new("store-mismatch-replacement")
   ignore(coordinator.register_worker("worker-a", old, []))
@@ -233,13 +235,13 @@ async test "terminal Job liveness scan leaves the Worker lifecycle unchanged" {
     [],
   )
   let job = JobStore::open(spec, directory + "/job.wal")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     coordinator.close()
     job.close()
     @fs.rmdir(directory, recursive=true) catch {
       _ => ()
     }
-  }
+  })
   let old = @protocol.Incarnation::new("terminal-old")
   let replacement = @protocol.Incarnation::new("terminal-replacement")
   ignore(coordinator.register_worker("worker-a", old, []))

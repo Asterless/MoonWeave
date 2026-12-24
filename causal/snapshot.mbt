@@ -1,18 +1,20 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CausalEventSnapshot[T] {
   id : EventId
   parents : Array[EventId]
   key : String
   payload : T
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CausalLogSnapshot[T] {
   admitted : Array[CausalEventSnapshot[T]]
   pending : Array[CausalEventSnapshot[T]]
   retired : Array[EventRange]
-  maximum_pending : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  maximum_pending : Int32
+}
 
 ///|
 fn[T] event_snapshot(event : Event[T]) -> CausalEventSnapshot[T] {
@@ -80,3 +82,27 @@ pub fn[T : Eq] CausalLog::restore(
   }
   log
 }
+
+///|
+pub extend CausalEventSnapshot with Debug::{to_repr}
+
+///|
+pub extend CausalEventSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend CausalEventSnapshot with ToJson::{to_json}
+
+///|
+pub extend CausalEventSnapshot with FromJson::{from_json}
+
+///|
+pub extend CausalLogSnapshot with Debug::{to_repr}
+
+///|
+pub extend CausalLogSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend CausalLogSnapshot with ToJson::{to_json}
+
+///|
+pub extend CausalLogSnapshot with FromJson::{from_json}

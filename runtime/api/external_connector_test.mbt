@@ -3,7 +3,7 @@ async test "local cluster consumes JSONL source and idempotent JSONL sink" {
   let directory = @fs.tmpdir(prefix="moonweave-external-connectors")
   let source_path = directory + "/input.jsonl"
   let sink_path = directory + "/output.jsonl"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(directory) {
       @fs.remove(directory + "/" + name) catch {
         _ => ()
@@ -12,7 +12,7 @@ async test "local cluster consumes JSONL source and idempotent JSONL sink" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let event = Event::new(
     @causal.EventId::new("external", 0),
     [],
@@ -112,7 +112,7 @@ async test "static custom artifact runs through independent Driver and Worker re
   let worker_dir = root + "/worker"
   @fs.mkdir(coordinator_dir, recursive=true)
   @fs.mkdir(worker_dir, recursive=true)
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(30000, () => {
     let submit_registry = static_remote_registry()
     let coordinator_registry = static_remote_registry()

@@ -2,7 +2,7 @@
 async fn with_output_log_path(f : async (String) -> Unit) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-output-log")
   let path = directory + "/outputs.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -15,7 +15,7 @@ async fn with_output_log_path(f : async (String) -> Unit) -> Unit {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   f(path)
 }
 

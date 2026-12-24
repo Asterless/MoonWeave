@@ -21,9 +21,7 @@ pub async fn SourceBackedJob::advance_graph_watermark(
   if watermark < 0L || watermark == 9223372036854775807L {
     return
   }
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   guard self.external_watermark_store is Some(store) else { return }
   let before = store.progress.inputs

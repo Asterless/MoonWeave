@@ -7,8 +7,8 @@ fn cluster_error_at(stage : String, error : Error) -> ApiError {
 fn cluster_event_groups(
   job : CompiledJob,
   events : ArrayView[Event],
-) -> Map[Int, Array[Event]] {
-  let grouped : Map[Int, Array[Event]] = Map([])
+) -> Map[Int32, Array[Event]] {
+  let grouped : Map[Int32, Array[Event]] = Map([])
   for event in events {
     let partition = job.spec.route_event(event.record).partition()
     match grouped.get(partition) {
@@ -60,7 +60,7 @@ async fn CompiledJob::run_local_cluster_in_group(
   events : ArrayView[Event],
 ) -> ClusterRunSummary raise ApiError {
   let kafka_runtime = config.kafka_runtime.unwrap_or(KafkaRuntimeConfig::new())
-  let named_kafka : Array[(KafkaSource, Map[Int, Int64])] = []
+  let named_kafka : Array[(KafkaSource, Map[Int32, Int64])] = []
   let named_files : Array[JsonLinesSource] = []
   defer {
     for (source, _) in named_kafka {
@@ -98,7 +98,7 @@ async fn CompiledJob::run_local_cluster_in_group(
     None => ()
     Some(sink) => sink.close()
   })
-  let (input_events, kafka_next_offsets) : (Array[Event], Map[Int, Int64]?) = match
+  let (input_events, kafka_next_offsets) : (Array[Event], Map[Int32, Int64]?) = match
     (external_source, kafka_source) {
     (None, None) =>
       match self.definition.source {
@@ -222,7 +222,7 @@ async fn CompiledJob::run_local_cluster_in_group(
     )
     incarnations[worker_id] = incarnation
   }
-  let assignments : Map[Int, @control.PartitionAssignment] = Map([])
+  let assignments : Map[Int32, @control.PartitionAssignment] = Map([])
   for partition in 0..<self.spec.partition_count() {
     let worker_id = self.spec.owner(partition) catch {
       error => raise cluster_error_at("owner", error)
@@ -243,7 +243,7 @@ async fn CompiledJob::run_local_cluster_in_group(
     assignments[partition] = assignment
   }
   let grouped = cluster_event_groups(self, input_events)
-  let deltas_by_partition : Map[Int, Array[@protocol.DeltaBatch]] = Map([])
+  let deltas_by_partition : Map[Int32, Array[@protocol.DeltaBatch]] = Map([])
   for source_partition in 0..<self.spec.partition_count() {
     guard grouped.get(source_partition) is Some(source_events) else { continue }
     guard assignments.get(source_partition) is Some(source_assignment) else {

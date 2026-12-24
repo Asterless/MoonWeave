@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/cmd/coordinator_ha_fixture"
 
 import {
@@ -12,9 +12,11 @@ import {
 // Types and methods
 type FixtureState
 
-type HaRequest derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type HaRequest
 
-type HaResponse derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type HaResponse
 
 // Type aliases
 

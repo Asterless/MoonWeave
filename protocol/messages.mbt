@@ -1,13 +1,15 @@
 ///|
 /// Errors raised while decoding a typed payload carried by a valid frame.
+#derive(Debug, Eq)
 pub(all) suberror MessageError {
   Malformed
   WrongKind(expected~ : FrameKind, actual~ : FrameKind)
   Protocol(ProtocolError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// A causal event record used on the first data-plane workload.
+#derive(Debug, Eq, ToJson)
 pub(all) struct EventRecord {
   id : @causal.EventId
   parents : Array[@causal.EventId]
@@ -19,9 +21,10 @@ pub(all) struct EventRecord {
   /// Logical input identity used by multi-input operators. Ordinary records
   /// use `main`; join inputs use explicit identities such as `left`/`right`.
   input_id : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct EventRecordJson {
   id : @causal.EventId
   parents : Array[@causal.EventId]
@@ -29,11 +32,11 @@ struct EventRecordJson {
   payload : Json
   event_time : Int64?
   input_id : String?
-} derive(FromJson)
+}
 
 ///|
 /// JSON uses the same default logical input as the public constructor.
-pub impl @json.FromJson for EventRecord with fn from_json(json, path) {
+pub impl FromJson for EventRecord with fn from_json(json, path) {
   let value : EventRecordJson = @json.from_json(json, path~)
   EventRecord::new(
     value.id,
@@ -54,7 +57,7 @@ pub fn EventRecord::new(
   key : String,
   payload : Json,
   event_time? : Int64,
-  input_id? : String = "main",
+  input_id~ : String = "main",
 ) -> EventRecord raise ProtocolError {
   if input_id.is_empty() {
     raise ProtocolError::InvalidFrameField
@@ -77,16 +80,17 @@ pub fn EventRecord::new(
 }
 
 ///|
+#derive(Eq, ToJson, FromJson)
 pub(all) struct DriverSubmit {
   submission_id : String
   job : Json
   auth_token : String?
-} derive(Eq, ToJson, FromJson)
+}
 
 ///|
 /// Keep shared credentials out of diagnostics while retaining useful submit
 /// metadata for protocol debugging.
-pub impl @debug.Debug for DriverSubmit with fn to_repr(self) {
+pub impl Debug for DriverSubmit with fn to_repr(self) {
   @debug.Repr::record(
     Map([
       ("submission_id", Repr(self.submission_id)),
@@ -149,10 +153,11 @@ pub fn DriverSubmit::from_payload(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DriverCommand {
   command : String
   payload : Json?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn DriverCommand::new(
@@ -191,6 +196,7 @@ pub fn DriverCommand::from_payload(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DriverStatus {
   submission_id : String
   job_id : String
@@ -199,8 +205,8 @@ pub(all) struct DriverStatus {
   accepted_events : Int64
   failure : String?
   paused : Bool
-  parallelism : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  parallelism : Int32
+}
 
 ///|
 pub fn DriverStatus::new(
@@ -210,8 +216,8 @@ pub fn DriverStatus::new(
   phase : String,
   accepted_events : Int64,
   failure : String?,
-  paused? : Bool = false,
-  parallelism? : Int = 1,
+  paused~ : Bool = false,
+  parallelism~ : Int32 = 1,
 ) -> DriverStatus {
   {
     submission_id,
@@ -286,10 +292,11 @@ pub fn DriverStatus::from_payload(
 
 ///|
 /// Application rejection is separate from a terminal execution failure.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DriverReply {
   request_id : String
   result : Result[DriverStatus, String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn DriverReply::to_payload(self : DriverReply) -> String {
@@ -352,19 +359,20 @@ pub fn EventRecord::to_event(
 }
 
 ///|
+#derive(Eq, ToJson, FromJson)
 pub(all) struct Hello {
   worker_id : String
   job_id : String?
   incarnation : String
   capabilities : Array[String]
   last_session_id : String?
-  requested_partition : Int?
+  requested_partition : Int32?
   auth_token : String?
-} derive(Eq, ToJson, FromJson)
+}
 
 ///|
 /// Shared credentials are intentionally redacted from Hello diagnostics.
-pub impl @debug.Debug for Hello with fn to_repr(self) {
+pub impl Debug for Hello with fn to_repr(self) {
   @debug.Repr::record(
     Map([
       ("worker_id", Repr(self.worker_id)),
@@ -384,7 +392,7 @@ pub fn Hello::new(
   incarnation : String,
   capabilities : Array[String],
   last_session_id? : String,
-  requested_partition? : Int,
+  requested_partition? : Int32,
   auth_token? : String,
   job_id? : String,
 ) -> Hello raise ProtocolError {
@@ -444,7 +452,7 @@ pub fn Hello::last_session_id(self : Hello) -> String? {
 ///|
 /// Optional partition hint used when one Worker process owns multiple
 /// independent transport sessions. A missing hint preserves legacy routing.
-pub fn Hello::requested_partition(self : Hello) -> Int? {
+pub fn Hello::requested_partition(self : Hello) -> Int32? {
   self.requested_partition
 }
 
@@ -456,19 +464,20 @@ pub fn Hello::auth_token(self : Hello) -> String? {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AssignmentSpec {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   incarnation : String
   start_offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn AssignmentSpec::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   incarnation : String,
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> AssignmentSpec raise ProtocolError {
   if partition < 0 {
     raise ProtocolError::UnknownAssignment
@@ -486,12 +495,12 @@ pub fn AssignmentSpec::new(
 }
 
 ///|
-pub fn AssignmentSpec::partition(self : AssignmentSpec) -> Int {
+pub fn AssignmentSpec::partition(self : AssignmentSpec) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn AssignmentSpec::epoch(self : AssignmentSpec) -> Int {
+pub fn AssignmentSpec::epoch(self : AssignmentSpec) -> Int32 {
   self.epoch
 }
 
@@ -506,10 +515,11 @@ pub fn AssignmentSpec::start_offset(self : AssignmentSpec) -> Int64 {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Welcome {
   session_id : String
   assignment : AssignmentSpec?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Welcome::new(
@@ -533,16 +543,17 @@ pub fn Welcome::assignment(self : Welcome) -> AssignmentSpec? {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Resume {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   persisted_offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Resume::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   persisted_offset : Int64,
 ) -> Resume raise ProtocolError {
   if partition < 0 {
@@ -558,12 +569,12 @@ pub fn Resume::new(
 }
 
 ///|
-pub fn Resume::partition(self : Resume) -> Int {
+pub fn Resume::partition(self : Resume) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Resume::epoch(self : Resume) -> Int {
+pub fn Resume::epoch(self : Resume) -> Int32 {
   self.epoch
 }
 
@@ -573,17 +584,18 @@ pub fn Resume::persisted_offset(self : Resume) -> Int64 {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EventBatch {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   first_offset : Int64
   events : Array[EventRecord]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn EventBatch::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   first_offset : Int64,
   events : Array[EventRecord],
 ) -> EventBatch raise ProtocolError {
@@ -600,12 +612,12 @@ pub fn EventBatch::new(
 }
 
 ///|
-pub fn EventBatch::partition(self : EventBatch) -> Int {
+pub fn EventBatch::partition(self : EventBatch) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn EventBatch::epoch(self : EventBatch) -> Int {
+pub fn EventBatch::epoch(self : EventBatch) -> Int32 {
   self.epoch
 }
 
@@ -628,22 +640,23 @@ pub fn EventBatch::end_offset(self : EventBatch) -> Int64 {
 /// A derived event transfer between different Worker assignments. It has its
 /// own idempotence domain (the enclosing frame message ID), so it does not
 /// consume the target assignment's source offset cursor.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeltaBatch {
   delta_id : String
-  source_partition : Int
-  source_epoch : Int
-  target_partition : Int
-  target_epoch : Int
+  source_partition : Int32
+  source_epoch : Int32
+  target_partition : Int32
+  target_epoch : Int32
   events : Array[EventRecord]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn DeltaBatch::new(
   delta_id : String,
-  source_partition : Int,
-  source_epoch : Int,
-  target_partition : Int,
-  target_epoch : Int,
+  source_partition : Int32,
+  source_epoch : Int32,
+  target_partition : Int32,
+  target_epoch : Int32,
   events : Array[EventRecord],
 ) -> DeltaBatch raise ProtocolError {
   if delta_id.is_empty() {
@@ -672,22 +685,22 @@ pub fn DeltaBatch::delta_id(self : DeltaBatch) -> String {
 }
 
 ///|
-pub fn DeltaBatch::source_partition(self : DeltaBatch) -> Int {
+pub fn DeltaBatch::source_partition(self : DeltaBatch) -> Int32 {
   self.source_partition
 }
 
 ///|
-pub fn DeltaBatch::source_epoch(self : DeltaBatch) -> Int {
+pub fn DeltaBatch::source_epoch(self : DeltaBatch) -> Int32 {
   self.source_epoch
 }
 
 ///|
-pub fn DeltaBatch::target_partition(self : DeltaBatch) -> Int {
+pub fn DeltaBatch::target_partition(self : DeltaBatch) -> Int32 {
   self.target_partition
 }
 
 ///|
-pub fn DeltaBatch::target_epoch(self : DeltaBatch) -> Int {
+pub fn DeltaBatch::target_epoch(self : DeltaBatch) -> Int32 {
   self.target_epoch
 }
 
@@ -700,16 +713,17 @@ pub fn DeltaBatch::events(self : DeltaBatch) -> ArrayView[EventRecord] {
 /// A monotone event-time frontier for one assignment. Watermarks are control
 /// records, not source offsets, and therefore do not consume the input offset
 /// cursor. `Int64::MAX` is the end-of-input flush marker.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Watermark {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   timestamp : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Watermark::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   timestamp : Int64,
 ) -> Watermark raise ProtocolError {
   if partition < 0 || epoch < 0 || timestamp < 0L {
@@ -719,12 +733,12 @@ pub fn Watermark::new(
 }
 
 ///|
-pub fn Watermark::partition(self : Watermark) -> Int {
+pub fn Watermark::partition(self : Watermark) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Watermark::epoch(self : Watermark) -> Int {
+pub fn Watermark::epoch(self : Watermark) -> Int32 {
   self.epoch
 }
 
@@ -734,17 +748,18 @@ pub fn Watermark::timestamp(self : Watermark) -> Int64 {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Credit {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   events : Int64
   bytes : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Credit::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   events : Int64,
   bytes : Int64,
 ) -> Credit raise ProtocolError {
@@ -759,12 +774,12 @@ pub fn Credit::new(
 }
 
 ///|
-pub fn Credit::partition(self : Credit) -> Int {
+pub fn Credit::partition(self : Credit) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Credit::epoch(self : Credit) -> Int {
+pub fn Credit::epoch(self : Credit) -> Int32 {
   self.epoch
 }
 
@@ -779,16 +794,17 @@ pub fn Credit::bytes(self : Credit) -> Int64 {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AckPersisted {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn AckPersisted::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   offset : Int64,
 ) -> AckPersisted raise ProtocolError {
   if partition < 0 || epoch < 0 || offset < -1L {
@@ -798,12 +814,12 @@ pub fn AckPersisted::new(
 }
 
 ///|
-pub fn AckPersisted::partition(self : AckPersisted) -> Int {
+pub fn AckPersisted::partition(self : AckPersisted) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn AckPersisted::epoch(self : AckPersisted) -> Int {
+pub fn AckPersisted::epoch(self : AckPersisted) -> Int32 {
   self.epoch
 }
 
@@ -814,17 +830,18 @@ pub fn AckPersisted::offset(self : AckPersisted) -> Int64 {
 
 ///|
 /// Acknowledgement for one cross-Worker delta frame.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeltaAck {
   delta_id : String
-  target_partition : Int
-  target_epoch : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  target_partition : Int32
+  target_epoch : Int32
+}
 
 ///|
 pub fn DeltaAck::new(
   delta_id : String,
-  target_partition : Int,
-  target_epoch : Int,
+  target_partition : Int32,
+  target_epoch : Int32,
 ) -> DeltaAck raise ProtocolError {
   if delta_id.is_empty() {
     raise ProtocolError::InvalidDeltaId
@@ -844,28 +861,29 @@ pub fn DeltaAck::delta_id(self : DeltaAck) -> String {
 }
 
 ///|
-pub fn DeltaAck::target_partition(self : DeltaAck) -> Int {
+pub fn DeltaAck::target_partition(self : DeltaAck) -> Int32 {
   self.target_partition
 }
 
 ///|
-pub fn DeltaAck::target_epoch(self : DeltaAck) -> Int {
+pub fn DeltaAck::target_epoch(self : DeltaAck) -> Int32 {
   self.target_epoch
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Heartbeat {
-  partition : Int
-  epoch : Int
-  queue_depth : Int
+  partition : Int32
+  epoch : Int32
+  queue_depth : Int32
   persisted_offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Heartbeat::new(
-  partition : Int,
-  epoch : Int,
-  queue_depth : Int,
+  partition : Int32,
+  epoch : Int32,
+  queue_depth : Int32,
   persisted_offset : Int64,
 ) -> Heartbeat raise ProtocolError {
   if partition < 0 || epoch < 0 || queue_depth < 0 || persisted_offset < -1L {
@@ -875,17 +893,17 @@ pub fn Heartbeat::new(
 }
 
 ///|
-pub fn Heartbeat::partition(self : Heartbeat) -> Int {
+pub fn Heartbeat::partition(self : Heartbeat) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Heartbeat::epoch(self : Heartbeat) -> Int {
+pub fn Heartbeat::epoch(self : Heartbeat) -> Int32 {
   self.epoch
 }
 
 ///|
-pub fn Heartbeat::queue_depth(self : Heartbeat) -> Int {
+pub fn Heartbeat::queue_depth(self : Heartbeat) -> Int32 {
   self.queue_depth
 }
 
@@ -895,19 +913,20 @@ pub fn Heartbeat::persisted_offset(self : Heartbeat) -> Int64 {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Progress {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   persisted_offset : Int64
   applied_offset : Int64
   frontier_digest : String
   watermark : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Progress::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   persisted_offset : Int64,
   applied_offset : Int64,
   frontier_digest : String,
@@ -933,12 +952,12 @@ pub fn Progress::new(
 }
 
 ///|
-pub fn Progress::partition(self : Progress) -> Int {
+pub fn Progress::partition(self : Progress) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Progress::epoch(self : Progress) -> Int {
+pub fn Progress::epoch(self : Progress) -> Int32 {
   self.epoch
 }
 
@@ -959,18 +978,19 @@ pub fn Progress::frontier_digest(self : Progress) -> String {
 
 ///|
 /// Ask one worker to prove progress for a query obligation.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Probe {
   query_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   target_offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Probe::new(
   query_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   target_offset : Int64,
 ) -> Probe raise ProtocolError {
   if query_id.is_empty() {
@@ -994,12 +1014,12 @@ pub fn Probe::query_id(self : Probe) -> String {
 }
 
 ///|
-pub fn Probe::partition(self : Probe) -> Int {
+pub fn Probe::partition(self : Probe) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Probe::epoch(self : Probe) -> Int {
+pub fn Probe::epoch(self : Probe) -> Int32 {
   self.epoch
 }
 
@@ -1010,19 +1030,20 @@ pub fn Probe::target_offset(self : Probe) -> Int64 {
 
 ///|
 /// Evidence returned by a worker for one probe.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProbeReply {
   query_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   reached_offset : Int64
   frontier_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn ProbeReply::new(
   query_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   reached_offset : Int64,
   frontier_digest : String,
 ) -> ProbeReply raise ProtocolError {
@@ -1050,12 +1071,12 @@ pub fn ProbeReply::query_id(self : ProbeReply) -> String {
 }
 
 ///|
-pub fn ProbeReply::partition(self : ProbeReply) -> Int {
+pub fn ProbeReply::partition(self : ProbeReply) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn ProbeReply::epoch(self : ProbeReply) -> Int {
+pub fn ProbeReply::epoch(self : ProbeReply) -> Int32 {
   self.epoch
 }
 
@@ -1071,19 +1092,20 @@ pub fn ProbeReply::frontier_digest(self : ProbeReply) -> String {
 
 ///|
 /// Confirm that a query obligation is closed at a verified frontier.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Seal {
   query_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   sealed_offset : Int64
   frontier_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Seal::new(
   query_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   sealed_offset : Int64,
   frontier_digest : String,
 ) -> Seal raise ProtocolError {
@@ -1111,12 +1133,12 @@ pub fn Seal::query_id(self : Seal) -> String {
 }
 
 ///|
-pub fn Seal::partition(self : Seal) -> Int {
+pub fn Seal::partition(self : Seal) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Seal::epoch(self : Seal) -> Int {
+pub fn Seal::epoch(self : Seal) -> Int32 {
   self.epoch
 }
 
@@ -1156,7 +1178,7 @@ fn validate_event_record(value : EventRecord) -> EventRecord raise MessageError 
     value.key,
     value.payload,
     event_time?=value.event_time,
-    input_id?=Some(value.input_id),
+    input_id=value.input_id,
   ) catch {
     error => raise protocol_error(error)
   }
@@ -1420,3 +1442,252 @@ pub fn Seal::from_payload(text : String) -> Seal raise MessageError {
     error => raise protocol_error(error)
   }
 }
+
+///|
+pub extend MessageError with Debug::{to_repr}
+
+///|
+pub extend MessageError with Eq::{not_equal, equal}
+
+///|
+pub extend EventRecord with Debug::{to_repr}
+
+///|
+pub extend EventRecord with Eq::{not_equal, equal}
+
+///|
+pub extend EventRecord with ToJson::{to_json}
+
+///|
+pub extend EventRecordJson with FromJson::{from_json}
+
+///|
+pub extend EventRecord with FromJson::{from_json}
+
+///|
+pub extend DriverSubmit with Eq::{not_equal, equal}
+
+///|
+pub extend DriverSubmit with ToJson::{to_json}
+
+///|
+pub extend DriverSubmit with FromJson::{from_json}
+
+///|
+pub extend DriverSubmit with Debug::{to_repr}
+
+///|
+pub extend DriverCommand with Debug::{to_repr}
+
+///|
+pub extend DriverCommand with Eq::{not_equal, equal}
+
+///|
+pub extend DriverCommand with ToJson::{to_json}
+
+///|
+pub extend DriverCommand with FromJson::{from_json}
+
+///|
+pub extend DriverStatus with Debug::{to_repr}
+
+///|
+pub extend DriverStatus with Eq::{not_equal, equal}
+
+///|
+pub extend DriverStatus with ToJson::{to_json}
+
+///|
+pub extend DriverStatus with FromJson::{from_json}
+
+///|
+pub extend DriverReply with Debug::{to_repr}
+
+///|
+pub extend DriverReply with Eq::{not_equal, equal}
+
+///|
+pub extend DriverReply with ToJson::{to_json}
+
+///|
+pub extend DriverReply with FromJson::{from_json}
+
+///|
+pub extend Hello with Eq::{not_equal, equal}
+
+///|
+pub extend Hello with ToJson::{to_json}
+
+///|
+pub extend Hello with FromJson::{from_json}
+
+///|
+pub extend Hello with Debug::{to_repr}
+
+///|
+pub extend AssignmentSpec with Debug::{to_repr}
+
+///|
+pub extend AssignmentSpec with Eq::{not_equal, equal}
+
+///|
+pub extend AssignmentSpec with ToJson::{to_json}
+
+///|
+pub extend AssignmentSpec with FromJson::{from_json}
+
+///|
+pub extend Welcome with Debug::{to_repr}
+
+///|
+pub extend Welcome with Eq::{not_equal, equal}
+
+///|
+pub extend Welcome with ToJson::{to_json}
+
+///|
+pub extend Welcome with FromJson::{from_json}
+
+///|
+pub extend Resume with Debug::{to_repr}
+
+///|
+pub extend Resume with Eq::{not_equal, equal}
+
+///|
+pub extend Resume with ToJson::{to_json}
+
+///|
+pub extend Resume with FromJson::{from_json}
+
+///|
+pub extend EventBatch with Debug::{to_repr}
+
+///|
+pub extend EventBatch with Eq::{not_equal, equal}
+
+///|
+pub extend EventBatch with ToJson::{to_json}
+
+///|
+pub extend EventBatch with FromJson::{from_json}
+
+///|
+pub extend DeltaBatch with Debug::{to_repr}
+
+///|
+pub extend DeltaBatch with Eq::{not_equal, equal}
+
+///|
+pub extend DeltaBatch with ToJson::{to_json}
+
+///|
+pub extend DeltaBatch with FromJson::{from_json}
+
+///|
+pub extend Watermark with Debug::{to_repr}
+
+///|
+pub extend Watermark with Eq::{not_equal, equal}
+
+///|
+pub extend Watermark with ToJson::{to_json}
+
+///|
+pub extend Watermark with FromJson::{from_json}
+
+///|
+pub extend Credit with Debug::{to_repr}
+
+///|
+pub extend Credit with Eq::{not_equal, equal}
+
+///|
+pub extend Credit with ToJson::{to_json}
+
+///|
+pub extend Credit with FromJson::{from_json}
+
+///|
+pub extend AckPersisted with Debug::{to_repr}
+
+///|
+pub extend AckPersisted with Eq::{not_equal, equal}
+
+///|
+pub extend AckPersisted with ToJson::{to_json}
+
+///|
+pub extend AckPersisted with FromJson::{from_json}
+
+///|
+pub extend DeltaAck with Debug::{to_repr}
+
+///|
+pub extend DeltaAck with Eq::{not_equal, equal}
+
+///|
+pub extend DeltaAck with ToJson::{to_json}
+
+///|
+pub extend DeltaAck with FromJson::{from_json}
+
+///|
+pub extend Heartbeat with Debug::{to_repr}
+
+///|
+pub extend Heartbeat with Eq::{not_equal, equal}
+
+///|
+pub extend Heartbeat with ToJson::{to_json}
+
+///|
+pub extend Heartbeat with FromJson::{from_json}
+
+///|
+pub extend Progress with Debug::{to_repr}
+
+///|
+pub extend Progress with Eq::{not_equal, equal}
+
+///|
+pub extend Progress with ToJson::{to_json}
+
+///|
+pub extend Progress with FromJson::{from_json}
+
+///|
+pub extend Probe with Debug::{to_repr}
+
+///|
+pub extend Probe with Eq::{not_equal, equal}
+
+///|
+pub extend Probe with ToJson::{to_json}
+
+///|
+pub extend Probe with FromJson::{from_json}
+
+///|
+pub extend ProbeReply with Debug::{to_repr}
+
+///|
+pub extend ProbeReply with Eq::{not_equal, equal}
+
+///|
+pub extend ProbeReply with ToJson::{to_json}
+
+///|
+pub extend ProbeReply with FromJson::{from_json}
+
+///|
+pub extend Seal with Debug::{to_repr}
+
+///|
+pub extend Seal with Eq::{not_equal, equal}
+
+///|
+pub extend Seal with ToJson::{to_json}
+
+///|
+pub extend Seal with FromJson::{from_json}

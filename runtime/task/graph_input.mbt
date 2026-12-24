@@ -1,17 +1,19 @@
 ///|
 /// A graph stage admits all causal witnesses, but executes only its key shard.
 /// Intermediate stages emit one durable packet per admitted owned input.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskGraphConfig {
-  partition_count : Int
+  partition_count : Int32
   emit_packets : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskGraphPacket {
   graph_packet : Bool
   input : @protocol.EventRecord
   outputs : Array[TaskOutput]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn graph_skip_payload() -> Json {
@@ -127,3 +129,27 @@ fn Task::dispatch_input(
   }
   outputs
 }
+
+///|
+pub extend TaskGraphConfig with Debug::{to_repr}
+
+///|
+pub extend TaskGraphConfig with Eq::{not_equal, equal}
+
+///|
+pub extend TaskGraphConfig with ToJson::{to_json}
+
+///|
+pub extend TaskGraphConfig with FromJson::{from_json}
+
+///|
+pub extend TaskGraphPacket with Debug::{to_repr}
+
+///|
+pub extend TaskGraphPacket with Eq::{not_equal, equal}
+
+///|
+pub extend TaskGraphPacket with ToJson::{to_json}
+
+///|
+pub extend TaskGraphPacket with FromJson::{from_json}

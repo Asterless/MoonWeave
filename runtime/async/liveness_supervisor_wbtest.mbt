@@ -14,13 +14,13 @@ async test "liveness recovery leaves both stores unchanged when supervisor claim
     [],
   )
   let job = JobStore::open(spec, directory + "/job.wal")
-  defer {
+  defer @async.protect_from_cancel(() => {
     coordinator.close()
     job.close()
     @fs.rmdir(directory, recursive=true) catch {
       _ => ()
     }
-  }
+  })
   let old = @protocol.Incarnation::new("busy-old")
   let replacement = @protocol.Incarnation::new("busy-replacement")
   ignore(coordinator.register_worker("worker-a", old, []))
@@ -43,7 +43,7 @@ async test "liveness recovery leaves both stores unchanged when supervisor claim
     )
   catch {
     FrameIoError::Reconciliation(
-      ReconciliationError::JobStore(JobStoreError::AlreadyRunning)
+      ReconciliationError::JobStore(JobStoreError::AlreadyRunning),
     ) => ()
     error =>
       fail("expected active supervisor rejection: " + @debug.to_string(error))
@@ -73,13 +73,13 @@ async test "liveness recovery leaves both stores unchanged on replacement capabi
     [],
   )
   let job = JobStore::open(spec, directory + "/job.wal")
-  defer {
+  defer @async.protect_from_cancel(() => {
     coordinator.close()
     job.close()
     @fs.rmdir(directory, recursive=true) catch {
       _ => ()
     }
-  }
+  })
   let old = @protocol.Incarnation::new("capability-old")
   let replacement = @protocol.Incarnation::new("capability-replacement")
   let capability = @task.OperatorKind::Reachability.capability()

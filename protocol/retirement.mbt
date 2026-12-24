@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Retire {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   certificate : @causal.CausalRetirement
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Retire::from_payload(text : String) -> Retire raise MessageError {
@@ -27,12 +28,13 @@ pub fn Retire::to_payload(self : Retire) -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RetireAck {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   checkpoint_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn RetireAck::from_payload(text : String) -> RetireAck raise MessageError {
@@ -50,3 +52,27 @@ pub fn RetireAck::from_payload(text : String) -> RetireAck raise MessageError {
 pub fn RetireAck::to_payload(self : RetireAck) -> String {
   encode_payload(self)
 }
+
+///|
+pub extend Retire with Debug::{to_repr}
+
+///|
+pub extend Retire with Eq::{not_equal, equal}
+
+///|
+pub extend Retire with ToJson::{to_json}
+
+///|
+pub extend Retire with FromJson::{from_json}
+
+///|
+pub extend RetireAck with Debug::{to_repr}
+
+///|
+pub extend RetireAck with Eq::{not_equal, equal}
+
+///|
+pub extend RetireAck with ToJson::{to_json}
+
+///|
+pub extend RetireAck with FromJson::{from_json}

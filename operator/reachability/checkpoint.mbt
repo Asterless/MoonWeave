@@ -1,20 +1,22 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QuerySnapshot {
   query_id : String
   source : String
   target : String
   reason : String
   matched : Bool
-  obligations : Array[Int]
-  open : Array[Int]
-} derive(Debug, Eq, ToJson, FromJson)
+  obligations : Array[Int32]
+  open : Array[Int32]
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EngineSnapshot {
   causal : @causal.CausalLogSnapshot[Edge]
   edges : Array[Edge]
   query : QuerySnapshot?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Engine::snapshot(self : Engine) -> EngineSnapshot {
@@ -77,7 +79,7 @@ pub fn Engine::restore(snapshot : EngineSnapshot) -> Engine raise EngineError {
     }
     query.open.clear()
     for partition in saved.open {
-      query.open.add(partition)
+      query.open.insert(partition)
     }
     query.matched = saved.matched
     query
@@ -94,6 +96,30 @@ pub fn Engine::compact(
 }
 
 ///|
-pub fn Engine::state_count(self : Engine) -> Int {
+pub fn Engine::state_count(self : Engine) -> Int32 {
   self.log.state_count() + self.state.edge_count() + self.state.fact_count()
 }
+
+///|
+pub extend QuerySnapshot with Debug::{to_repr}
+
+///|
+pub extend QuerySnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend QuerySnapshot with ToJson::{to_json}
+
+///|
+pub extend QuerySnapshot with FromJson::{from_json}
+
+///|
+pub extend EngineSnapshot with Debug::{to_repr}
+
+///|
+pub extend EngineSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend EngineSnapshot with ToJson::{to_json}
+
+///|
+pub extend EngineSnapshot with FromJson::{from_json}

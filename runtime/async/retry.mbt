@@ -1,23 +1,24 @@
 ///|
 /// Retry configuration for transient transport failures.
+#derive(Debug, Eq)
 pub(all) suberror RetryError {
-  InvalidAttempts(Int)
-  InvalidBackoff(Int)
-  InvalidBackoffLimit(Int)
-} derive(Debug, Eq)
+  InvalidAttempts(Int32)
+  InvalidBackoff(Int32)
+  InvalidBackoffLimit(Int32)
+}
 
 ///|
 pub struct RetryPolicy {
-  max_attempts : Int
-  initial_backoff_ms : Int
-  max_backoff_ms : Int
+  max_attempts : Int32
+  initial_backoff_ms : Int32
+  max_backoff_ms : Int32
 }
 
 ///|
 pub fn RetryPolicy::new(
-  max_attempts : Int,
-  initial_backoff_ms : Int,
-  max_backoff_ms : Int,
+  max_attempts : Int32,
+  initial_backoff_ms : Int32,
+  max_backoff_ms : Int32,
 ) -> RetryPolicy raise RetryError {
   if max_attempts <= 0 {
     raise RetryError::InvalidAttempts(max_attempts)
@@ -32,29 +33,29 @@ pub fn RetryPolicy::new(
 }
 
 ///|
-pub fn RetryPolicy::max_attempts(self : RetryPolicy) -> Int {
+pub fn RetryPolicy::max_attempts(self : RetryPolicy) -> Int32 {
   self.max_attempts
 }
 
 ///|
-pub fn RetryPolicy::initial_backoff_ms(self : RetryPolicy) -> Int {
+pub fn RetryPolicy::initial_backoff_ms(self : RetryPolicy) -> Int32 {
   self.initial_backoff_ms
 }
 
 ///|
-pub fn RetryPolicy::max_backoff_ms(self : RetryPolicy) -> Int {
+pub fn RetryPolicy::max_backoff_ms(self : RetryPolicy) -> Int32 {
   self.max_backoff_ms
 }
 
 ///|
-pub fn RetryPolicy::backoff_ms(self : RetryPolicy, attempt : Int) -> Int {
+pub fn RetryPolicy::backoff_ms(self : RetryPolicy, attempt : Int32) -> Int32 {
   if attempt <= 1 || self.initial_backoff_ms == 0 {
     return self.initial_backoff_ms
   }
   let mut delay = self.initial_backoff_ms
   let mut index = 1
   while index < attempt && delay < self.max_backoff_ms {
-    delay = Int::min(delay * 2, self.max_backoff_ms)
+    delay = Int32::min(delay * 2, self.max_backoff_ms)
     index += 1
   }
   delay
@@ -88,9 +89,7 @@ pub async fn[X, Y] retry_transport(
             }
             let delay = policy.backoff_ms(attempt)
             if delay > 0 {
-              @async.sleep(delay) catch {
-                error => raise FrameIoError::Io(@debug.to_string(error))
-              }
+              @async.sleep(delay)
             }
             attempt += 1
           }
@@ -99,3 +98,9 @@ pub async fn[X, Y] retry_transport(
     }
   }
 }
+
+///|
+pub extend RetryError with Debug::{to_repr}
+
+///|
+pub extend RetryError with Eq::{not_equal, equal}

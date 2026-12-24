@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/operator/security"
 
 import {
@@ -11,12 +11,16 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror SecurityError {
   EmptyUser
   InvalidKind(String)
   InvalidTransition(SecurityEventKind)
   Causal(@causal.CausalError)
-} derive(Eq, @debug.Debug)
+}
+pub fn SecurityError::equal(Self, Self) -> Bool
+pub fn SecurityError::not_equal(Self, Self) -> Bool
+pub fn SecurityError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 pub struct Engine {
@@ -24,59 +28,105 @@ pub struct Engine {
   state : SecurityState
   mut witnesses : Array[SecurityWitness]
 }
-pub fn Engine::alert_count(Self) -> Int
+pub fn Engine::alert_count(Self) -> Int32
 pub fn Engine::alerts(Self) -> Array[SecurityAlert]
 pub fn Engine::apply(Self, @causal.Event[SecurityEvent]) -> Array[SecurityAlert] raise SecurityError
-pub fn Engine::apply_json_event(Self, @causal.EventId, ArrayView[@causal.EventId], String, Json) -> Array[SecurityAlert] raise SecurityError
+pub fn Engine::apply_json_event(Self, @causal.EventId, ArrayView[@causal.EventId], String, @json.Json) -> Array[SecurityAlert] raise SecurityError
 pub fn Engine::compact(Self, @causal.CausalRetirement) -> Unit raise @causal.CausalError
 pub fn Engine::copy(Self) -> Self
-pub fn Engine::event_count(Self) -> Int
+pub fn Engine::event_count(Self) -> Int32
 pub fn Engine::events(Self) -> Array[@causal.Event[SecurityEvent]]
 pub fn Engine::frontier(Self) -> @causal.Frontier
-pub fn Engine::new(maximum_pending? : Int) -> Self raise @causal.CausalError
-pub fn Engine::pending_count(Self) -> Int
+pub fn Engine::new(maximum_pending? : Int32) -> Self raise @causal.CausalError
+pub fn Engine::pending_count(Self) -> Int32
 pub fn Engine::pending_events(Self) -> Array[@causal.Event[SecurityEvent]]
 pub fn Engine::restore(EngineSnapshot) -> Self raise SecurityError
 pub fn Engine::snapshot(Self) -> EngineSnapshot
-pub fn Engine::state_count(Self) -> Int
+pub fn Engine::state_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EngineSnapshot {
   causal : @causal.CausalLogSnapshot[SecurityEvent]
   stages : Array[SecurityStageSnapshot]
   alerts : Array[SecurityAlert]
   witnesses : Array[SecurityWitness]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn EngineSnapshot::equal(Self, Self) -> Bool
+pub fn EngineSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn EngineSnapshot::not_equal(Self, Self) -> Bool
+pub fn EngineSnapshot::to_json(Self) -> @json.Json
+pub fn EngineSnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SecurityAlert {
   user_id : String
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SecurityAlert::compare(Self, Self) -> Int32
+pub fn SecurityAlert::equal(Self, Self) -> Bool
+pub fn SecurityAlert::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SecurityAlert::ge(Self, Self) -> Bool
+pub fn SecurityAlert::gt(Self, Self) -> Bool
+pub fn SecurityAlert::le(Self, Self) -> Bool
+pub fn SecurityAlert::lt(Self, Self) -> Bool
+pub fn SecurityAlert::not_equal(Self, Self) -> Bool
+pub fn SecurityAlert::to_json(Self) -> @json.Json
+pub fn SecurityAlert::to_repr(Self) -> @debug.Repr
 pub fn SecurityAlert::user_id(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SecurityEvent {
   user_id : String
   kind : SecurityEventKind
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn SecurityEvent::from_json(Json) -> Self raise SecurityError
+}
+pub fn SecurityEvent::equal(Self, Self) -> Bool
+pub fn SecurityEvent::from_json(@json.Json) -> Self raise SecurityError
 pub fn SecurityEvent::kind(Self) -> SecurityEventKind
 pub fn SecurityEvent::new(String, SecurityEventKind) -> Self raise SecurityError
-pub fn SecurityEvent::to_json(Self) -> Json
+pub fn SecurityEvent::not_equal(Self, Self) -> Bool
+pub fn SecurityEvent::to_json(Self) -> @json.Json
+pub fn SecurityEvent::to_repr(Self) -> @debug.Repr
 pub fn SecurityEvent::user_id(Self) -> String
 
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SecurityEventKind {
   LoginSuccess
   GrantAdmin
   BulkExport
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SecurityEventKind::compare(Self, Self) -> Int32
+pub fn SecurityEventKind::equal(Self, Self) -> Bool
+pub fn SecurityEventKind::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SecurityEventKind::ge(Self, Self) -> Bool
+pub fn SecurityEventKind::gt(Self, Self) -> Bool
+pub fn SecurityEventKind::hash(Self) -> Int32
+pub fn SecurityEventKind::hash_combine(Self, Hasher) -> Unit
+pub fn SecurityEventKind::le(Self, Self) -> Bool
+pub fn SecurityEventKind::lt(Self, Self) -> Bool
+pub fn SecurityEventKind::not_equal(Self, Self) -> Bool
+pub fn SecurityEventKind::to_json(Self) -> @json.Json
+pub fn SecurityEventKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SecurityPayload {
   user_id : String
   kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SecurityPayload::equal(Self, Self) -> Bool
+pub fn SecurityPayload::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SecurityPayload::not_equal(Self, Self) -> Bool
+pub fn SecurityPayload::to_json(Self) -> @json.Json
+pub fn SecurityPayload::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SecurityStageSnapshot {
   user_id : String
   kinds : Array[SecurityEventKind]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SecurityStageSnapshot::equal(Self, Self) -> Bool
+pub fn SecurityStageSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SecurityStageSnapshot::not_equal(Self, Self) -> Bool
+pub fn SecurityStageSnapshot::to_json(Self) -> @json.Json
+pub fn SecurityStageSnapshot::to_repr(Self) -> @debug.Repr
 
 pub struct SecurityState {
   stages : Map[String, @set.Set[SecurityEventKind]]
@@ -87,11 +137,17 @@ pub fn SecurityState::apply(Self, SecurityEvent) -> Array[SecurityAlert]
 pub fn SecurityState::copy(Self) -> Self
 pub fn SecurityState::new() -> Self
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SecurityWitness {
   user_id : String
   kind : SecurityEventKind
   identities : Array[@causal.EventRange]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SecurityWitness::equal(Self, Self) -> Bool
+pub fn SecurityWitness::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SecurityWitness::not_equal(Self, Self) -> Bool
+pub fn SecurityWitness::to_json(Self) -> @json.Json
+pub fn SecurityWitness::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

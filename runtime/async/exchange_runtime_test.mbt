@@ -131,7 +131,7 @@ async test "worker replays Delta WAL without applying it twice" {
   let directory = @fs.tmpdir(prefix="moonweave-delta-recovery")
   let wal_path = directory + "/worker.wal"
   let delta_wal_path = directory + "/worker.delta.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -147,7 +147,7 @@ async test "worker replays Delta WAL without applying it twice" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let control = @control.CoordinatorState::new("cluster-a", "coordinator")
   let boot = @protocol.Incarnation::new("boot-delta-recovery")
   ignore(control.register_worker("worker-b", boot, ["graph"]))

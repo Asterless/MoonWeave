@@ -12,7 +12,7 @@ fn durable_job_spec() -> @plan.JobSpec raise @plan.PlanError {
 ///|
 async test "online worker admission survives journal and checkpoint recovery" {
   let root = @fs.tmpdir(prefix="moonweave-job-spare")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let spec = durable_job_spec()
   let path = root + "/job.wal"
   let checkpoint = root + "/job.json"
@@ -49,7 +49,7 @@ async fn with_job_store_paths(f : async (String, String) -> Unit) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-job-store")
   let journal_path = directory + "/job.journal"
   let checkpoint_path = directory + "/job.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(journal_path) catch {
       _ => ()
     }
@@ -74,7 +74,7 @@ async fn with_job_store_paths(f : async (String, String) -> Unit) -> Unit {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   f(journal_path, checkpoint_path)
 }
 

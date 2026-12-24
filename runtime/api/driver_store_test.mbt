@@ -2,7 +2,7 @@
 async fn with_driver_store(f : async (DriverStore, String) -> Unit) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-driver-store")
   let path = directory + "/driver.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -15,7 +15,7 @@ async fn with_driver_store(f : async (DriverStore, String) -> Unit) -> Unit {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = DriverStore::open(path)
   defer store.close()
   f(store, path)
@@ -23,12 +23,12 @@ async fn with_driver_store(f : async (DriverStore, String) -> Unit) -> Unit {
 
 ///|
 async fn with_limited_driver_store(
-  maximum_events : Int,
+  maximum_events : Int32,
   f : async (DriverStore) -> Unit,
 ) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-driver-limit")
   let path = directory + "/driver.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -38,7 +38,7 @@ async fn with_limited_driver_store(
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = DriverStore::open(path, maximum_events~)
   defer store.close()
   f(store)
@@ -179,7 +179,7 @@ async test "driver store rejects input for Kafka source jobs without journaling 
 async test "driver store reopens static custom submissions with their registry" {
   let directory = @fs.tmpdir(prefix="moonweave-driver-static-custom")
   let path = directory + "/driver.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -189,7 +189,7 @@ async test "driver store reopens static custom submissions with their registry" 
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let registry = static_driver_registry()
   let submission = static_driver_submission(registry)
   let store = DriverStore::open(path, registry~)

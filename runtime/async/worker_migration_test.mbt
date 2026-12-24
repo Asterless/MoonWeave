@@ -20,14 +20,14 @@ fn migration_event(
 async test "Worker migration captures and atomically publishes a rebound generation" {
   let source_dir = @fs.tmpdir(prefix="moonweave-migration-source")
   let target_dir = @fs.tmpdir(prefix="moonweave-migration-target")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.rmdir(source_dir, recursive=true) catch {
       _ => ()
     }
     @fs.rmdir(target_dir, recursive=true) catch {
       _ => ()
     }
-  }
+  })
   let source_wal = source_dir + "/worker.wal"
   let source_checkpoint = source_dir + "/worker.json"
   let source_output = source_dir + "/output.wal"

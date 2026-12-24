@@ -1,6 +1,6 @@
 ///|
 test "checkpointed causal membership stays bounded without forgetting duplicate or parent identity" {
-  let log : @causal.CausalLog[Int] = @causal.CausalLog::new()
+  let log : @causal.CausalLog[Int32] = @causal.CausalLog::new()
   for cycle in 0..<200 {
     let ids = []
     for item in 0..<50 {
@@ -38,7 +38,7 @@ test "checkpointed causal membership stays bounded without forgetting duplicate 
 
 ///|
 test "retirement intervals preserve holes and nonzero starting offsets" {
-  let log : @causal.CausalLog[Int] = @causal.CausalLog::new()
+  let log : @causal.CausalLog[Int32] = @causal.CausalLog::new()
   let one = @causal.EventId::new("source", 1L)
   let three = @causal.EventId::new("source", 3L)
   ignore(log.submit(@causal.Event::new(one, [], "key", 1)))
@@ -60,7 +60,7 @@ test "retirement intervals preserve holes and nonzero starting offsets" {
 
 ///|
 test "a checkpoint cannot retire pending events or invent their missing parents" {
-  let log : @causal.CausalLog[Int] = @causal.CausalLog::new()
+  let log : @causal.CausalLog[Int32] = @causal.CausalLog::new()
   let parent = @causal.EventId::new("parent", 0L)
   let child = @causal.EventId::new("child", 0L)
   ignore(log.submit(@causal.Event::new(child, [parent], "key", 2)))
@@ -89,7 +89,7 @@ test "retired Int64 maximum remains exact across a copied log and serialized cer
   let restored : @causal.CausalRetirement = @json.from_json(
     @json.to_json(certificate),
   )
-  let log : @causal.CausalLog[Int] = @causal.CausalLog::new()
+  let log : @causal.CausalLog[Int32] = @causal.CausalLog::new()
   ignore(log.submit(@causal.Event::new(id, [], "key", 1)))
   log.compact(restored)
   let copy = log.copy()
@@ -102,7 +102,7 @@ test "retired Int64 maximum remains exact across a copied log and serialized cer
 
 ///|
 test "snapshot restore handles reverse identity order without exceeding a small live pending budget" {
-  let log : @causal.CausalLog[Int] = @causal.CausalLog::new(maximum_pending=1)
+  let log : @causal.CausalLog[Int32] = @causal.CausalLog::new(maximum_pending=1)
   let root = @causal.EventId::new("z", 0L)
   ignore(log.submit(@causal.Event::new(root, [], "key", 0)))
   for origin in ["a", "b", "c"] {

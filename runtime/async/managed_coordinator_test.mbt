@@ -177,6 +177,7 @@ async test "managed coordinator records heartbeat liveness" {
     let drain = read_frame(connection)
     worker.accept_frame(drain)
     assert_eq(worker.phase(), @protocol.SessionPhase::Draining)
+    connection.close()
     let summary = coordinator_task.wait()
     assert_eq(summary.sent_batches(), 1)
     assert_eq(summary.persisted_offset(), 0L)
@@ -194,7 +195,7 @@ async test "managed coordinator records heartbeat liveness" {
 async test "managed coordinator closes a targeted probe obligation" {
   let directory = @fs.tmpdir(prefix="moonweave-probe")
   let wal_path = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -204,7 +205,7 @@ async test "managed coordinator closes a targeted probe obligation" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let control = @control.CoordinatorState::new("cluster-a", "coordinator")
   let incarnation = @protocol.Incarnation::new("boot-probe")
   ignore(control.register_worker("worker-a", incarnation, ["graph"]))
@@ -270,7 +271,7 @@ async test "durable coordinator resends a batch after a send-window crash" {
   let journal_path = directory + "/coordinator.journal"
   let checkpoint_path = directory + "/coordinator.json"
   let wal_path = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(journal_path) catch {
       _ => ()
     }
@@ -292,7 +293,7 @@ async test "durable coordinator resends a batch after a send-window crash" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = CoordinatorStore::open(
     "cluster-a",
     "coordinator",

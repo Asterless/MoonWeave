@@ -1,10 +1,11 @@
 ///|
 /// Materialized keyed totals are independent of retired input history.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EngineSnapshot {
   causal : @causal.CausalLogSnapshot[Contribution]
   totals : Array[KeyedSum]
   outputs : Array[KeyedSum]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Engine::snapshot(self : Engine) -> EngineSnapshot {
@@ -58,6 +59,18 @@ pub fn Engine::compact(
 }
 
 ///|
-pub fn Engine::causal_state_count(self : Engine) -> Int {
+pub fn Engine::causal_state_count(self : Engine) -> Int32 {
   self.log.state_count()
 }
+
+///|
+pub extend EngineSnapshot with Debug::{to_repr}
+
+///|
+pub extend EngineSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend EngineSnapshot with ToJson::{to_json}
+
+///|
+pub extend EngineSnapshot with FromJson::{from_json}

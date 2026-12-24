@@ -16,7 +16,7 @@ pub using @task {type WindowedSum}
 pub fn Event::with_event_time(
   self : Event,
   timestamp : Int64,
-  input_id? : String = "main",
+  input_id~ : String = "main",
 ) -> Event raise ApiError {
   let record = @protocol.EventRecord::new(
     self.record.id(),

@@ -10,21 +10,22 @@
 /// retry knob is admin-specific: broker-side retriable errors (not
 /// controller available, leader elections in flight, ...) re-issue the
 /// whole call.
+#derive(Debug)
 pub struct AdminConfig {
   common : CommonConfig
   /// How often a retriable admin result is re-issued.
-  admin_retries : Int
-} derive(@debug.Debug)
+  admin_retries : Int32
+}
 
 ///|
 pub fn AdminConfig::new(
   bootstrap_servers : Array[String],
-  request_timeout_ms? : Int = 30000,
-  security_protocol? : SecurityProtocol = Plaintext,
-  sasl? : SaslConfig? = None,
-  tls? : TlsClientOptions? = None,
-  metadata_max_age_ms? : Int = 300000,
-  admin_retries? : Int = 5,
+  request_timeout_ms~ : Int32 = 30000,
+  security_protocol~ : SecurityProtocol = Plaintext,
+  sasl~ : SaslConfig? = None,
+  tls~ : TlsClientOptions? = None,
+  metadata_max_age_ms~ : Int32 = 300000,
+  admin_retries~ : Int32 = 5,
 ) -> AdminConfig raise {
   if admin_retries < 0 {
     raise ProtocolError::ProtocolError(
@@ -46,11 +47,11 @@ pub fn AdminConfig::new(
 
 ///|
 pub struct Admin {
-  request_timeout_ms : Int
+  request_timeout_ms : Int32
   /// The retriable-result retry budget (the policy knob).
-  admin_retries : Int
-  retry_backoff_ms : Int
-  retry_backoff_max_ms : Int
+  admin_retries : Int32
+  retry_backoff_ms : Int32
+  retry_backoff_max_ms : Int32
   priv cluster : ClusterClient
   mut closed : Bool
 }
@@ -62,7 +63,7 @@ pub struct Admin {
 pub async fn Admin::connect(
   group~ : @async.TaskGroup[Unit],
   host~ : String,
-  port~ : Int,
+  port~ : Int32,
 ) -> Admin {
   let config = AdminConfig::new(["\{host}:\{port}"])
   Admin::connect_with_config(group~, config)
@@ -144,7 +145,7 @@ async fn[T] Admin::with_retries(
     max_ms=self.retry_backoff_max_ms,
   )
   for attempt in 0..<=self.admin_retries {
-    let outcome = try? op()
+    let outcome = Ok(op()) catch { e => Err(e) }
     match outcome {
       Ok(result) => {
         if retriable(result) && attempt < self.admin_retries {
@@ -162,18 +163,19 @@ async fn[T] Admin::with_retries(
 ///|
 /// True when the broker marks this error as retriable (the shared
 /// classification drives the admin retry policy).
-fn admin_error_retriable(code : Int) -> Bool {
+fn admin_error_retriable(code : Int32) -> Bool {
   error_retriable(code)
 }
 
 ///|
 /// One topic's DescribeTopicPartitions result (error codes as values).
+#derive(Debug)
 pub struct AdminTopicDescription {
   name : String
-  error_code : Int
+  error_code : Int32
   topic_id : Uuid
   partitions : Array[PartitionInfo]
-} derive(@debug.Debug)
+}
 
 ///|
 /// Inspect topic partitions: names, ids, leaders, replicas — the
@@ -194,7 +196,7 @@ pub async fn Admin::describe_topic_partitions(
       }
       retry
     },
-    fn() { self.describe_topic_partitions_once(topics) },
+    async fn() { self.describe_topic_partitions_once(topics) },
   )
 }
 
@@ -240,3 +242,9 @@ async fn Admin::describe_topic_partitions_once(
   }
   order.map(fn(name) { by_name[name] })
 }
+
+///|
+pub extend AdminConfig with Debug::{to_repr}
+
+///|
+pub extend AdminTopicDescription with Debug::{to_repr}

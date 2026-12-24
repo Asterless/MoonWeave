@@ -1,5 +1,6 @@
 ///|
 /// Failures at the explicit, offline Worker state transfer boundary.
+#derive(Debug, Eq)
 pub(all) suberror WorkerMigrationError {
   InvalidIdentity
   PathConflict
@@ -10,33 +11,34 @@ pub(all) suberror WorkerMigrationError {
   OutputConflict
   TargetConflict
   MissingCheckpoint
-  InvalidMaximumBundleBytes(Int)
-  BundleTooLarge(actual~ : Int64, limit~ : Int)
+  InvalidMaximumBundleBytes(Int32)
+  BundleTooLarge(actual~ : Int64, limit~ : Int32)
   Io(String)
   Wal(WalError)
   Task(@task.TaskError)
   CoordinatorStore(CoordinatorStoreError)
   JobStore(JobStoreError)
   Reconciliation(ReconciliationError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// A transfer is bound to one fenced lease transition in one Job. Incarnations
 /// identify the source and replacement processes; the Task/output identity is
 /// retained from the checkpoint so sink idempotency keys survive takeover.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct WorkerMigrationIdentity {
   cluster_id : String
   coordinator_id : String
   job_id : String
-  partition : Int
+  partition : Int32
   start_offset : Int64
   source_worker_id : String
   source_incarnation : String
-  source_epoch : Int
+  source_epoch : Int32
   target_worker_id : String
   target_incarnation : String
-  target_epoch : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  target_epoch : Int32
+}
 
 ///|
 /// Bind a source lease to its next-epoch replacement.
@@ -44,14 +46,14 @@ pub fn WorkerMigrationIdentity::new(
   cluster_id : String,
   coordinator_id : String,
   job_id : String,
-  partition : Int,
+  partition : Int32,
   start_offset : Int64,
   source_worker_id : String,
   source_incarnation : String,
-  source_epoch : Int,
+  source_epoch : Int32,
   target_worker_id : String,
   target_incarnation : String,
-  target_epoch : Int,
+  target_epoch : Int32,
 ) -> WorkerMigrationIdentity raise WorkerMigrationError {
   let identity = WorkerMigrationIdentity::{
     cluster_id,
@@ -94,7 +96,7 @@ pub fn WorkerMigrationIdentity::job_id(
 ///|
 pub fn WorkerMigrationIdentity::partition(
   self : WorkerMigrationIdentity,
-) -> Int {
+) -> Int32 {
   self.partition
 }
 
@@ -122,7 +124,7 @@ pub fn WorkerMigrationIdentity::source_incarnation(
 ///|
 pub fn WorkerMigrationIdentity::source_epoch(
   self : WorkerMigrationIdentity,
-) -> Int {
+) -> Int32 {
   self.source_epoch
 }
 
@@ -143,7 +145,7 @@ pub fn WorkerMigrationIdentity::target_incarnation(
 ///|
 pub fn WorkerMigrationIdentity::target_epoch(
   self : WorkerMigrationIdentity,
-) -> Int {
+) -> Int32 {
   self.target_epoch
 }
 
@@ -172,12 +174,13 @@ fn WorkerMigrationIdentity::validate(
 /// The canonical paths of one Task. An installed migration atomically selects
 /// a complete generation through `wal_path + ".migration"`; original files
 /// remain available for inspection and are never overwritten by an import.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct WorkerStoragePaths {
   wal_path : String
   checkpoint_path : String
   delta_wal_path : String?
   output_log_path : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn WorkerStoragePaths::new(
@@ -248,19 +251,20 @@ fn WorkerStoragePaths::validate(
 /// Output records retain their Task IDs and sequences. Their epoch metadata
 /// is rebound on installation, so consumers reopen a subscription for the new
 /// epoch and may redeliver using the same idempotency keys.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct WorkerMigration {
-  version : Int
+  version : Int32
   identity : WorkerMigrationIdentity
   snapshot : @task.TaskSnapshot
-  primary_records : Int
-  delta_records : Int
+  primary_records : Int32
+  delta_records : Int32
   batches : Array[@protocol.EventBatch]
   deltas : Array[@protocol.DeltaBatch]
   journal : Array[WorkerWalRecord]?
   outputs : Array[TaskOutputRecord]?
   output_retention : OutputRetentionMarker?
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn WorkerMigration::identity(
@@ -423,7 +427,7 @@ fn WorkerMigration::validate(
     }
     if delta.target_partition() != identity.partition ||
       delta.target_epoch() != identity.source_epoch ||
-      !ids.add_and_check(delta.delta_id()) {
+      !ids.insert_and_check(delta.delta_id()) {
       raise WorkerMigrationError::CheckpointMismatch
     }
     if index < self.delta_records {
@@ -712,22 +716,24 @@ pub fn WorkerMigration::from_bytes(
 const MIGRATION_WIRE_MAGIC : Bytes = b"MWM1"
 
 ///|
-const MIGRATION_WIRE_HEADER_BYTES : Int = 13
+const MIGRATION_WIRE_HEADER_BYTES : Int32 = 13
 
 ///|
-fn migration_wire_header(length : Int) -> Bytes {
-  let buffer = Buffer(size_hint=MIGRATION_WIRE_HEADER_BYTES)
-  buffer.write_bytes(MIGRATION_WIRE_MAGIC[:])
+fn migration_wire_header(length : Int32) -> Bytes {
+  let buffer = Buffer(capacity=MIGRATION_WIRE_HEADER_BYTES)
+  buffer.write_bytesview(MIGRATION_WIRE_MAGIC[:])
   buffer.write_byte(1)
-  buffer.write_bytes(length.to_int64().reinterpret_as_uint64().to_be_bytes()[:])
+  buffer.write_bytesview(
+    length.to_int64().reinterpret_as_uint64().to_be_bytes()[:],
+  )
   buffer.to_bytes()
 }
 
 ///|
 fn migration_wire_length(
   header : Bytes,
-  maximum_bundle_bytes : Int,
-) -> Int raise WorkerMigrationError {
+  maximum_bundle_bytes : Int32,
+) -> Int32 raise WorkerMigrationError {
   if header.length() != MIGRATION_WIRE_HEADER_BYTES ||
     !header[0:4].equal_to_bytes(MIGRATION_WIRE_MAGIC) ||
     header[4] != 1 {
@@ -754,7 +760,7 @@ fn migration_wire_length(
 pub async fn[W : @io.Writer] WorkerMigration::send(
   self : WorkerMigration,
   writer : W,
-  maximum_bundle_bytes? : Int = 256 * 1024 * 1024,
+  maximum_bundle_bytes~ : Int32 = 256 * 1024 * 1024,
 ) -> Unit raise WorkerMigrationError {
   if maximum_bundle_bytes <= 0 {
     raise WorkerMigrationError::InvalidMaximumBundleBytes(maximum_bundle_bytes)
@@ -778,7 +784,7 @@ pub async fn[W : @io.Writer] WorkerMigration::send(
 /// Receive and verify one migration bundle from a caller-owned stream.
 pub async fn[R : @io.Reader] WorkerMigration::receive(
   reader : R,
-  maximum_bundle_bytes? : Int = 256 * 1024 * 1024,
+  maximum_bundle_bytes~ : Int32 = 256 * 1024 * 1024,
 ) -> WorkerMigration raise WorkerMigrationError {
   if maximum_bundle_bytes <= 0 {
     raise WorkerMigrationError::InvalidMaximumBundleBytes(maximum_bundle_bytes)
@@ -796,7 +802,7 @@ pub async fn[R : @io.Reader] WorkerMigration::receive(
 ///|
 pub async fn WorkerMigration::load(
   path : String,
-  maximum_bundle_bytes? : Int = 256 * 1024 * 1024,
+  maximum_bundle_bytes~ : Int32 = 256 * 1024 * 1024,
 ) -> WorkerMigration raise WorkerMigrationError {
   if path.is_empty() {
     raise WorkerMigrationError::PathConflict
@@ -844,14 +850,15 @@ async fn migration_write_json(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkerMigrationInstallation {
-  version : Int
+  version : Int32
   identity : WorkerMigrationIdentity
   task_id : String
   digest : String
   canonical : WorkerStoragePaths
   active : WorkerStoragePaths
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 async fn load_worker_installation(
@@ -983,7 +990,7 @@ pub async fn validate_migration_target(
   coordinator_id : String,
   worker_id : String,
   incarnation : String,
-  partition : Int,
+  partition : Int32,
   task_id : String,
 ) -> Unit raise WorkerMigrationError {
   match load_worker_installation(wal_path) {
@@ -1157,7 +1164,7 @@ pub async fn WorkerMigration::install(
 async fn migration_stage_wal(
   path : String,
   payloads : Array[Bytes],
-  prefix : Int,
+  prefix : Int32,
 ) -> Int64 raise WorkerMigrationError {
   let bytes = encode_records(payloads[:], 1024 * 1024) catch {
     error => raise WorkerMigrationError::Wal(error)
@@ -1175,13 +1182,14 @@ async fn migration_stage_wal(
 /// A replayable cursor commit. The sidecar is separate from state files: if a
 /// process dies after one store is advanced, the next call observes desired
 /// values and advances only the lagging store.
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkerMigrationCursorEntry {
-  version : Int
+  version : Int32
   kind : String
   bundle : WorkerMigration?
   digest : String?
   identity : WorkerMigrationIdentity?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn migration_cursor_entry(
@@ -1501,19 +1509,9 @@ pub async fn commit_worker_migration(
     (None, None) => ()
     _ => raise WorkerMigrationError::Malformed
   }
-  job.write_lock.acquire() catch {
-    error =>
-      raise WorkerMigrationError::JobStore(
-        JobStoreError::Io(@debug.to_string(error)),
-      )
-  }
+  job.write_lock.acquire()
   defer job.write_lock.release()
-  coordinator.write_lock.acquire() catch {
-    error =>
-      raise WorkerMigrationError::CoordinatorStore(
-        CoordinatorStoreError::Io(@debug.to_string(error)),
-      )
-  }
+  coordinator.write_lock.acquire()
   defer coordinator.write_lock.release()
   let pending = match pending {
     Some(value) => {
@@ -1553,3 +1551,69 @@ pub async fn commit_worker_migration(
     error => raise WorkerMigrationError::Wal(error)
   }
 }
+
+///|
+pub extend WorkerMigrationError with Debug::{to_repr}
+
+///|
+pub extend WorkerMigrationError with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerMigrationIdentity with Debug::{to_repr}
+
+///|
+pub extend WorkerMigrationIdentity with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerMigrationIdentity with ToJson::{to_json}
+
+///|
+pub extend WorkerMigrationIdentity with FromJson::{from_json}
+
+///|
+pub extend WorkerStoragePaths with Debug::{to_repr}
+
+///|
+pub extend WorkerStoragePaths with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerStoragePaths with ToJson::{to_json}
+
+///|
+pub extend WorkerStoragePaths with FromJson::{from_json}
+
+///|
+pub extend WorkerMigration with Debug::{to_repr}
+
+///|
+pub extend WorkerMigration with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerMigration with ToJson::{to_json}
+
+///|
+pub extend WorkerMigration with FromJson::{from_json}
+
+///|
+pub extend WorkerMigrationInstallation with Debug::{to_repr}
+
+///|
+pub extend WorkerMigrationInstallation with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerMigrationInstallation with ToJson::{to_json}
+
+///|
+pub extend WorkerMigrationInstallation with FromJson::{from_json}
+
+///|
+pub extend WorkerMigrationCursorEntry with Debug::{to_repr}
+
+///|
+pub extend WorkerMigrationCursorEntry with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerMigrationCursorEntry with ToJson::{to_json}
+
+///|
+pub extend WorkerMigrationCursorEntry with FromJson::{from_json}

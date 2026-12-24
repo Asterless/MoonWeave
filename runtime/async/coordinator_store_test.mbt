@@ -3,7 +3,7 @@ async test "coordinator store replays checkpoint suffix" {
   let directory = @fs.tmpdir(prefix="moonweave-coordinator-store")
   let journal_path = directory + "/coordinator.journal"
   let checkpoint_path = directory + "/coordinator.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(journal_path) catch {
       _ => ()
     }
@@ -25,7 +25,7 @@ async test "coordinator store replays checkpoint suffix" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = CoordinatorStore::open(
     "cluster-a",
     "coordinator",
@@ -63,7 +63,7 @@ async test "coordinator store replays checkpoint suffix" {
 async test "coordinator store discards an incomplete journal tail" {
   let directory = @fs.tmpdir(prefix="moonweave-coordinator-tail")
   let journal_path = directory + "/coordinator.journal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(journal_path) catch {
       _ => ()
     }
@@ -73,7 +73,7 @@ async test "coordinator store discards an incomplete journal tail" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = CoordinatorStore::open("cluster-a", "coordinator", journal_path)
   let boot = @protocol.Incarnation::new("boot-1")
   ignore(store.register_worker("worker-a", boot, []))
@@ -100,7 +100,7 @@ async test "coordinator store rotates its journal and reopens the new generation
   let directory = @fs.tmpdir(prefix="moonweave-coordinator-rotate")
   let journal_path = directory + "/coordinator.journal"
   let checkpoint_path = directory + "/coordinator.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for
       path in [
         journal_path,
@@ -118,7 +118,7 @@ async test "coordinator store rotates its journal and reopens the new generation
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = CoordinatorStore::open(
     "cluster-rotate",
     "coordinator",
@@ -153,7 +153,7 @@ async test "coordinator store adopts a staged generation after checkpoint commit
   let directory = @fs.tmpdir(prefix="moonweave-coordinator-staged")
   let journal_path = directory + "/coordinator.journal"
   let checkpoint_path = directory + "/coordinator.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for
       path in [
         journal_path,
@@ -171,7 +171,7 @@ async test "coordinator store adopts a staged generation after checkpoint commit
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = CoordinatorStore::open(
     "cluster-staged",
     "coordinator",
@@ -214,7 +214,7 @@ async test "coordinator store requires a checkpoint journal generation" {
   let directory = @fs.tmpdir(prefix="moonweave-coordinator-checkpoint")
   let journal_path = directory + "/coordinator.journal"
   let checkpoint_path = directory + "/coordinator.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for
       path in [
         journal_path,
@@ -231,7 +231,7 @@ async test "coordinator store requires a checkpoint journal generation" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = CoordinatorStore::open(
     "cluster-checkpoint",
     "coordinator",
@@ -272,7 +272,7 @@ async test "coordinator store rejects removed checkpoint versions" {
   let directory = @fs.tmpdir(prefix="moonweave-coordinator-version")
   let journal_path = directory + "/coordinator.journal"
   let checkpoint_path = directory + "/coordinator.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for
       path in [
         journal_path,
@@ -287,7 +287,7 @@ async test "coordinator store rejects removed checkpoint versions" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = CoordinatorStore::open(
     "cluster-version",
     "coordinator",

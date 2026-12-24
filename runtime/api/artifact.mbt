@@ -3,6 +3,7 @@
 /// metadata is checked for compatibility; it contains no executable bytes and
 /// does not dynamically load an operator. The signature field is opaque,
 /// unverified metadata, NOT proof of authenticity.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct OperatorArtifact {
   reference : OperatorRef
   code_digest : String
@@ -11,7 +12,7 @@ pub struct OperatorArtifact {
   state_schema : String
   dependency_digest : String
   signature : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn OperatorArtifact::new(
@@ -113,3 +114,15 @@ fn OperatorArtifact::identity_equal(
   self.state_schema == other.state_schema &&
   self.dependency_digest == other.dependency_digest
 }
+
+///|
+pub extend OperatorArtifact with Debug::{to_repr}
+
+///|
+pub extend OperatorArtifact with Eq::{not_equal, equal}
+
+///|
+pub extend OperatorArtifact with ToJson::{to_json}
+
+///|
+pub extend OperatorArtifact with FromJson::{from_json}

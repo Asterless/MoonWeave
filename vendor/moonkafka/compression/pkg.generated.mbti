@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "daqing/moonkafka/compression"
 
 import {
@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn codec_by_id(Int) -> Codec?
+pub fn codec_by_id(Int32) -> Codec?
 
 pub fn codecs() -> Array[Codec]
 
@@ -16,7 +16,7 @@ pub fn gzip_decompress(Bytes) -> Bytes raise @buf.DecodeError
 
 pub fn lz4_compress(Bytes) -> Bytes
 
-pub fn lz4_decode_block(Bytes, Int) -> Bytes raise @buf.DecodeError
+pub fn lz4_decode_block(Bytes, Int32) -> Bytes raise @buf.DecodeError
 
 pub fn lz4_decompress(Bytes) -> Bytes raise @buf.DecodeError
 
@@ -30,7 +30,7 @@ pub fn snappy_decompress(Bytes) -> Bytes raise @buf.DecodeError
 
 pub fn snappy_encode_block(Bytes) -> Bytes
 
-pub fn xxh32(Bytes, UInt) -> UInt
+pub fn xxh32(Bytes, UInt32) -> UInt32
 
 pub fn zstd_compress(Bytes) -> Bytes raise @buf.DecodeError
 
@@ -40,7 +40,7 @@ pub fn zstd_decompress(Bytes) -> Bytes raise @buf.DecodeError
 
 // Types and methods
 pub(all) struct Codec {
-  id : Int
+  id : Int32
   name : String
   compress : (Bytes) -> Bytes raise @buf.DecodeError
   decompress : (Bytes) -> Bytes raise @buf.DecodeError

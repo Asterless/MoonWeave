@@ -3,17 +3,19 @@
 /// State and the replay boundary share one atomic WAL replacement. Subsequent
 /// exchanges carry their payload in this journal, so recovery can ignore the
 /// obsolete Delta WAL even after a crash before its physical deletion.
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkerJournalCheckpoint {
   kind : String
   checkpoint : Checkpoint
   causal : @causal.CausalLogSnapshot[Json]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct EmbeddedDeltaRecord {
   kind : String
   delta : @protocol.DeltaBatch
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn WorkerJournalCheckpoint::validate(
@@ -127,3 +129,21 @@ async fn reclaim_worker_journal(
   }
   candidate
 }
+
+///|
+pub extend WorkerJournalCheckpoint with Debug::{to_repr}
+
+///|
+pub extend WorkerJournalCheckpoint with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerJournalCheckpoint with ToJson::{to_json}
+
+///|
+pub extend WorkerJournalCheckpoint with FromJson::{from_json}
+
+///|
+pub extend EmbeddedDeltaRecord with ToJson::{to_json}
+
+///|
+pub extend EmbeddedDeltaRecord with FromJson::{from_json}

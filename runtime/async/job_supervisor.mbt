@@ -1,7 +1,7 @@
 ///|
 fn job_store_partition(
   job : JobStore,
-  partition : Int,
+  partition : Int32,
 ) -> @control.JobPartition raise FrameIoError {
   for value in job.snapshot().partitions() {
     if value.partition() == partition {
@@ -152,7 +152,7 @@ async fn wait_job_drain(
   job : JobStore,
   coordinator : CoordinatorStore?,
   output_manifest : JobOutputManifest?,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
   read_next? : async () -> @protocol.Frame raise FrameIoError,
 ) -> Unit raise FrameIoError {
   for ;; {
@@ -270,8 +270,8 @@ async fn confirm_job_drain(
   coordinator : CoordinatorStore?,
   output_manifest : JobOutputManifest?,
   target_offset : Int64,
-  maximum_frame_bytes : Int,
-  timeout_ms : Int,
+  maximum_frame_bytes : Int32,
+  timeout_ms : Int32,
   read_next? : async () -> @protocol.Frame raise FrameIoError,
 ) -> Unit raise FrameIoError {
   job.drain_partition(
@@ -335,8 +335,8 @@ pub async fn run_job_supervisor(
   control : @control.CoordinatorState,
   job_store : JobStore,
   works : Array[SupervisorWork],
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
-  drain_timeout_ms? : Int = 5000,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
+  drain_timeout_ms~ : Int32 = 5000,
   output_manifest? : JobOutputManifest,
   auth_token? : String,
 ) -> SupervisorRunSummary raise FrameIoError {
@@ -363,8 +363,8 @@ pub async fn run_durable_job_supervisor(
   coordinator_store : CoordinatorStore,
   job_store : JobStore,
   works : Array[SupervisorWork],
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
-  drain_timeout_ms? : Int = 5000,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
+  drain_timeout_ms~ : Int32 = 5000,
   output_manifest? : JobOutputManifest,
   reconcile_path? : String,
   auth_token? : String,
@@ -394,8 +394,8 @@ async fn run_job_supervisor_impl(
   control : @control.CoordinatorState,
   job_store : JobStore,
   works : Array[SupervisorWork],
-  maximum_frame_bytes : Int,
-  drain_timeout_ms : Int,
+  maximum_frame_bytes : Int32,
+  drain_timeout_ms : Int32,
   coordinator : (CoordinatorStore, String?)?,
   output_manifest : JobOutputManifest?,
   auth_token : String?,
@@ -439,9 +439,9 @@ async fn run_job_supervisor_impl(
   }
   let active = []
   let frozen_works = []
-  let seen : Set[Int] = Set([])
+  let seen : Set[Int32] = Set([])
   for work in works {
-    if !seen.add_and_check(work.partition()) {
+    if !seen.insert_and_check(work.partition()) {
       raise FrameIoError::SupervisorPlan(
         SupervisorPlanError::DuplicatePartition(work.partition()),
       )

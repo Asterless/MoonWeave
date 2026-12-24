@@ -3,10 +3,7 @@
 pub async fn JobOutputManifest::authority_snapshot(
   self : JobOutputManifest,
 ) -> JobOutputManifestSnapshot raise JobOutputManifestError {
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.snapshot()
 }
@@ -18,10 +15,7 @@ pub async fn JobOutputManifest::replace_snapshot(
   self : JobOutputManifest,
   snapshot : JobOutputManifestSnapshot,
 ) -> Unit raise JobOutputManifestError {
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   if snapshot.version != 1 {
     raise JobOutputManifestError::UnsupportedVersion(snapshot.version)

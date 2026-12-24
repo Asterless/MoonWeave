@@ -1,33 +1,36 @@
 ///|
 /// Knowledge state exposed by a reachability query.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum QueryStatus {
   Tentative
   Stable
   ResolvedNoMatch
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror QueryError {
   EmptyQueryId
   EmptyNode
   EmptyDigest
   MissingQuery
   NotResolved
-  InvalidPartition(Int)
-} derive(Debug, Eq)
+  InvalidPartition(Int32)
+}
 
 ///|
 /// One partition that can still change the answer to a query.
+#derive(Debug, Eq, Compare, Hash)
 pub(all) struct CoordinationObligation {
   query_id : String
-  partition : Int
+  partition : Int32
   reason : String
-} derive(Debug, Eq, Compare, Hash)
+}
 
 ///|
 pub fn CoordinationObligation::new(
   query_id : String,
-  partition : Int,
+  partition : Int32,
   reason : String,
 ) -> CoordinationObligation {
   { query_id, partition, reason, }
@@ -41,7 +44,9 @@ pub fn CoordinationObligation::query_id(
 }
 
 ///|
-pub fn CoordinationObligation::partition(self : CoordinationObligation) -> Int {
+pub fn CoordinationObligation::partition(
+  self : CoordinationObligation,
+) -> Int32 {
   self.partition
 }
 
@@ -62,8 +67,8 @@ pub struct Query {
   target : String
   reason : String
   mut matched : Bool
-  obligations : Set[Int]
-  open : Set[Int]
+  obligations : Set[Int32]
+  open : Set[Int32]
 }
 
 ///|
@@ -71,8 +76,8 @@ pub fn Query::new(
   query_id : String,
   source : String,
   target : String,
-  partitions : ArrayView[Int],
-  reason? : String = "frontier-open",
+  partitions : ArrayView[Int32],
+  reason~ : String = "frontier-open",
 ) -> Query raise QueryError {
   if query_id.is_empty() {
     raise QueryError::EmptyQueryId
@@ -80,12 +85,12 @@ pub fn Query::new(
   if source.is_empty() || target.is_empty() {
     raise QueryError::EmptyNode
   }
-  let obligations : Set[Int] = Set([])
+  let obligations : Set[Int32] = Set([])
   for partition in partitions {
     if partition < 0 {
       raise QueryError::InvalidPartition(partition)
     }
-    obligations.add(partition)
+    obligations.insert(partition)
   }
   {
     query_id,
@@ -166,7 +171,7 @@ pub fn Query::observe(self : Query, fact : Reachable) -> Bool {
 ///|
 /// Close one partition's obligation after its target frontier is verified.
 /// Repeated closes are idempotent, which is required for at-least-once probes.
-pub fn Query::close_partition(self : Query, partition : Int) -> Bool {
+pub fn Query::close_partition(self : Query, partition : Int32) -> Bool {
   if self.open.contains(partition) {
     self.open.remove(partition)
     true
@@ -203,6 +208,7 @@ pub fn Query::certificate(
 
 ///|
 /// A portable proof record for a resolved reachability query.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResultCertificate {
   query_id : String
   source : String
@@ -211,7 +217,7 @@ pub(all) struct ResultCertificate {
   result_digest : String
   frontier_digest : String
   supporting_events : Array[@causal.EventId]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn result_digest(
@@ -313,3 +319,45 @@ pub fn ResultCertificate::verify(
   self.frontier_digest == frontier_digest &&
   self.result_digest == result_digest(self.status, self.source, self.target)
 }
+
+///|
+pub extend QueryStatus with Debug::{to_repr}
+
+///|
+pub extend QueryStatus with Eq::{not_equal, equal}
+
+///|
+pub extend QueryStatus with ToJson::{to_json}
+
+///|
+pub extend QueryStatus with FromJson::{from_json}
+
+///|
+pub extend QueryError with Debug::{to_repr}
+
+///|
+pub extend QueryError with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinationObligation with Debug::{to_repr}
+
+///|
+pub extend CoordinationObligation with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinationObligation with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend CoordinationObligation with Hash::{hash, hash_combine}
+
+///|
+pub extend ResultCertificate with Debug::{to_repr}
+
+///|
+pub extend ResultCertificate with Eq::{not_equal, equal}
+
+///|
+pub extend ResultCertificate with ToJson::{to_json}
+
+///|
+pub extend ResultCertificate with FromJson::{from_json}

@@ -10,7 +10,7 @@ pub(all) struct CustomOperator {
 ///|
 pub fn CustomOperator::new(
   id : String,
-  version : Int,
+  version : Int32,
   code_digest : String,
   state_schema : String,
   input_schema : String,
@@ -40,7 +40,7 @@ pub fn CustomOperator::id(self : CustomOperator) -> String {
 }
 
 ///|
-pub fn CustomOperator::version(self : CustomOperator) -> Int {
+pub fn CustomOperator::version(self : CustomOperator) -> Int32 {
   self.kind.version()
 }
 

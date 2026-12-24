@@ -1,28 +1,30 @@
 ///|
 /// Lifecycle of one deterministic task. Transport and persistence adapters may
 /// drive these transitions, but cannot bypass them.
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum TaskPhase {
   Created
   Running
   Draining
   Stopped
   Failed
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 /// Errors raised by the synchronous execution layer.
+#derive(Debug, Eq)
 pub(all) suberror TaskError {
   EmptyTaskId
   EmptyOperatorId
   UnknownOperator(String)
   OperatorMismatch(expected~ : String, actual~ : String)
   OperatorContractMismatch
-  InvalidPartition(Int)
-  PartitionMismatch(expected~ : Int, actual~ : Int)
-  InvalidEpoch(Int)
+  InvalidPartition(Int32)
+  PartitionMismatch(expected~ : Int32, actual~ : Int32)
+  InvalidEpoch(Int32)
   InvalidOffset(Int64)
-  PendingEvents(Int)
-  StateLimitExceeded(limit~ : Int, actual~ : Int)
+  PendingEvents(Int32)
+  StateLimitExceeded(limit~ : Int32, actual~ : Int32)
   WrongPhase(expected~ : TaskPhase, actual~ : TaskPhase)
   InvalidTransition
   Aggregation(@aggregation.AggregationError)
@@ -31,14 +33,15 @@ pub(all) suberror TaskError {
   Custom(String)
   Causal(@causal.CausalError)
   Protocol(@protocol.ProtocolError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// One operator input accepted by a Task. Payload stays typed at the protocol
 /// boundary as JSON; the selected built-in operator validates its own shape.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskInput {
   event : @protocol.EventRecord
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn TaskInput::new(event : @protocol.EventRecord) -> TaskInput {
@@ -53,13 +56,14 @@ pub fn TaskInput::event(self : TaskInput) -> @protocol.EventRecord {
 ///|
 /// A newly emitted operator result. Facts and alerts are intentionally separate
 /// so callers cannot confuse a security alert with a graph reachability fact.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum TaskOutput {
   WindowedSum(WindowedSum)
   KeyedSum(@aggregation.KeyedSum)
   Reachable(@reachability.Reachable)
   SecurityAlert(@security.SecurityAlert)
   Custom(Json)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Keep output ordering deterministic even though arbitrary JSON does not
@@ -89,15 +93,16 @@ pub impl Compare for TaskOutput with fn compare(self, other) {
 
 ///|
 /// Monotone progress exported by a Task after a successful input step.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskProgress {
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   phase : TaskPhase
   frontier_digest : String
-  emitted_outputs : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  emitted_outputs : Int32
+}
 
 ///|
 pub fn TaskProgress::task_id(self : TaskProgress) -> String {
@@ -108,19 +113,20 @@ pub fn TaskProgress::task_id(self : TaskProgress) -> String {
 /// Event-time inputs need to retain their transport metadata while the
 /// derived window/join state is compacted.  The causal log stores this payload
 /// so a snapshot can reconstruct the same frontier and pending set.
+#derive(Debug, Eq, ToJson, FromJson)
 struct TaskEventPayload {
   payload : Json
   event_time : Int64?
   input_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-pub fn TaskProgress::partition(self : TaskProgress) -> Int {
+pub fn TaskProgress::partition(self : TaskProgress) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn TaskProgress::epoch(self : TaskProgress) -> Int {
+pub fn TaskProgress::epoch(self : TaskProgress) -> Int32 {
   self.epoch
 }
 
@@ -140,7 +146,7 @@ pub fn TaskProgress::frontier_digest(self : TaskProgress) -> String {
 }
 
 ///|
-pub fn TaskProgress::emitted_outputs(self : TaskProgress) -> Int {
+pub fn TaskProgress::emitted_outputs(self : TaskProgress) -> Int32 {
   self.emitted_outputs
 }
 
@@ -151,25 +157,25 @@ pub struct Task {
   task_id : String
   operator_id : String
   operator : OperatorKind
-  partition : Int
-  mut epoch : Int
+  partition : Int32
+  mut epoch : Int32
   mut start_offset : Int64
   mut phase : TaskPhase
   mut offset : Int64
   mut frontier : @causal.Frontier
-  mut emitted_outputs : Int
+  mut emitted_outputs : Int32
   mut aggregation : @aggregation.Engine?
   mut reachability : @reachability.Engine?
   mut security : @security.Engine?
   custom_operator : CustomOperator?
   mut custom_log : @causal.CausalLog[TaskEventPayload]?
   mut custom_outputs : Array[Json]
-  max_state_events : Int
+  max_state_events : Int32
   mut event_time_config : TaskEventTimeConfig?
   mut event_time_log : @causal.CausalLog[TaskEventPayload]?
   mut watermark : Int64
   mut watermark_requested : Int64
-  mut late_events : Int
+  mut late_events : Int32
   mut window_buckets : Array[TaskWindowBucket]
   mut join_left : Array[@protocol.EventRecord]
   mut join_right : Array[@protocol.EventRecord]
@@ -183,10 +189,10 @@ pub fn Task::new(
   task_id : String,
   operator_id : String,
   operator : OperatorKind,
-  partition : Int,
-  epoch : Int,
-  start_offset? : Int64 = 0L,
-  max_state_events? : Int = 0,
+  partition : Int32,
+  epoch : Int32,
+  start_offset~ : Int64 = 0L,
+  max_state_events~ : Int32 = 0,
 ) -> Task raise TaskError {
   if task_id.is_empty() {
     raise TaskError::EmptyTaskId
@@ -284,10 +290,10 @@ pub fn Task::new_custom(
   task_id : String,
   operator_id : String,
   custom_operator : CustomOperator,
-  partition : Int,
-  epoch : Int,
-  start_offset? : Int64 = 0L,
-  max_state_events? : Int = 0,
+  partition : Int32,
+  epoch : Int32,
+  start_offset~ : Int64 = 0L,
+  max_state_events~ : Int32 = 0,
 ) -> Task raise TaskError {
   if task_id.is_empty() {
     raise TaskError::EmptyTaskId
@@ -465,12 +471,12 @@ pub fn Task::operator(self : Task) -> OperatorKind {
 }
 
 ///|
-pub fn Task::partition(self : Task) -> Int {
+pub fn Task::partition(self : Task) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Task::epoch(self : Task) -> Int {
+pub fn Task::epoch(self : Task) -> Int32 {
   self.epoch
 }
 
@@ -495,7 +501,7 @@ pub fn Task::frontier(self : Task) -> @causal.Frontier {
 }
 
 ///|
-pub fn Task::event_count(self : Task) -> Int {
+pub fn Task::event_count(self : Task) -> Int32 {
   if self.graph_log is Some(log) {
     return log.admitted_count()
   }
@@ -513,7 +519,7 @@ pub fn Task::event_count(self : Task) -> Int {
 }
 
 ///|
-pub fn Task::pending_count(self : Task) -> Int {
+pub fn Task::pending_count(self : Task) -> Int32 {
   if self.graph_log is Some(log) {
     return log.pending_count()
   }
@@ -531,14 +537,14 @@ pub fn Task::pending_count(self : Task) -> Int {
 }
 
 ///|
-pub fn Task::state_event_count(self : Task) -> Int {
+pub fn Task::state_event_count(self : Task) -> Int32 {
   self.event_count() + self.pending_count()
 }
 
 ///|
 /// Return the configured in-memory state budget. Zero means unlimited for the
 /// pure Task API; production adapters normally supply a finite Job default.
-pub fn Task::max_state_events(self : Task) -> Int {
+pub fn Task::max_state_events(self : Task) -> Int32 {
   self.max_state_events
 }
 
@@ -548,7 +554,7 @@ pub fn Task::watermark(self : Task) -> Int64 {
 }
 
 ///|
-pub fn Task::late_events(self : Task) -> Int {
+pub fn Task::late_events(self : Task) -> Int32 {
   self.late_events
 }
 
@@ -566,7 +572,7 @@ fn Task::check_state_limit(self : Task) -> Unit raise TaskError {
 /// aggregation (historical updates), and custom operators (emitted JSON).
 /// This is deliberately conservative: rejecting a candidate before commit is
 /// preferable to allowing a production process to grow without a bound.
-pub fn Task::state_memory_count(self : Task) -> Int {
+pub fn Task::state_memory_count(self : Task) -> Int32 {
   let graph_count = self.graph_log.map(log => log.state_count()).unwrap_or(0)
   if self.event_time_log is Some(log) {
     return graph_count +
@@ -657,16 +663,9 @@ fn task_snapshot_event(
   key : String,
   payload : Json,
   event_time? : Int64,
-  input_id? : String = "main",
+  input_id~ : String = "main",
 ) -> @protocol.EventRecord raise TaskError {
-  @protocol.EventRecord::new(
-    id,
-    parents,
-    key,
-    payload,
-    event_time?,
-    input_id?=Some(input_id),
-  ) catch {
+  @protocol.EventRecord::new(id, parents, key, payload, event_time?, input_id~) catch {
     error => raise TaskError::Protocol(error)
   }
 }
@@ -700,7 +699,7 @@ fn task_event_record(
     event.key(),
     event.payload().payload,
     event_time?=event.payload().event_time,
-    input_id?=Some(event.payload().input_id),
+    input_id=event.payload().input_id,
   ) catch {
     error => raise TaskError::Protocol(error)
   }
@@ -1256,7 +1255,7 @@ pub fn Task::process_batch(
 pub fn Task::validate_batch(
   self : Task,
   batch : @protocol.EventBatch,
-) -> Int raise TaskError {
+) -> Int32 raise TaskError {
   let candidate = self.copy()
   ignore(candidate.process_batch(batch))
   candidate.state_memory_count()
@@ -1305,7 +1304,7 @@ pub fn Task::process_delta(
 pub fn Task::validate_delta(
   self : Task,
   delta : @protocol.DeltaBatch,
-) -> Int raise TaskError {
+) -> Int32 raise TaskError {
   let candidate = self.copy()
   ignore(candidate.process_delta(delta))
   candidate.state_memory_count()
@@ -1315,7 +1314,7 @@ pub fn Task::validate_delta(
 fn Task::buffer_event_time_input(
   self : Task,
   input : TaskInput,
-  flush? : Bool = true,
+  flush~ : Bool = true,
 ) -> Array[TaskOutput] raise TaskError {
   let record = input.event()
   let config = self.event_time_config.unwrap()
@@ -1468,7 +1467,7 @@ fn Task::flush_event_time(
             (lt > rt && lt - rt <= config.join_before_ms())
           ) {
           let pair = (left.id(), right.id())
-          if self.join_emitted.add_and_check(pair) {
+          if self.join_emitted.insert_and_check(pair) {
             outputs.push(
               TaskOutput::Custom(
                 if self.graph_config
@@ -1613,3 +1612,75 @@ fn Task::advance_event_time(self : Task) -> Array[TaskOutput] raise TaskError {
 pub fn Task::fail(self : Task) -> Unit {
   self.phase = TaskPhase::Failed
 }
+
+///|
+pub extend TaskPhase with Debug::{to_repr}
+
+///|
+pub extend TaskPhase with Eq::{not_equal, equal}
+
+///|
+pub extend TaskPhase with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend TaskPhase with ToJson::{to_json}
+
+///|
+pub extend TaskPhase with FromJson::{from_json}
+
+///|
+pub extend TaskError with Debug::{to_repr}
+
+///|
+pub extend TaskError with Eq::{not_equal, equal}
+
+///|
+pub extend TaskInput with Debug::{to_repr}
+
+///|
+pub extend TaskInput with Eq::{not_equal, equal}
+
+///|
+pub extend TaskInput with ToJson::{to_json}
+
+///|
+pub extend TaskInput with FromJson::{from_json}
+
+///|
+pub extend TaskOutput with Debug::{to_repr}
+
+///|
+pub extend TaskOutput with Eq::{not_equal, equal}
+
+///|
+pub extend TaskOutput with ToJson::{to_json}
+
+///|
+pub extend TaskOutput with FromJson::{from_json}
+
+///|
+pub extend TaskOutput with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend TaskProgress with Debug::{to_repr}
+
+///|
+pub extend TaskProgress with Eq::{not_equal, equal}
+
+///|
+pub extend TaskProgress with ToJson::{to_json}
+
+///|
+pub extend TaskProgress with FromJson::{from_json}
+
+///|
+pub extend TaskEventPayload with Debug::{to_repr}
+
+///|
+pub extend TaskEventPayload with Eq::{not_equal, equal}
+
+///|
+pub extend TaskEventPayload with ToJson::{to_json}
+
+///|
+pub extend TaskEventPayload with FromJson::{from_json}

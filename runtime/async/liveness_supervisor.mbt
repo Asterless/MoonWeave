@@ -2,14 +2,14 @@
 /// Policy for turning a stale Worker into a fenced/reassigned lease.
 pub struct LivenessPolicy {
   heartbeat_timeout_ms : Int64
-  scan_interval_ms : Int
+  scan_interval_ms : Int32
   replacement_workers : Array[String]
 }
 
 ///|
 pub fn LivenessPolicy::new(
   heartbeat_timeout_ms : Int64,
-  scan_interval_ms : Int,
+  scan_interval_ms : Int32,
   replacement_workers : ArrayView[String],
 ) -> LivenessPolicy raise FrameIoError {
   if heartbeat_timeout_ms <= 0L || scan_interval_ms <= 0 {
@@ -28,7 +28,7 @@ pub fn LivenessPolicy::heartbeat_timeout_ms(self : LivenessPolicy) -> Int64 {
 }
 
 ///|
-pub fn LivenessPolicy::scan_interval_ms(self : LivenessPolicy) -> Int {
+pub fn LivenessPolicy::scan_interval_ms(self : LivenessPolicy) -> Int32 {
   self.scan_interval_ms
 }
 
@@ -194,9 +194,7 @@ pub async fn run_liveness_watchdog(
   job_store? : JobStore,
 ) -> Unit raise FrameIoError {
   for ;; {
-    @async.sleep(policy.scan_interval_ms()) catch {
-      error => raise FrameIoError::Io(@debug.to_string(error))
-    }
+    @async.sleep(policy.scan_interval_ms())
     let _ = run_liveness_scan(control, store, @async.now(), policy, job_store?)
   }
 }

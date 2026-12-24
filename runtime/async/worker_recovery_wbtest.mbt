@@ -105,7 +105,11 @@ fn assert_multi_recovery(
 async test "multi-lease recovery replays every crash boundary without another epoch step" {
   for boundary in 0..<3 {
     let root = @fs.tmpdir(prefix="moonweave-multi-recovery")
-    defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+    defer @async.protect_from_cancel(() => {
+      @fs.rmdir(root, recursive=true) catch {
+        _ => ()
+      }
+    })
     let (coordinator, job) = open_multi_recovery_stores(root)
     initialize_multi_recovery(coordinator, job)
     let plan = build_worker_recovery_plan(
@@ -153,7 +157,11 @@ async test "multi-lease recovery replays every crash boundary without another ep
 ///|
 async test "multi-lease recovery rejects a still-running sibling before either WAL changes" {
   let root = @fs.tmpdir(prefix="moonweave-multi-recovery-reject")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer @async.protect_from_cancel(() => {
+    @fs.rmdir(root, recursive=true) catch {
+      _ => ()
+    }
+  })
   let (coordinator, job) = open_multi_recovery_stores(root)
   defer coordinator.close()
   defer job.close()
@@ -190,7 +198,11 @@ async test "multi-lease recovery rejects a still-running sibling before either W
 ///|
 async test "multi-lease recovery API resumes its prepared intent and rejects stale replacements" {
   let root = @fs.tmpdir(prefix="moonweave-multi-recovery-retry")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer @async.protect_from_cancel(() => {
+    @fs.rmdir(root, recursive=true) catch {
+      _ => ()
+    }
+  })
   let (coordinator, job) = open_multi_recovery_stores(root)
   defer coordinator.close()
   defer job.close()

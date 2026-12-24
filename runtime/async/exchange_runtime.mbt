@@ -1,17 +1,17 @@
 ///|
 /// Summary of one Coordinator-to-Worker derived-delta stream.
 pub struct ExchangeRunSummary {
-  sent_deltas : Int
-  acked_deltas : Int
+  sent_deltas : Int32
+  acked_deltas : Int32
 }
 
 ///|
-pub fn ExchangeRunSummary::sent_deltas(self : ExchangeRunSummary) -> Int {
+pub fn ExchangeRunSummary::sent_deltas(self : ExchangeRunSummary) -> Int32 {
   self.sent_deltas
 }
 
 ///|
-pub fn ExchangeRunSummary::acked_deltas(self : ExchangeRunSummary) -> Int {
+pub fn ExchangeRunSummary::acked_deltas(self : ExchangeRunSummary) -> Int32 {
   self.acked_deltas
 }
 
@@ -37,9 +37,9 @@ pub async fn run_managed_exchange(
   control : @control.CoordinatorState,
   worker_id : String,
   session_id : String,
-  partition : Int,
+  partition : Int32,
   deltas : Array[@protocol.DeltaBatch],
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> ExchangeRunSummary raise FrameIoError {
   defer connection.close()
@@ -192,6 +192,7 @@ pub async fn run_managed_exchange(
         error => raise FrameIoError::Protocol(error)
       }
       write_frame(connection, drain, maximum_frame_bytes~)
+      wait_for_peer_close(connection, maximum_frame_bytes~)
       break
     }
   }

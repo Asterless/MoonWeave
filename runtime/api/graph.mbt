@@ -1,18 +1,20 @@
 ///|
 /// Serializable operations executed by the statically compiled transform
 /// operator. Numeric values remain Int64; overflow rejects the input.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum GraphTransform {
   SetField(String, Json)
   Multiply(String, Int64)
   KeepEqual(String, Json)
   KeyBy(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GraphStage {
   id : String
   definition : JobDefinition
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn GraphStage::new(
@@ -29,26 +31,28 @@ pub fn GraphStage::new(
 /// Every edge is a durable, independently acknowledged input. Distinct edges
 /// preserve distinct identities at branch merges. `input_id` selects main,
 /// left, or right at the destination operator.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GraphEdge {
   from : String
   to : String
   input_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn GraphEdge::new(
   from : String,
   to : String,
-  input_id? : String = "main",
+  input_id~ : String = "main",
 ) -> GraphEdge {
   { from, to, input_id, }
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GraphDefinition {
   stages : Array[GraphStage]
   edges : Array[GraphEdge]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn GraphDefinition::new(
@@ -110,7 +114,7 @@ fn GraphDefinition::ordered(
       !by_id.contains(edge.to) ||
       edge.input_id.is_empty() ||
       edge.input_id.contains("/") ||
-      !seen_edges.add_and_check(edge.identity()) {
+      !seen_edges.insert_and_check(edge.identity()) {
       raise ApiError::Cluster("invalid or duplicate graph edge")
     }
   }
@@ -124,7 +128,7 @@ fn GraphDefinition::ordered(
       if !done.contains(stage.id) &&
         self.edges.all(edge => edge.to != stage.id || done.contains(edge.from)) {
         ordered.push(stage)
-        done.add(stage.id)
+        done.insert(stage.id)
       }
     }
     if before == ordered.length() {
@@ -173,7 +177,7 @@ fn JobDefinition::compile_graph(
     }
     let inputs : Set[String] = Set([])
     for edge in incoming {
-      inputs.add(edge.input_id)
+      inputs.insert(edge.input_id)
     }
     let input_ids = inputs.to_array()
     input_ids.sort()
@@ -203,7 +207,7 @@ fn JobDefinition::compile_graph(
     }
     let compiled = definition.compile(registry~)
     for worker in compiled.definition.workers {
-      workers.add(worker)
+      workers.insert(worker)
     }
     stages.push({ id: stage.id, definition: compiled.definition, })
   }
@@ -233,3 +237,51 @@ fn CompiledJob::graph_root(
   }
   stage
 }
+
+///|
+pub extend GraphTransform with Debug::{to_repr}
+
+///|
+pub extend GraphTransform with Eq::{not_equal, equal}
+
+///|
+pub extend GraphTransform with ToJson::{to_json}
+
+///|
+pub extend GraphTransform with FromJson::{from_json}
+
+///|
+pub extend GraphStage with Debug::{to_repr}
+
+///|
+pub extend GraphStage with Eq::{not_equal, equal}
+
+///|
+pub extend GraphStage with ToJson::{to_json}
+
+///|
+pub extend GraphStage with FromJson::{from_json}
+
+///|
+pub extend GraphEdge with Debug::{to_repr}
+
+///|
+pub extend GraphEdge with Eq::{not_equal, equal}
+
+///|
+pub extend GraphEdge with ToJson::{to_json}
+
+///|
+pub extend GraphEdge with FromJson::{from_json}
+
+///|
+pub extend GraphDefinition with Debug::{to_repr}
+
+///|
+pub extend GraphDefinition with Eq::{not_equal, equal}
+
+///|
+pub extend GraphDefinition with ToJson::{to_json}
+
+///|
+pub extend GraphDefinition with FromJson::{from_json}

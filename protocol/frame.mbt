@@ -1,5 +1,6 @@
 ///|
 /// Kinds of messages exchanged by the coordinator and workers.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum FrameKind {
   Hello
   DriverSubmit
@@ -29,28 +30,29 @@ pub(all) enum FrameKind {
   ProbeReply
   Seal
   Error
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A transport-neutral protocol frame. The payload is an opaque UTF-8 string
 /// owned by the message handler; the frame layer never parses it.
+#derive(Eq, ToJson, FromJson)
 pub struct Frame {
-  version : Int
+  version : Int32
   cluster_id : String
   session_id : String
   message_id : String
   sender_id : String
   worker_incarnation : String
   message_sequence : Int64
-  assignment_epoch : Int
+  assignment_epoch : Int32
   kind : FrameKind
   payload : String
-} derive(Eq, ToJson, FromJson)
+}
 
 ///|
 /// Hide credentials carried inside the opaque JSON payload of authentication
 /// frames when a transport frame is rendered for diagnostics.
-pub impl @debug.Debug for Frame with fn to_repr(self) {
+pub impl Debug for Frame with fn to_repr(self) {
   let payload = match self.kind {
     FrameKind::Hello | FrameKind::DriverSubmit => "<redacted>"
     _ => self.payload
@@ -74,14 +76,14 @@ pub impl @debug.Debug for Frame with fn to_repr(self) {
 ///|
 /// Create a validated frame before it enters an I/O adapter.
 pub fn Frame::new(
-  version : Int,
+  version : Int32,
   cluster_id : String,
   session_id : String,
   message_id : String,
   sender_id : String,
   worker_incarnation : String,
   message_sequence : Int64,
-  assignment_epoch : Int,
+  assignment_epoch : Int32,
   kind : FrameKind,
   payload : String,
 ) -> Frame raise ProtocolError {
@@ -113,7 +115,7 @@ pub fn Frame::new(
 }
 
 ///|
-pub fn Frame::version(self : Frame) -> Int {
+pub fn Frame::version(self : Frame) -> Int32 {
   self.version
 }
 
@@ -148,7 +150,7 @@ pub fn Frame::message_sequence(self : Frame) -> Int64 {
 }
 
 ///|
-pub fn Frame::assignment_epoch(self : Frame) -> Int {
+pub fn Frame::assignment_epoch(self : Frame) -> Int32 {
   self.assignment_epoch
 }
 
@@ -170,7 +172,7 @@ pub fn Frame::payload(self : Frame) -> String {
 /// boundary and should be configured consistently on both peers.
 pub fn Frame::encode(
   self : Frame,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> Bytes raise ProtocolError {
   if maximum_frame_bytes <= 0 {
     raise ProtocolError::FrameTooLarge(actual=0, limit=maximum_frame_bytes)
@@ -188,7 +190,7 @@ pub fn Frame::encode(
   }
   let buffer = Buffer()
   buffer.write_uint_be(body.length().reinterpret_as_uint())
-  buffer.write_bytes(body[:])
+  buffer.write_bytesview(body[:])
   buffer.to_bytes()
 }
 
@@ -196,7 +198,7 @@ pub fn Frame::encode(
 /// Decode the JSON body after a transport has read and validated its length.
 pub fn Frame::decode_payload(
   body : Bytes,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> Frame raise ProtocolError {
   if maximum_frame_bytes <= 0 || body.length() > maximum_frame_bytes {
     raise ProtocolError::FrameTooLarge(
@@ -227,3 +229,27 @@ pub fn Frame::decode_payload(
   }
   frame
 }
+
+///|
+pub extend FrameKind with Debug::{to_repr}
+
+///|
+pub extend FrameKind with Eq::{not_equal, equal}
+
+///|
+pub extend FrameKind with ToJson::{to_json}
+
+///|
+pub extend FrameKind with FromJson::{from_json}
+
+///|
+pub extend Frame with Eq::{not_equal, equal}
+
+///|
+pub extend Frame with ToJson::{to_json}
+
+///|
+pub extend Frame with FromJson::{from_json}
+
+///|
+pub extend Frame with Debug::{to_repr}

@@ -1,11 +1,12 @@
 ///|
 /// An inclusive interval of immutable identities from one origin. Holes are
 /// represented explicitly; a high sequence alone never proves a prefix.
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub struct EventRange {
   origin : String
   first : Int64
   last : Int64
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 pub fn EventRange::new(
@@ -88,10 +89,11 @@ fn range_is_covered(ranges : ArrayView[EventRange], range : EventRange) -> Bool 
 /// must durably cover the named identities, operator state and downstream
 /// outputs. The causal core validates shape and pending dependencies; it does
 /// not perform IO or establish the runtime's durability proof itself.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct CausalRetirement {
   checkpoint_id : String
   ranges : Array[EventRange]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn CausalRetirement::new(
@@ -198,3 +200,30 @@ pub fn[T] CausalLog::compact(
   }
   self.retired = retired
 }
+
+///|
+pub extend EventRange with Debug::{to_repr}
+
+///|
+pub extend EventRange with Eq::{not_equal, equal}
+
+///|
+pub extend EventRange with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend EventRange with ToJson::{to_json}
+
+///|
+pub extend EventRange with FromJson::{from_json}
+
+///|
+pub extend CausalRetirement with Debug::{to_repr}
+
+///|
+pub extend CausalRetirement with Eq::{not_equal, equal}
+
+///|
+pub extend CausalRetirement with ToJson::{to_json}
+
+///|
+pub extend CausalRetirement with FromJson::{from_json}

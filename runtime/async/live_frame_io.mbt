@@ -14,7 +14,7 @@ fn LiveFrameInbox::new() -> LiveFrameInbox {
 async fn LiveFrameInbox::pump(
   self : LiveFrameInbox,
   connection : @socket.Tcp,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
 ) -> Unit {
   for ;; {
     let frame : Result[@protocol.Frame, FrameIoError] = Ok(
@@ -32,15 +32,13 @@ async fn LiveFrameInbox::pump(
 ///|
 async fn LiveFrameInbox::poll(
   self : LiveFrameInbox,
-  timeout_ms : Int,
+  timeout_ms : Int32,
 ) -> @protocol.Frame? raise FrameIoError {
   let mut incoming = self.queue.try_get() catch {
     error => raise FrameIoError::Io(@debug.to_string(error))
   }
   if incoming is None {
-    @async.sleep(timeout_ms) catch {
-      error => raise FrameIoError::Io(@debug.to_string(error))
-    }
+    @async.sleep(timeout_ms)
     incoming = self.queue.try_get() catch {
       error => raise FrameIoError::Io(@debug.to_string(error))
     }

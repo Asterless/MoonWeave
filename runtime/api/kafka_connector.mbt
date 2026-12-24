@@ -1,42 +1,45 @@
 ///|
 /// Serializable source offset policy. Runtime consumer handles are kept out
 /// of JobDefinition and its submission/WAL representation.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum KafkaStartFrom {
   Earliest
   Latest
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Serializable Kafka transport security selection. Credentials and TLS
 /// handles are injected through `KafkaRuntimeConfig` at execution time.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum KafkaSecurityProtocol {
   Plaintext
   Ssl
   SaslPlaintext
   SaslSsl
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Serializable Kafka source configuration. `partition = -1` means that the
 /// consumer group owns all currently discovered partitions and follows future
 /// rebalances; non-negative values retain the explicit single-partition mode.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct KafkaSourceSpec {
   bootstrap_servers : Array[String]
   topic : String
   group_id : String
-  partition : Int
+  partition : Int32
   start_from : KafkaStartFrom
   security_protocol : KafkaSecurityProtocol
   credential_ref : String?
-  max_poll_records : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  max_poll_records : Int32
+}
 
 ///|
 pub fn KafkaSourceSpec::new(
   bootstrap_servers : Array[String],
   topic : String,
   group_id : String,
-  partition : Int,
+  partition : Int32,
 ) -> KafkaSourceSpec raise ApiError {
   if bootstrap_servers.is_empty() {
     raise ApiError::Source("Kafka bootstrap servers are required")
@@ -108,7 +111,7 @@ pub fn KafkaSourceSpec::with_credential_ref(
 ///|
 pub fn KafkaSourceSpec::with_max_poll_records(
   self : KafkaSourceSpec,
-  maximum : Int,
+  maximum : Int32,
 ) -> KafkaSourceSpec raise ApiError {
   if maximum <= 0 {
     raise ApiError::Source("Kafka max poll records must be positive")
@@ -127,7 +130,7 @@ pub fn KafkaSourceSpec::group_id(self : KafkaSourceSpec) -> String {
 }
 
 ///|
-pub fn KafkaSourceSpec::partition(self : KafkaSourceSpec) -> Int {
+pub fn KafkaSourceSpec::partition(self : KafkaSourceSpec) -> Int32 {
   self.partition
 }
 
@@ -156,12 +159,13 @@ pub fn KafkaSourceSpec::credential_ref(self : KafkaSourceSpec) -> String? {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct KafkaSinkSpec {
   bootstrap_servers : Array[String]
   topic : String
   security_protocol : KafkaSecurityProtocol
   credential_ref : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn KafkaSinkSpec::new(
@@ -299,12 +303,12 @@ pub struct KafkaSourceConfig {
   bootstrap_servers : Array[String]
   topic : String
   group_id : String
-  partition : Int
+  partition : Int32
   start_from : @moonkafka.StartFrom
   security_protocol : @moonkafka.SecurityProtocol
   sasl : @moonkafka.SaslConfig?
   tls : @moonkafka.TlsClientOptions?
-  max_poll_records : Int
+  max_poll_records : Int32
 }
 
 ///|
@@ -312,7 +316,7 @@ pub fn KafkaSourceConfig::new(
   bootstrap_servers : Array[String],
   topic : String,
   group_id : String,
-  partition : Int,
+  partition : Int32,
 ) -> KafkaSourceConfig raise ApiError {
   if bootstrap_servers.is_empty() {
     raise ApiError::Source("Kafka bootstrap servers are required")
@@ -366,8 +370,8 @@ pub fn KafkaSourceConfig::with_start_from(
 pub fn KafkaSourceConfig::with_security(
   self : KafkaSourceConfig,
   security_protocol : @moonkafka.SecurityProtocol,
-  sasl? : @moonkafka.SaslConfig? = None,
-  tls? : @moonkafka.TlsClientOptions? = None,
+  sasl~ : @moonkafka.SaslConfig? = None,
+  tls~ : @moonkafka.TlsClientOptions? = None,
 ) -> KafkaSourceConfig {
   { ..self, security_protocol, sasl, tls, }
 }
@@ -375,7 +379,7 @@ pub fn KafkaSourceConfig::with_security(
 ///|
 pub fn KafkaSourceConfig::with_max_poll_records(
   self : KafkaSourceConfig,
-  maximum : Int,
+  maximum : Int32,
 ) -> KafkaSourceConfig raise ApiError {
   if maximum <= 0 {
     raise ApiError::Source("Kafka max poll records must be positive")
@@ -394,7 +398,7 @@ pub fn KafkaSourceConfig::group_id(self : KafkaSourceConfig) -> String {
 }
 
 ///|
-pub fn KafkaSourceConfig::partition(self : KafkaSourceConfig) -> Int {
+pub fn KafkaSourceConfig::partition(self : KafkaSourceConfig) -> Int32 {
   self.partition
 }
 
@@ -432,11 +436,12 @@ pub fn KafkaSourceConfig::tls(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct KafkaSourceBatch {
   events : Array[Event]
   next_offset : Int64
-  next_offsets : Map[Int, Int64]
-} derive(Debug, Eq)
+  next_offsets : Map[Int32, Int64]
+}
 
 ///|
 pub fn KafkaSourceBatch::events(self : KafkaSourceBatch) -> ArrayView[Event] {
@@ -454,7 +459,7 @@ pub fn KafkaSourceBatch::next_offset(self : KafkaSourceBatch) -> Int64 {
 /// source; callers must persist the batch before passing it to `commit_offsets`.
 pub fn KafkaSourceBatch::next_offsets(
   self : KafkaSourceBatch,
-) -> Map[Int, Int64] {
+) -> Map[Int32, Int64] {
   self.next_offsets
 }
 
@@ -465,12 +470,12 @@ pub fn KafkaSourceBatch::next_offsets(
 pub struct KafkaSource {
   consumer : @moonkafka.Consumer
   topic : String
-  partition : Int
+  partition : Int32
   mut committed_offset : Int64
   mut pending_next_offset : Int64?
-  committed_offsets : Map[Int, Int64]
-  mut pending_offsets : Map[Int, Int64]?
-  mut pending_partitions : Set[Int]?
+  committed_offsets : Map[Int32, Int64]
+  mut pending_offsets : Map[Int32, Int64]?
+  mut pending_partitions : Set[Int32]?
   mut closed : Bool
 }
 
@@ -583,7 +588,7 @@ pub fn KafkaSource::topic(self : KafkaSource) -> String {
 }
 
 ///|
-pub fn KafkaSource::partition(self : KafkaSource) -> Int {
+pub fn KafkaSource::partition(self : KafkaSource) -> Int32 {
   self.partition
 }
 
@@ -600,8 +605,8 @@ pub fn KafkaSource::position(self : KafkaSource) -> Int64? {
 /// Return the current read position of every assigned partition. This is the
 /// operational counterpart of `KafkaSourceBatch::next_offsets` for metrics and
 /// restart diagnostics.
-pub fn KafkaSource::positions(self : KafkaSource) -> Map[Int, Int64] {
-  let out : Map[Int, Int64] = Map([])
+pub fn KafkaSource::positions(self : KafkaSource) -> Map[Int32, Int64] {
+  let out : Map[Int32, Int64] = Map([])
   for pair in self.consumer.assignment() {
     if pair.0 == self.topic {
       match self.consumer.position(pair.1) {
@@ -615,7 +620,7 @@ pub fn KafkaSource::positions(self : KafkaSource) -> Map[Int, Int64] {
 
 ///|
 /// Return the topic-partitions currently owned by the group member.
-pub fn KafkaSource::assignment(self : KafkaSource) -> Array[(String, Int)] {
+pub fn KafkaSource::assignment(self : KafkaSource) -> Array[(String, Int32)] {
   self.consumer.assignment()
 }
 
@@ -641,7 +646,7 @@ pub fn KafkaSource::event_from_record(
 /// Decode a record whose partition came from Kafka's assignment metadata.
 pub fn KafkaSource::event_from_partitioned_record(
   self : KafkaSource,
-  partition : Int,
+  partition : Int32,
   record : @moonkafka.Record,
 ) -> Event raise ApiError {
   kafka_record_to_event(self.topic, partition, record)
@@ -650,7 +655,7 @@ pub fn KafkaSource::event_from_partitioned_record(
 ///|
 fn kafka_record_to_event(
   topic : String,
-  partition : Int,
+  partition : Int32,
   record : @moonkafka.Record,
 ) -> Event raise ApiError {
   guard record.value is Some(bytes) else {
@@ -693,7 +698,7 @@ fn kafka_record_to_event(
     input.key(),
     input.payload(),
     event_time?=input.event_time(),
-    input_id?=Some(input.input_id()),
+    input_id=input.input_id(),
   ) catch {
     error => raise ApiError::Source(@debug.to_string(error))
   }
@@ -703,7 +708,7 @@ fn kafka_record_to_event(
 ///|
 pub async fn KafkaSource::poll(
   self : KafkaSource,
-  max_wait_ms? : Int = 1000,
+  max_wait_ms~ : Int32 = 1000,
 ) -> KafkaSourceBatch raise ApiError {
   if self.closed {
     raise ApiError::Closed
@@ -728,13 +733,11 @@ pub async fn KafkaSource::poll(
     // keep the process at 100% CPU forever during startup or rebalance.
     if self.consumer.assignment().is_empty() {
       let delay_ms = if max_wait_ms < 10 {
-        Int::max(1, max_wait_ms)
+        Int32::max(1, max_wait_ms)
       } else {
         10
       }
-      @async_runtime.sleep(delay_ms) catch {
-        error => raise kafka_source_error("wait for assignment", error)
-      }
+      @async_runtime.sleep(delay_ms)
       self.sync_group_assignments() catch {
         error => raise kafka_source_error("sync assignments", error)
       }
@@ -749,7 +752,7 @@ pub async fn KafkaSource::poll(
     error => raise kafka_source_error("poll", error)
   }
   let events : Array[Event] = []
-  let next_offsets : Map[Int, Int64] = Map([])
+  let next_offsets : Map[Int32, Int64] = Map([])
   for item in records {
     let partition = item.partition()
     let record = item.record()
@@ -762,13 +765,13 @@ pub async fn KafkaSource::poll(
     }
     events.push(self.event_from_partitioned_record(partition, record))
   }
-  let active_partitions : Set[Int] = Set([])
+  let active_partitions : Set[Int32] = Set([])
   if self.partition >= 0 {
-    active_partitions.add(self.partition)
+    active_partitions.insert(self.partition)
   } else {
     for pair in self.consumer.assignment() {
       if pair.0 == self.topic {
-        active_partitions.add(pair.1)
+        active_partitions.insert(pair.1)
       }
     }
   }
@@ -798,7 +801,7 @@ pub async fn KafkaSource::poll(
 async fn KafkaSource::sync_group_assignments(
   self : KafkaSource,
 ) -> Unit raise Error {
-  let assigned : Array[Int] = []
+  let assigned : Array[Int32] = []
   for pair in self.consumer.assignment() {
     if pair.0 == self.topic {
       assigned.push(pair.1)
@@ -849,7 +852,7 @@ pub async fn KafkaSource::commit(
   if next_offset < self.committed_offset {
     raise ApiError::Source("Kafka commit offset regressed")
   }
-  let offsets : Map[Int, Int64] = Map([])
+  let offsets : Map[Int32, Int64] = Map([])
   offsets[self.partition] = next_offset
   self.consumer.commit(offsets~) catch {
     error => raise kafka_source_error("commit", error)
@@ -867,7 +870,7 @@ pub async fn KafkaSource::commit(
 /// epoch/member id fences a revoked owner at the broker.
 pub async fn KafkaSource::commit_offsets(
   self : KafkaSource,
-  next_offsets : Map[Int, Int64],
+  next_offsets : Map[Int32, Int64],
 ) -> Unit raise ApiError {
   if self.closed {
     raise ApiError::Closed
@@ -887,10 +890,10 @@ pub async fn KafkaSource::commit_offsets(
   if expected != next_offsets {
     raise ApiError::Source("Kafka commit offsets do not match the pending poll")
   }
-  let current : Set[Int] = Set([])
+  let current : Set[Int32] = Set([])
   for pair in self.consumer.assignment() {
     if pair.0 == self.topic {
-      current.add(pair.1)
+      current.insert(pair.1)
     }
   }
   guard self.pending_partitions is Some(pending) else {
@@ -960,8 +963,8 @@ pub fn KafkaSinkConfig::new(
 pub fn KafkaSinkConfig::with_security(
   self : KafkaSinkConfig,
   security_protocol : @moonkafka.SecurityProtocol,
-  sasl? : @moonkafka.SaslConfig? = None,
-  tls? : @moonkafka.TlsClientOptions? = None,
+  sasl~ : @moonkafka.SaslConfig? = None,
+  tls~ : @moonkafka.TlsClientOptions? = None,
 ) -> KafkaSinkConfig {
   { ..self, security_protocol, sasl, tls, }
 }
@@ -1076,8 +1079,8 @@ pub async fn KafkaSink::write(
 pub async fn KafkaSink::consume(
   self : KafkaSink,
   consumer : @runtime.TaskOutputConsumer,
-  maximum_records? : Int = 128,
-) -> Int raise ApiError {
+  maximum_records~ : Int32 = 128,
+) -> Int32 raise ApiError {
   consumer.consume(record => self.write(record), maximum_records~) catch {
     error => raise kafka_sink_error("consume", error)
   }
@@ -1273,3 +1276,57 @@ fn KafkaRuntimeConfig::sink_config(
     tls=self.sink_tls,
   )
 }
+
+///|
+pub extend KafkaStartFrom with Debug::{to_repr}
+
+///|
+pub extend KafkaStartFrom with Eq::{not_equal, equal}
+
+///|
+pub extend KafkaStartFrom with ToJson::{to_json}
+
+///|
+pub extend KafkaStartFrom with FromJson::{from_json}
+
+///|
+pub extend KafkaSecurityProtocol with Debug::{to_repr}
+
+///|
+pub extend KafkaSecurityProtocol with Eq::{not_equal, equal}
+
+///|
+pub extend KafkaSecurityProtocol with ToJson::{to_json}
+
+///|
+pub extend KafkaSecurityProtocol with FromJson::{from_json}
+
+///|
+pub extend KafkaSourceSpec with Debug::{to_repr}
+
+///|
+pub extend KafkaSourceSpec with Eq::{not_equal, equal}
+
+///|
+pub extend KafkaSourceSpec with ToJson::{to_json}
+
+///|
+pub extend KafkaSourceSpec with FromJson::{from_json}
+
+///|
+pub extend KafkaSinkSpec with Debug::{to_repr}
+
+///|
+pub extend KafkaSinkSpec with Eq::{not_equal, equal}
+
+///|
+pub extend KafkaSinkSpec with ToJson::{to_json}
+
+///|
+pub extend KafkaSinkSpec with FromJson::{from_json}
+
+///|
+pub extend KafkaSourceBatch with Debug::{to_repr}
+
+///|
+pub extend KafkaSourceBatch with Eq::{not_equal, equal}

@@ -1,18 +1,19 @@
 ///|
 /// Logical Coordinator authority for one execution. Worker checkpoints stay
 /// with their Workers; these records preserve the plans needed to resume them.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LiveJobAuthoritySnapshot {
-  version : Int
+  version : Int32
   coordinator : @control.CoordinatorSnapshot
   job : JobStoreAuthoritySnapshot
   source : SourceLogSnapshot
   watermark : SourceWatermarkSnapshot?
   graph_watermark : SourceWatermarkSnapshot?
-  confirmed_watermarks : Array[(Int, Int64)]
-  acknowledged_cuts : Array[(Int, Array[Int64])]
+  confirmed_watermarks : Array[(Int32, Int64)]
+  acknowledged_cuts : Array[(Int32, Array[Int64])]
   retirement : @causal.CausalRetirement?
-  retirement_acks : Array[(Int, String)]
-} derive(Debug, Eq, ToJson, FromJson)
+  retirement_acks : Array[(Int32, String)]
+}
 
 ///|
 /// Require quorum publication before delivering a source cut to any Worker.
@@ -28,17 +29,11 @@ pub fn SourceBackedJob::set_authority_barrier(
 pub async fn SourceBackedJob::authority_snapshot(
   self : SourceBackedJob,
 ) -> LiveJobAuthoritySnapshot raise FrameIoError {
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
-  self.job_store.write_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.job_store.write_lock.acquire()
   defer self.job_store.write_lock.release()
-  self.coordinator.write_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.coordinator.write_lock.acquire()
   defer self.coordinator.write_lock.release()
   let confirmed_watermarks = self.confirmed_watermarks.to_array()
   confirmed_watermarks.sort_by((a, b) => a.0.compare(b.0))
@@ -108,12 +103,12 @@ async fn SourceBackedJob::restore_source_authority(
     raise FrameIoError::Handler("invalid live authority topology")
   }
   let count = self.plan.partition_count()
-  let seen : Set[Int] = Set([])
+  let seen : Set[Int32] = Set([])
   for (partition, timestamp) in snapshot.confirmed_watermarks {
     if partition < 0 ||
       partition >= count ||
       timestamp < -1L ||
-      !seen.add_and_check(partition) {
+      !seen.insert_and_check(partition) {
       raise FrameIoError::Handler("invalid confirmed authority watermark")
     }
   }
@@ -121,7 +116,7 @@ async fn SourceBackedJob::restore_source_authority(
   for (partition, cuts) in snapshot.acknowledged_cuts {
     if partition < 0 ||
       partition >= count ||
-      !seen.add_and_check(partition) ||
+      !seen.insert_and_check(partition) ||
       cuts.length() != count ||
       cuts.any(cut => cut < 0L) {
       raise FrameIoError::Handler("invalid authority checkpoint cut")
@@ -136,7 +131,7 @@ async fn SourceBackedJob::restore_source_authority(
   for (partition, id) in snapshot.retirement_acks {
     if partition < 0 ||
       partition >= count ||
-      !seen.add_and_check(partition) ||
+      !seen.insert_and_check(partition) ||
       (retirement is Some(value) && value.checkpoint_id() != id) {
       raise FrameIoError::Handler("invalid authority retirement ACK")
     }
@@ -157,3 +152,15 @@ async fn SourceBackedJob::restore_source_authority(
   // authorize another deletion until current sessions confirm the same cut.
   self.retirement = retirement
 }
+
+///|
+pub extend LiveJobAuthoritySnapshot with Debug::{to_repr}
+
+///|
+pub extend LiveJobAuthoritySnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend LiveJobAuthoritySnapshot with ToJson::{to_json}
+
+///|
+pub extend LiveJobAuthoritySnapshot with FromJson::{from_json}

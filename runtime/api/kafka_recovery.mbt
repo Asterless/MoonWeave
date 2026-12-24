@@ -53,10 +53,8 @@ async fn SourceBackedExecution::run_kafka_source(
         if self.kafka_stop_requested || self.phase() != Running {
           break
         }
-        @async_runtime.sleep(delay) catch {
-          error => raise source_error("Kafka reconnect", error)
-        }
-        delay = Int::min(delay * 2, 2000)
+        @async_runtime.sleep(delay)
+        delay = Int32::min(delay * 2, 2000)
       }
     }
   }

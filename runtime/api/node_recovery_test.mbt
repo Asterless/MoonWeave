@@ -5,7 +5,11 @@ async test "Coordinator fences a disconnected Worker and recovers on a replaceme
   let worker_dir = root + "/worker-b"
   @fs.mkdir(coordinator_dir, recursive=true)
   @fs.mkdir(worker_dir, recursive=true)
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(root, recursive=true) catch {
+      _ => ()
+    }
+  })
   @async_runtime.with_timeout(30000, () => {
     let job = JobDefinition::new("recovery-job", OperatorRef::reachability())
       .with_workers(["worker-a", "worker-b"])

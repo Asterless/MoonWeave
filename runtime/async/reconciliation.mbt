@@ -2,44 +2,47 @@
 /// Errors raised while reconciling the durable Job and Coordinator stores.
 /// Reconciliation is deliberately fail-closed: an epoch, lease, or frozen
 /// plan conflict is never repaired by guessing.
+#derive(Debug, Eq)
 pub(all) suberror ReconciliationError {
   EmptyPath
   PathConflict
   EmptyTransactionId
   EmptyJobId
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   IdentityMismatch
-  AssignmentMismatch(Int)
-  MissingAssignment(Int)
-  MissingPlan(Int)
-  CursorRegression(Int)
-  CursorConflict(Int)
-  EpochMismatch(Int)
-  PhaseConflict(Int)
+  AssignmentMismatch(Int32)
+  MissingAssignment(Int32)
+  MissingPlan(Int32)
+  CursorRegression(Int32)
+  CursorConflict(Int32)
+  EpochMismatch(Int32)
+  PhaseConflict(Int32)
   StaleIntent(String)
   UnknownTransaction(String)
   TransactionConflict(String)
   JobStore(JobStoreError)
   CoordinatorStore(CoordinatorStoreError)
   Wal(WalError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// One target state for a partition. The record contains only monotone
 /// cursors and the fenced lease identity; it is safe to apply repeatedly.
+#derive(Debug, Eq, ToJson, FromJson)
 struct ReconciliationPartition {
-  partition : Int
+  partition : Int32
   worker_id : String
-  epoch : Int
+  epoch : Int32
   start_offset : Int64
   next_offset : Int64
   persisted_offset : Int64
   applied_offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Durable intent for fencing one failed Worker and moving all of its leases.
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkerRecoveryIntent {
   cluster_id : String
   coordinator_id : String
@@ -47,25 +50,27 @@ struct WorkerRecoveryIntent {
   old_incarnation : String
   replacement_worker_id : String
   replacement_incarnation : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct ReconciliationPlan {
   job_id : String
   partitions : Array[ReconciliationPartition]
   recovery : WorkerRecoveryIntent?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// The sidecar WAL is a tiny write-ahead intent log for operations that touch
 /// both stores. It does not pretend to make two files atomic; an uncommitted
 /// plan is replayed idempotently on the next startup.
+#derive(Debug, Eq, ToJson, FromJson)
 struct ReconciliationEntry {
-  version : Int
+  version : Int32
   kind : String
   transaction_id : String
   plan : ReconciliationPlan?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct ReconciliationLog {
@@ -75,30 +80,31 @@ priv struct ReconciliationLog {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ReconciliationSummary {
-  repaired_transactions : Int
-  recovered_transactions : Int
-  repaired_partitions : Int
-} derive(Debug, Eq)
+  repaired_transactions : Int32
+  recovered_transactions : Int32
+  repaired_partitions : Int32
+}
 
 ///|
 pub fn ReconciliationSummary::repaired_transactions(
   self : ReconciliationSummary,
-) -> Int {
+) -> Int32 {
   self.repaired_transactions
 }
 
 ///|
 pub fn ReconciliationSummary::recovered_transactions(
   self : ReconciliationSummary,
-) -> Int {
+) -> Int32 {
   self.recovered_transactions
 }
 
 ///|
 pub fn ReconciliationSummary::repaired_partitions(
   self : ReconciliationSummary,
-) -> Int {
+) -> Int32 {
   self.repaired_partitions
 }
 
@@ -132,12 +138,12 @@ fn validate_reconciliation_plan(
   if plan.job_id.is_empty() {
     raise ReconciliationError::EmptyJobId
   }
-  let seen : Set[Int] = Set([])
+  let seen : Set[Int32] = Set([])
   let partitions = plan.partitions.copy()
   partitions.sort_by((left, right) => left.partition.compare(right.partition))
   for partition in partitions {
     validate_reconciliation_partition(partition)
-    if !seen.add_and_check(partition.partition) {
+    if !seen.insert_and_check(partition.partition) {
       raise ReconciliationError::TransactionConflict(
         reconciliation_key(partition.partition.to_string()),
       )
@@ -233,7 +239,7 @@ fn install_reconciliation_entry(
         raise ReconciliationError::UnknownTransaction(key)
       }
       pending.remove(entry.transaction_id)
-      committed.add(entry.transaction_id)
+      committed.insert(entry.transaction_id)
     }
     _ => raise ReconciliationError::Malformed
   }
@@ -356,3 +362,63 @@ async fn ReconciliationLog::commit(
   )
   install_reconciliation_entry(self.pending, self.committed, entry)
 }
+
+///|
+pub extend ReconciliationError with Debug::{to_repr}
+
+///|
+pub extend ReconciliationError with Eq::{not_equal, equal}
+
+///|
+pub extend ReconciliationPartition with Debug::{to_repr}
+
+///|
+pub extend ReconciliationPartition with Eq::{not_equal, equal}
+
+///|
+pub extend ReconciliationPartition with ToJson::{to_json}
+
+///|
+pub extend ReconciliationPartition with FromJson::{from_json}
+
+///|
+pub extend WorkerRecoveryIntent with Debug::{to_repr}
+
+///|
+pub extend WorkerRecoveryIntent with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerRecoveryIntent with ToJson::{to_json}
+
+///|
+pub extend WorkerRecoveryIntent with FromJson::{from_json}
+
+///|
+pub extend ReconciliationPlan with Debug::{to_repr}
+
+///|
+pub extend ReconciliationPlan with Eq::{not_equal, equal}
+
+///|
+pub extend ReconciliationPlan with ToJson::{to_json}
+
+///|
+pub extend ReconciliationPlan with FromJson::{from_json}
+
+///|
+pub extend ReconciliationEntry with Debug::{to_repr}
+
+///|
+pub extend ReconciliationEntry with Eq::{not_equal, equal}
+
+///|
+pub extend ReconciliationEntry with ToJson::{to_json}
+
+///|
+pub extend ReconciliationEntry with FromJson::{from_json}
+
+///|
+pub extend ReconciliationSummary with Debug::{to_repr}
+
+///|
+pub extend ReconciliationSummary with Eq::{not_equal, equal}

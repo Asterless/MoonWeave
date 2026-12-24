@@ -5,11 +5,12 @@
 /// The consumer group's identity as this member sees it: None for a
 /// group-less consumer; an empty member id and generation -1 before the
 /// first join.
+#derive(Debug)
 pub(all) struct GroupMetadata {
   group_id : String
   member_id : String
-  generation_id : Int
-} derive(@debug.Debug)
+  generation_id : Int32
+}
 
 ///|
 /// Manually assign topic partitions (the subscribe-less path): the
@@ -19,14 +20,14 @@ pub(all) struct GroupMetadata {
 /// Mutually exclusive with subscribe().
 pub async fn Consumer::assign(
   self : Consumer,
-  partitions : Array[(String, Int)],
+  partitions : Array[(String, Int32)],
 ) -> Unit {
   if self.member_active {
     raise ProtocolError::ProtocolError(
       "assign() is mutually exclusive with subscribe()",
     )
   }
-  let known : Array[Int] = []
+  let known : Array[Int32] = []
   for pair in partitions {
     let (topic, partition) = pair
     if topic != self.topic {
@@ -38,7 +39,7 @@ pub async fn Consumer::assign(
   }
   self.manual_assignment = Some(partitions)
   // Resolve positions: committed offsets first, then the reset policy.
-  let committed : Map[Int, Int64] = Map([])
+  let committed : Map[Int32, Int64] = Map([])
   if self.group_id is Some(_) {
     try {
       let map = self.committed(partitions=Some(known))
@@ -92,7 +93,7 @@ pub fn Consumer::unassign(self : Consumer) -> Unit {
 ///|
 /// The current read position of one partition, if it is part of the
 /// consumer's metadata view.
-pub fn Consumer::position(self : Consumer, partition : Int) -> Int64? {
+pub fn Consumer::position(self : Consumer, partition : Int32) -> Int64? {
   for p in self.partitions {
     if p.info.index == partition {
       return Some(p.next_offset)
@@ -114,3 +115,6 @@ pub fn Consumer::group_metadata(self : Consumer) -> GroupMetadata? {
     None => None
   }
 }
+
+///|
+pub extend GroupMetadata with Debug::{to_repr}

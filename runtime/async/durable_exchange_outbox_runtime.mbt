@@ -18,7 +18,7 @@ async fn send_one_durable_delta(
   outbound : @protocol.FrameBuilder,
   outbox : DurableExchangeOutbox,
   delta : @protocol.DeltaBatch,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
 ) -> String raise FrameIoError {
   let delta_id = delta.delta_id()
   errdefer outbox.requeue(delta_id)
@@ -40,8 +40,8 @@ async fn send_pending_durable_deltas(
   outbox : DurableExchangeOutbox,
   pending : Array[@protocol.DeltaBatch],
   sent_ids : Map[String, Bool],
-  maximum_frame_bytes : Int,
-) -> Int raise FrameIoError {
+  maximum_frame_bytes : Int32,
+) -> Int32 raise FrameIoError {
   let mut sent = 0
   while !pending.is_empty() {
     let delta = pending[0]
@@ -71,10 +71,10 @@ pub async fn run_managed_durable_exchange_outbox(
   control : @control.CoordinatorState,
   worker_id : String,
   session_id : String,
-  partition : Int,
+  partition : Int32,
   outbox : DurableExchangeOutbox,
-  poll_interval_ms? : Int = 10,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  poll_interval_ms~ : Int32 = 10,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> ExchangeRunSummary raise FrameIoError {
   if poll_interval_ms <= 0 {
@@ -138,86 +138,92 @@ pub async fn run_managed_durable_exchange_outbox(
   let sent_ids : Map[String, Bool] = Map([])
   let mut sent_deltas = 0
   let mut acked_deltas = 0
+  let frame_buffer = Buffer()
+  let pending_frames : Array[@protocol.Frame] = []
   for ;; {
-    let incoming = @async.with_timeout_opt(poll_interval_ms, () => {
-      read_frame_for_timeout(connection, maximum_frame_bytes)
-    }) catch {
-      error => raise FrameIoError::Io(@debug.to_string(error))
+    if pending_frames.is_empty() {
+      ignore(
+        @async.with_timeout_opt(poll_interval_ms, () => {
+          read_frame_for_timeout(
+            connection, frame_buffer, pending_frames, maximum_frame_bytes,
+          )
+        }) catch {
+          error => raise FrameIoError::Io(@debug.to_string(error))
+        },
+      )
     }
-    match incoming {
-      None => ()
-      Some(frame) => {
-        session.accept_frame(frame) catch {
-          error => raise FrameIoError::Session(error)
+    if !pending_frames.is_empty() {
+      let frame = pending_frames.remove(0)
+      session.accept_frame(frame) catch {
+        error => raise FrameIoError::Session(error)
+      }
+      match frame.kind() {
+        @protocol.FrameKind::Resume => {
+          let resume_message = @protocol.Resume::from_payload(frame.payload()) catch {
+            error => raise FrameIoError::Message(error)
+          }
+          control.record_resume(
+            partition,
+            worker.worker_id(),
+            worker.incarnation(),
+            assignment.epoch(),
+            resume_message.persisted_offset(),
+          ) catch {
+            error => raise FrameIoError::Coordinator(error)
+          }
         }
-        match frame.kind() {
-          @protocol.FrameKind::Resume => {
-            let resume_message = @protocol.Resume::from_payload(frame.payload()) catch {
-              error => raise FrameIoError::Message(error)
-            }
-            control.record_resume(
-              partition,
-              worker.worker_id(),
-              worker.incarnation(),
-              assignment.epoch(),
-              resume_message.persisted_offset(),
-            ) catch {
-              error => raise FrameIoError::Coordinator(error)
-            }
+        @protocol.FrameKind::Progress => {
+          let progress = @protocol.Progress::from_payload(frame.payload()) catch {
+            error => raise FrameIoError::Message(error)
           }
-          @protocol.FrameKind::Progress => {
-            let progress = @protocol.Progress::from_payload(frame.payload()) catch {
-              error => raise FrameIoError::Message(error)
-            }
-            control.record_progress(
-              partition,
-              worker.worker_id(),
-              worker.incarnation(),
-              assignment.epoch(),
-              progress.persisted_offset(),
-              progress.applied_offset(),
-            ) catch {
-              error => raise FrameIoError::Coordinator(error)
-            }
+          control.record_progress(
+            partition,
+            worker.worker_id(),
+            worker.incarnation(),
+            assignment.epoch(),
+            progress.persisted_offset(),
+            progress.applied_offset(),
+          ) catch {
+            error => raise FrameIoError::Coordinator(error)
           }
-          @protocol.FrameKind::Heartbeat =>
-            control.record_heartbeat(
-              worker.worker_id(),
-              worker.incarnation(),
-              @async.now(),
-            ) catch {
-              error => raise FrameIoError::Coordinator(error)
-            }
-          @protocol.FrameKind::DeltaAck => {
-            let ack = @protocol.DeltaAck::from_payload(frame.payload()) catch {
-              error => raise FrameIoError::Message(error)
-            }
-            if ack.target_partition() != partition ||
-              ack.target_epoch() != assignment.epoch() {
-              raise FrameIoError::DeltaMismatch
-            }
-            match sent_ids.get(ack.delta_id()) {
-              Some(_) => ()
-              None => raise FrameIoError::UnknownDeltaAck(ack.delta_id())
-            }
-            outbox.ack(ack.delta_id()) catch {
-              error => raise FrameIoError::DurableOutbox(error)
-            }
-            if !sent_ids.get(ack.delta_id()).unwrap() {
-              sent_ids[ack.delta_id()] = true
-              acked_deltas += 1
-            }
-          }
-          @protocol.FrameKind::Credit | @protocol.FrameKind::AckPersisted => ()
-          @protocol.FrameKind::Drain => break
-          _ =>
-            raise FrameIoError::Session(
-              @protocol.SessionError::WrongPhase(
-                expected=@protocol.SessionPhase::Running,
-                actual=session.phase(),
-              ),
-            )
         }
+        @protocol.FrameKind::Heartbeat =>
+          control.record_heartbeat(
+            worker.worker_id(),
+            worker.incarnation(),
+            @async.now(),
+          ) catch {
+            error => raise FrameIoError::Coordinator(error)
+          }
+        @protocol.FrameKind::DeltaAck => {
+          let ack = @protocol.DeltaAck::from_payload(frame.payload()) catch {
+            error => raise FrameIoError::Message(error)
+          }
+          if ack.target_partition() != partition ||
+            ack.target_epoch() != assignment.epoch() {
+            raise FrameIoError::DeltaMismatch
+          }
+          match sent_ids.get(ack.delta_id()) {
+            Some(_) => ()
+            None => raise FrameIoError::UnknownDeltaAck(ack.delta_id())
+          }
+          outbox.ack(ack.delta_id()) catch {
+            error => raise FrameIoError::DurableOutbox(error)
+          }
+          if !sent_ids.get(ack.delta_id()).unwrap() {
+            sent_ids[ack.delta_id()] = true
+            acked_deltas += 1
+          }
+        }
+        @protocol.FrameKind::Credit | @protocol.FrameKind::AckPersisted => ()
+        @protocol.FrameKind::Drain => break
+        _ =>
+          raise FrameIoError::Session(
+            @protocol.SessionError::WrongPhase(
+              expected=@protocol.SessionPhase::Running,
+              actual=session.phase(),
+            ),
+          )
       }
     }
     collect_durable_outbox(outbox, pending)
@@ -232,6 +238,7 @@ pub async fn run_managed_durable_exchange_outbox(
         error => raise FrameIoError::Protocol(error)
       }
       write_frame(connection, drain, maximum_frame_bytes~)
+      wait_for_peer_close(connection, maximum_frame_bytes~)
       break
     }
   }

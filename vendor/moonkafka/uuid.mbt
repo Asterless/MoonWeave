@@ -3,9 +3,10 @@
 // ids. Canonical string form is Java's: 22-char unpadded URL-safe Base64.
 
 ///|
+#derive(Eq, Compare, Hash, Debug)
 pub struct Uuid {
   bytes : Bytes
-} derive(Eq, Compare, Hash, @debug.Debug)
+}
 
 ///|
 /// The all-zero uuid, Kafka's sentinel for "no id".
@@ -33,8 +34,8 @@ pub fn Uuid::to_bytes(self : Uuid) -> Bytes {
 /// (2 chars, low 4 bits zero-padded).
 pub impl Show for Uuid with fn output(self, logger) {
   let sb = StringBuilder()
-  let mut acc : Int = 0
-  let mut count : Int = 0
+  let mut acc : Int32 = 0
+  let mut count : Int32 = 0
   for b in self.bytes {
     acc = ((acc << 8) | b.to_int()) & 0xFFFFFF
     count = count + 1
@@ -61,8 +62,8 @@ let b64url_chars : Array[String] = [
 ]
 
 ///|
-fn uuid_char_value(c : Char) -> Int raise @buf.DecodeError {
-  let v : Int = c.to_int()
+fn uuid_char_value(c : Char) -> Int32 raise @buf.DecodeError {
+  let v : Int32 = c.to_int()
   if v >= 65 && v <= 90 {
     v - 65 // A-Z
   } else if v >= 97 && v <= 122 {
@@ -85,9 +86,9 @@ pub fn Uuid::parse(s : String) -> Uuid raise @buf.DecodeError {
   if s.length() != 22 {
     raise @buf.Malformed("uuid string must be 22 chars, got \{s.length()}")
   }
-  let out : Array[Byte] = Array::new(capacity=16)
-  let mut acc : Int = 0
-  let mut bits : Int = 0
+  let out : Array[Byte] = Array(capacity=16)
+  let mut acc : Int32 = 0
+  let mut bits : Int32 = 0
   for c in s {
     acc = ((acc << 6) | uuid_char_value(c)) & 0xFFFFFF
     bits = bits + 6
@@ -103,3 +104,18 @@ pub fn Uuid::parse(s : String) -> Uuid raise @buf.DecodeError {
   out.push(((acc >> 4) & 0xFF).to_byte())
   { bytes: Bytes::from_array(out), }
 }
+
+///|
+pub extend Uuid with Eq::{not_equal, equal}
+
+///|
+pub extend Uuid with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend Uuid with Hash::{hash, hash_combine}
+
+///|
+pub extend Uuid with Debug::{to_repr}
+
+///|
+pub extend Uuid with Show::{to_string, output}

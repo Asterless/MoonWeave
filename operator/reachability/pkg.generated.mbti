@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/operator/reachability"
 
 import {
@@ -11,53 +11,93 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror EngineError {
   Causal(@causal.CausalError)
   Reachability(ReachabilityError)
-} derive(Eq, @debug.Debug)
+}
+pub fn EngineError::equal(Self, Self) -> Bool
+pub fn EngineError::not_equal(Self, Self) -> Bool
+pub fn EngineError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror QueryError {
   EmptyQueryId
   EmptyNode
   EmptyDigest
   MissingQuery
   NotResolved
-  InvalidPartition(Int)
-} derive(Eq, @debug.Debug)
+  InvalidPartition(Int32)
+}
+pub fn QueryError::equal(Self, Self) -> Bool
+pub fn QueryError::not_equal(Self, Self) -> Bool
+pub fn QueryError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror ReachabilityError {
   EmptyNode
   MalformedPayload
-} derive(Eq, @debug.Debug)
+}
+pub fn ReachabilityError::equal(Self, Self) -> Bool
+pub fn ReachabilityError::not_equal(Self, Self) -> Bool
+pub fn ReachabilityError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug)
 pub(all) struct CoordinationObligation {
   query_id : String
-  partition : Int
+  partition : Int32
   reason : String
-} derive(Compare, Eq, Hash, @debug.Debug)
-pub fn CoordinationObligation::new(String, Int, String) -> Self
-pub fn CoordinationObligation::partition(Self) -> Int
+}
+pub fn CoordinationObligation::compare(Self, Self) -> Int32
+pub fn CoordinationObligation::equal(Self, Self) -> Bool
+pub fn CoordinationObligation::ge(Self, Self) -> Bool
+pub fn CoordinationObligation::gt(Self, Self) -> Bool
+pub fn CoordinationObligation::hash(Self) -> Int32
+pub fn CoordinationObligation::hash_combine(Self, Hasher) -> Unit
+pub fn CoordinationObligation::le(Self, Self) -> Bool
+pub fn CoordinationObligation::lt(Self, Self) -> Bool
+pub fn CoordinationObligation::new(String, Int32, String) -> Self
+pub fn CoordinationObligation::not_equal(Self, Self) -> Bool
+pub fn CoordinationObligation::partition(Self) -> Int32
 pub fn CoordinationObligation::query_id(Self) -> String
 pub fn CoordinationObligation::reason(Self) -> String
+pub fn CoordinationObligation::to_repr(Self) -> @debug.Repr
 
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct Edge {
   source : String
   target : String
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug, @json.FromJson)
-pub fn Edge::from_json(Json) -> Self raise ReachabilityError
+}
+pub fn Edge::compare(Self, Self) -> Int32
+pub fn Edge::equal(Self, Self) -> Bool
+pub fn Edge::from_json(@json.Json) -> Self raise ReachabilityError
+pub fn Edge::ge(Self, Self) -> Bool
+pub fn Edge::gt(Self, Self) -> Bool
+pub fn Edge::hash(Self) -> Int32
+pub fn Edge::hash_combine(Self, Hasher) -> Unit
+pub fn Edge::le(Self, Self) -> Bool
+pub fn Edge::lt(Self, Self) -> Bool
 pub fn Edge::new(String, String) -> Self raise ReachabilityError
+pub fn Edge::not_equal(Self, Self) -> Bool
 pub fn Edge::source(Self) -> String
 pub fn Edge::target(Self) -> String
-pub fn Edge::to_json(Self) -> Json
+pub fn Edge::to_json(Self) -> @json.Json
+pub fn Edge::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EdgePayload {
   source : String
   target : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn EdgePayload::equal(Self, Self) -> Bool
+pub fn EdgePayload::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn EdgePayload::new(String, String) -> Self
+pub fn EdgePayload::not_equal(Self, Self) -> Bool
 pub fn EdgePayload::source(Self) -> String
 pub fn EdgePayload::target(Self) -> String
+pub fn EdgePayload::to_json(Self) -> @json.Json
+pub fn EdgePayload::to_repr(Self) -> @debug.Repr
 
 pub struct Engine {
   log : @causal.CausalLog[Edge]
@@ -65,30 +105,36 @@ pub struct Engine {
   mut query : Query?
 }
 pub fn Engine::apply(Self, @causal.Event[Edge]) -> Array[Reachable] raise @causal.CausalError
-pub fn Engine::apply_json_event(Self, @causal.EventId, ArrayView[@causal.EventId], String, Json) -> Array[Reachable] raise EngineError
+pub fn Engine::apply_json_event(Self, @causal.EventId, ArrayView[@causal.EventId], String, @json.Json) -> Array[Reachable] raise EngineError
 pub fn Engine::certificate(Self, String, ArrayView[@causal.EventId]) -> ResultCertificate raise QueryError
 pub fn Engine::compact(Self, @causal.CausalRetirement) -> Unit raise @causal.CausalError
 pub fn Engine::copy(Self) -> Self
-pub fn Engine::event_count(Self) -> Int
+pub fn Engine::event_count(Self) -> Int32
 pub fn Engine::events(Self) -> Array[@causal.Event[Edge]]
-pub fn Engine::fact_count(Self) -> Int
+pub fn Engine::fact_count(Self) -> Int32
 pub fn Engine::facts(Self) -> Array[Reachable]
 pub fn Engine::frontier(Self) -> @causal.Frontier
-pub fn Engine::new(maximum_pending? : Int) -> Self raise @causal.CausalError
-pub fn Engine::pending_count(Self) -> Int
+pub fn Engine::new(maximum_pending? : Int32) -> Self raise @causal.CausalError
+pub fn Engine::pending_count(Self) -> Int32
 pub fn Engine::pending_events(Self) -> Array[@causal.Event[Edge]]
 pub fn Engine::query(Self) -> Query?
 pub fn Engine::restore(EngineSnapshot) -> Self raise EngineError
 pub fn Engine::set_query(Self, Query) -> Unit
 pub fn Engine::snapshot(Self) -> EngineSnapshot
-pub fn Engine::state_count(Self) -> Int
+pub fn Engine::state_count(Self) -> Int32
 pub fn Engine::verify_certificate(Self, ResultCertificate) -> Bool
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EngineSnapshot {
   causal : @causal.CausalLogSnapshot[Edge]
   edges : Array[Edge]
   query : QuerySnapshot?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn EngineSnapshot::equal(Self, Self) -> Bool
+pub fn EngineSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn EngineSnapshot::not_equal(Self, Self) -> Bool
+pub fn EngineSnapshot::to_json(Self) -> @json.Json
+pub fn EngineSnapshot::to_repr(Self) -> @debug.Repr
 
 pub struct Query {
   query_id : String
@@ -96,14 +142,14 @@ pub struct Query {
   target : String
   reason : String
   mut matched : Bool
-  obligations : @set.Set[Int]
-  open : @set.Set[Int]
+  obligations : @set.Set[Int32]
+  open : @set.Set[Int32]
 }
 pub fn Query::certificate(Self, String, ArrayView[@causal.EventId]) -> ResultCertificate raise QueryError
-pub fn Query::close_partition(Self, Int) -> Bool
+pub fn Query::close_partition(Self, Int32) -> Bool
 pub fn Query::copy(Self) -> Self
 pub fn Query::matched(Self) -> Bool
-pub fn Query::new(String, String, String, ArrayView[Int], reason? : String) -> Self raise QueryError
+pub fn Query::new(String, String, String, ArrayView[Int32], reason? : String) -> Self raise QueryError
 pub fn Query::obligations(Self) -> Array[CoordinationObligation]
 pub fn Query::observe(Self, Reachable) -> Bool
 pub fn Query::query_id(Self) -> String
@@ -111,30 +157,56 @@ pub fn Query::source(Self) -> String
 pub fn Query::status(Self) -> QueryStatus
 pub fn Query::target(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct QuerySnapshot {
   query_id : String
   source : String
   target : String
   reason : String
   matched : Bool
-  obligations : Array[Int]
-  open : Array[Int]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  obligations : Array[Int32]
+  open : Array[Int32]
+}
+pub fn QuerySnapshot::equal(Self, Self) -> Bool
+pub fn QuerySnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn QuerySnapshot::not_equal(Self, Self) -> Bool
+pub fn QuerySnapshot::to_json(Self) -> @json.Json
+pub fn QuerySnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum QueryStatus {
   Tentative
   Stable
   ResolvedNoMatch
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn QueryStatus::equal(Self, Self) -> Bool
+pub fn QueryStatus::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn QueryStatus::not_equal(Self, Self) -> Bool
+pub fn QueryStatus::to_json(Self) -> @json.Json
+pub fn QueryStatus::to_repr(Self) -> @debug.Repr
 
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct Reachable {
   source : String
   target : String
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn Reachable::compare(Self, Self) -> Int32
+pub fn Reachable::equal(Self, Self) -> Bool
+pub fn Reachable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Reachable::ge(Self, Self) -> Bool
+pub fn Reachable::gt(Self, Self) -> Bool
+pub fn Reachable::hash(Self) -> Int32
+pub fn Reachable::hash_combine(Self, Hasher) -> Unit
+pub fn Reachable::le(Self, Self) -> Bool
+pub fn Reachable::lt(Self, Self) -> Bool
 pub fn Reachable::new(String, String) -> Self
+pub fn Reachable::not_equal(Self, Self) -> Bool
 pub fn Reachable::source(Self) -> String
 pub fn Reachable::target(Self) -> String
+pub fn Reachable::to_json(Self) -> @json.Json
+pub fn Reachable::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResultCertificate {
   query_id : String
   source : String
@@ -143,14 +215,19 @@ pub(all) struct ResultCertificate {
   result_digest : String
   frontier_digest : String
   supporting_events : Array[@causal.EventId]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn ResultCertificate::equal(Self, Self) -> Bool
+pub fn ResultCertificate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ResultCertificate::frontier_digest(Self) -> String
+pub fn ResultCertificate::not_equal(Self, Self) -> Bool
 pub fn ResultCertificate::query_id(Self) -> String
 pub fn ResultCertificate::result_digest(Self) -> String
 pub fn ResultCertificate::source(Self) -> String
 pub fn ResultCertificate::status(Self) -> QueryStatus
 pub fn ResultCertificate::supporting_events(Self) -> ArrayView[@causal.EventId]
 pub fn ResultCertificate::target(Self) -> String
+pub fn ResultCertificate::to_json(Self) -> @json.Json
+pub fn ResultCertificate::to_repr(Self) -> @debug.Repr
 pub fn ResultCertificate::verify(Self, Query, String) -> Bool
 
 pub struct State {
@@ -159,9 +236,9 @@ pub struct State {
 }
 pub fn State::apply(Self, Edge) -> Array[Reachable]
 pub fn State::copy(Self) -> Self
-pub fn State::edge_count(Self) -> Int
+pub fn State::edge_count(Self) -> Int32
 pub fn State::edges(Self) -> Array[Edge]
-pub fn State::fact_count(Self) -> Int
+pub fn State::fact_count(Self) -> Int32
 pub fn State::facts(Self) -> Array[Reachable]
 pub fn State::is_reachable(Self, String, String) -> Bool
 pub fn State::merge(Self, Self) -> Array[Reachable]

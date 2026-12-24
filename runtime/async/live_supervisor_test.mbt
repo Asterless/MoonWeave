@@ -17,7 +17,7 @@ fn live_edge_event(
 }
 
 ///|
-fn live_key_for_partition(plan : @plan.JobSpec, partition : Int) -> String {
+fn live_key_for_partition(plan : @plan.JobSpec, partition : Int32) -> String {
   for index in 0..<10000 {
     let key = "live-key-" + index.to_string()
     if plan.partition_for_key(key) == partition {
@@ -37,7 +37,9 @@ async fn with_live_supervisor_paths(
   let job_journal = directory + "/job.wal"
   let job_checkpoint = directory + "/job.json"
   let source_path = directory + "/source.wal"
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   f(
     coordinator_journal, coordinator_checkpoint, job_journal, job_checkpoint, source_path,
   )

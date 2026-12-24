@@ -4,7 +4,7 @@ async test "durable supervisor journals a managed worker session" {
   let journal_path = directory + "/coordinator.wal"
   let checkpoint_path = directory + "/coordinator.json"
   let worker_wal = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(journal_path) catch {
       _ => ()
     }
@@ -26,7 +26,7 @@ async test "durable supervisor journals a managed worker session" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let store = CoordinatorStore::open(
     "cluster-a",
     "coordinator",

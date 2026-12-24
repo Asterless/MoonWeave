@@ -1,15 +1,16 @@
 ///|
 /// A finite assignment's completion barrier, distinct from closing a link.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DrainRequest {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   target_offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn DrainRequest::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   target_offset : Int64,
 ) -> DrainRequest raise ProtocolError {
   if partition < 0 || epoch < 0 || target_offset < -1L {
@@ -36,13 +37,14 @@ pub fn DrainRequest::from_payload(
 ///|
 /// Worker-observed progress after processing every input preceding the drain
 /// request. Nonzero pending events explicitly refuse successful completion.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DrainAck {
   request_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   persisted_offset : Int64
   applied_offset : Int64
-  pending_events : Int
+  pending_events : Int32
   frontier_digest : String
   task_id : String?
   output_count : Int64?
@@ -51,16 +53,16 @@ pub(all) struct DrainAck {
   output_consumer_id : String?
   output_acked_sequence : Int64?
   output_retained_from : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn DrainAck::new(
   request_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   persisted_offset : Int64,
   applied_offset : Int64,
-  pending_events : Int,
+  pending_events : Int32,
   frontier_digest : String,
   task_id? : String,
   output_count? : Int64,
@@ -265,3 +267,27 @@ fn CoordinatorSession::accept_drain_ack(
   }
   self.drain_ack = Some(ack)
 }
+
+///|
+pub extend DrainRequest with Debug::{to_repr}
+
+///|
+pub extend DrainRequest with Eq::{not_equal, equal}
+
+///|
+pub extend DrainRequest with ToJson::{to_json}
+
+///|
+pub extend DrainRequest with FromJson::{from_json}
+
+///|
+pub extend DrainAck with Debug::{to_repr}
+
+///|
+pub extend DrainAck with Eq::{not_equal, equal}
+
+///|
+pub extend DrainAck with ToJson::{to_json}
+
+///|
+pub extend DrainAck with FromJson::{from_json}

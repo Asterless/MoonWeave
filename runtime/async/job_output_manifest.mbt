@@ -3,6 +3,7 @@
 /// Task output stream to its assignment identity, frontier digest, and output
 /// digest. Consumer cursors are monotone acknowledgements; delivery remains
 /// at-least-once and sinks must use TaskOutputRecord::idempotency_key.
+#derive(Debug, Eq)
 pub(all) suberror JobOutputManifestError {
   EmptyPath
   EmptyJobId
@@ -10,37 +11,38 @@ pub(all) suberror JobOutputManifestError {
   EmptyTaskId
   EmptyWorkerId
   EmptyConsumerId
-  InvalidPartition(Int)
-  InvalidPartitionCount(Int)
-  InvalidEpoch(Int)
+  InvalidPartition(Int32)
+  InvalidPartitionCount(Int32)
+  InvalidEpoch(Int32)
   InvalidSequence(Int64)
   InvalidDigest
   InvalidCertificate
-  InvalidProof(Int)
+  InvalidProof(Int32)
   InvalidQuery
   DigestMismatch
   NotComplete
   FrontierMismatch
-  UnknownPartition(Int)
-  MissingSummary(Int)
+  UnknownPartition(Int32)
+  MissingSummary(Int32)
   IdentityConflict(String)
   Job(@control.JobError)
   CursorRegression(String)
   CursorAhead(String)
-  RetentionNotSafe(Int)
-  DuplicatePartition(Int)
+  RetentionNotSafe(Int32)
+  DuplicatePartition(Int32)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   Wal(WalError)
   OutputLog(OutputLogError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobOutputPartitionSummary {
-  partition : Int
+  partition : Int32
   task_id : String
   worker_id : String
-  epoch : Int
+  epoch : Int32
   output_log_path : String
   output_count : Int64
   output_digest : String
@@ -49,12 +51,12 @@ pub(all) struct JobOutputPartitionSummary {
   applied_offset : Int64
   complete : Bool
   retained_from : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn JobOutputPartitionSummary::partition(
   self : JobOutputPartitionSummary,
-) -> Int {
+) -> Int32 {
   self.partition
 }
 
@@ -75,7 +77,7 @@ pub fn JobOutputPartitionSummary::worker_id(
 ///|
 pub fn JobOutputPartitionSummary::epoch(
   self : JobOutputPartitionSummary,
-) -> Int {
+) -> Int32 {
   self.epoch
 }
 
@@ -140,14 +142,15 @@ pub fn JobOutputPartitionSummary::complete(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobOutputConsumerSummary {
   consumer_id : String
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   checkpoint_path : String
   acked_sequence : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn JobOutputConsumerSummary::consumer_id(
@@ -166,12 +169,14 @@ pub fn JobOutputConsumerSummary::task_id(
 ///|
 pub fn JobOutputConsumerSummary::partition(
   self : JobOutputConsumerSummary,
-) -> Int {
+) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn JobOutputConsumerSummary::epoch(self : JobOutputConsumerSummary) -> Int {
+pub fn JobOutputConsumerSummary::epoch(
+  self : JobOutputConsumerSummary,
+) -> Int32 {
   self.epoch
 }
 
@@ -209,6 +214,7 @@ fn valid_certificate_status(status : String) -> Bool {
 /// An operator-independent certificate envelope. `payload` may contain the
 /// concrete reachability/security certificate; the manifest authenticates its
 /// identity and frontier binding, while the operator validates its semantics.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobOutputCertificate {
   query_id : String
   job_id : String
@@ -219,7 +225,7 @@ pub(all) struct JobOutputCertificate {
   output_digest : String
   task_state_digest : String
   payload : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn JobOutputCertificate::new(
@@ -319,11 +325,12 @@ pub fn JobOutputCertificate::digest(self : JobOutputCertificate) -> String {
 /// The v1 certificate query language is intentionally small and typed. A
 /// certificate can therefore be derived from verified Task outputs instead of
 /// accepting an arbitrary result string supplied by a caller.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum JobOutputQuery {
   KeyedSum(String, Int64)
   Reachable(String, String)
   SecurityAlert(String)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn validate_job_output_query(
@@ -376,16 +383,17 @@ fn job_output_query_result_digest(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobOutputTaskProof {
-  partition : Int
+  partition : Int32
   task_id : String
   snapshot : @task.TaskSnapshot
   outputs : Array[TaskOutputRecord]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn JobOutputTaskProof::new(
-  partition : Int,
+  partition : Int32,
   task_id : String,
   snapshot : @task.TaskSnapshot,
   outputs : ArrayView[TaskOutputRecord],
@@ -394,7 +402,7 @@ pub fn JobOutputTaskProof::new(
 }
 
 ///|
-pub fn JobOutputTaskProof::partition(self : JobOutputTaskProof) -> Int {
+pub fn JobOutputTaskProof::partition(self : JobOutputTaskProof) -> Int32 {
   self.partition
 }
 
@@ -425,13 +433,13 @@ fn verify_job_output_task_proof(
   manifest : JobOutputManifest,
   query : JobOutputQuery,
   proof : JobOutputTaskProof,
-  seen : Set[Int],
+  seen : Set[Int32],
 ) -> (Bool, Json) raise JobOutputManifestError {
   let partition = proof.partition
   if partition < 0 || partition >= manifest.partition_count {
     raise JobOutputManifestError::InvalidPartition(partition)
   }
-  if !seen.add_and_check(partition) {
+  if !seen.insert_and_check(partition) {
     raise JobOutputManifestError::DuplicatePartition(partition)
   }
   guard manifest.partitions.get(partition) is Some(summary) else {
@@ -507,21 +515,22 @@ fn verify_job_output_task_proof(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobOutputManifestSnapshot {
-  version : Int
+  version : Int32
   job_id : String
   operator_id : String
-  partition_count : Int
+  partition_count : Int32
   partitions : Array[JobOutputPartitionSummary]
   consumers : Array[JobOutputConsumerSummary]
   certificate : JobOutputCertificate?
   final_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn JobOutputManifestSnapshot::version(
   self : JobOutputManifestSnapshot,
-) -> Int {
+) -> Int32 {
   self.version
 }
 
@@ -542,7 +551,7 @@ pub fn JobOutputManifestSnapshot::operator_id(
 ///|
 pub fn JobOutputManifestSnapshot::partition_count(
   self : JobOutputManifestSnapshot,
-) -> Int {
+) -> Int32 {
   self.partition_count
 }
 
@@ -638,7 +647,7 @@ fn manifest_extend_output_digest(
 ///|
 fn validate_partition_summary(
   value : JobOutputPartitionSummary,
-  partition_count : Int,
+  partition_count : Int32,
 ) -> Unit raise JobOutputManifestError {
   if value.partition < 0 || value.partition >= partition_count {
     raise JobOutputManifestError::InvalidPartition(value.partition)
@@ -673,7 +682,7 @@ fn validate_partition_summary(
 ///|
 fn validate_consumer_summary(
   value : JobOutputConsumerSummary,
-  partition_count : Int,
+  partition_count : Int32,
 ) -> Unit raise JobOutputManifestError {
   if value.consumer_id.is_empty() {
     raise JobOutputManifestError::EmptyConsumerId
@@ -692,22 +701,23 @@ fn validate_consumer_summary(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct JobOutputManifestEntry {
-  version : Int
+  version : Int32
   kind : String
   job_id : String
   operator_id : String
-  partition_count : Int
+  partition_count : Int32
   partition : JobOutputPartitionSummary?
   consumer : JobOutputConsumerSummary?
   certificate : JobOutputCertificate?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn empty_manifest_entry(
   job_id : String,
   operator_id : String,
-  partition_count : Int,
+  partition_count : Int32,
   kind : String,
 ) -> JobOutputManifestEntry {
   {
@@ -727,8 +737,8 @@ pub struct JobOutputManifest {
   wal : Wal
   job_id : String
   operator_id : String
-  partition_count : Int
-  mut partitions : Map[Int, JobOutputPartitionSummary]
+  partition_count : Int32
+  mut partitions : Map[Int32, JobOutputPartitionSummary]
   mut consumers : Map[String, JobOutputConsumerSummary]
   mut certificate : JobOutputCertificate?
   write_lock : @async.Mutex
@@ -897,7 +907,7 @@ pub async fn JobOutputManifest::open(
   path : String,
   job_id : String,
   operator_id : String,
-  partition_count : Int,
+  partition_count : Int32,
   maximum_bytes? : Int64,
 ) -> JobOutputManifest raise JobOutputManifestError {
   if path.is_empty() {
@@ -997,14 +1007,14 @@ pub fn JobOutputManifest::operator_id(self : JobOutputManifest) -> String {
 }
 
 ///|
-pub fn JobOutputManifest::partition_count(self : JobOutputManifest) -> Int {
+pub fn JobOutputManifest::partition_count(self : JobOutputManifest) -> Int32 {
   self.partition_count
 }
 
 ///|
 pub fn JobOutputManifest::partition(
   self : JobOutputManifest,
-  partition : Int,
+  partition : Int32,
 ) -> JobOutputPartitionSummary? {
   self.partitions.get(partition)
 }
@@ -1247,15 +1257,15 @@ async fn JobOutputManifest::append_entry(
 
 ///|
 fn output_partition_from_log(
-  partition : Int,
+  partition : Int32,
   task_id : String,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   log : TaskOutputLog,
   frontier_digest : String,
   task_state_digest : String,
   complete : Bool,
-  applied_offset? : Int64 = -1L,
+  applied_offset~ : Int64 = -1L,
 ) -> JobOutputPartitionSummary raise JobOutputManifestError {
   if task_id.is_empty() {
     raise JobOutputManifestError::EmptyTaskId
@@ -1299,15 +1309,15 @@ fn output_partition_from_log(
 ///|
 pub async fn JobOutputManifest::record_partition(
   self : JobOutputManifest,
-  partition : Int,
+  partition : Int32,
   task_id : String,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   log : TaskOutputLog,
   frontier_digest : String,
   task_state_digest : String,
   complete : Bool,
-  applied_offset? : Int64 = -1L,
+  applied_offset~ : Int64 = -1L,
 ) -> Unit raise JobOutputManifestError {
   let value = output_partition_from_log(
     partition,
@@ -1320,10 +1330,7 @@ pub async fn JobOutputManifest::record_partition(
     complete,
     applied_offset~,
   )
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.append_entry(JobOutputManifestEntry::{
     ..empty_manifest_entry(
@@ -1343,7 +1350,7 @@ pub async fn JobOutputManifest::record_partition(
 pub async fn JobOutputManifest::record_job_partition(
   self : JobOutputManifest,
   job : JobStore,
-  partition : Int,
+  partition : Int32,
   task_id : String,
   log : TaskOutputLog,
   frontier_digest : String,
@@ -1383,16 +1390,16 @@ pub async fn JobOutputManifest::record_job_partition(
 /// transferred over the protocol.
 pub async fn JobOutputManifest::record_partition_summary(
   self : JobOutputManifest,
-  partition : Int,
+  partition : Int32,
   task_id : String,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   output_count : Int64,
   output_digest : String,
   frontier_digest : String,
   task_state_digest : String,
   complete : Bool,
-  applied_offset? : Int64 = -1L,
+  applied_offset~ : Int64 = -1L,
   consumer_id? : String,
   acked_sequence? : Int64,
   retained_from? : Int64,
@@ -1420,10 +1427,7 @@ pub async fn JobOutputManifest::record_partition_summary(
     retained_from,
   }
   validate_partition_summary(value, self.partition_count)
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.append_entry(JobOutputManifestEntry::{
     ..empty_manifest_entry(
@@ -1469,10 +1473,7 @@ pub async fn JobOutputManifest::sync_consumer(
     checkpoint_path: consumer.checkpoint_path(),
     acked_sequence: consumer.next_sequence() - 1L,
   }
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.append_entry(JobOutputManifestEntry::{
     ..empty_manifest_entry(
@@ -1493,16 +1494,13 @@ pub async fn JobOutputManifest::sync_consumer(
 /// existing certificate verification remains valid.
 pub async fn JobOutputManifest::seal_partition_for_retention(
   self : JobOutputManifest,
-  partition : Int,
+  partition : Int32,
   log : TaskOutputLog,
 ) -> TaskOutputRetentionBarrier raise JobOutputManifestError {
   if partition < 0 || partition >= self.partition_count {
     raise JobOutputManifestError::InvalidPartition(partition)
   }
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   guard self.partitions.get(partition) is Some(summary) else {
     raise JobOutputManifestError::MissingSummary(partition)
@@ -1558,7 +1556,7 @@ pub async fn JobOutputManifest::seal_partition_for_retention(
 /// call observes the durable barrier and retries without losing evidence.
 pub async fn JobOutputManifest::compact_partition_for_retention(
   self : JobOutputManifest,
-  partition : Int,
+  partition : Int32,
   log : TaskOutputLog,
 ) -> Unit raise JobOutputManifestError {
   let barrier = self.seal_partition_for_retention(partition, log)
@@ -1592,10 +1590,7 @@ async fn JobOutputManifest::append_certificate(
     certificate.task_state_digest != self.task_state_digest() {
     raise JobOutputManifestError::DigestMismatch
   }
-  self.write_lock.acquire() catch {
-    error =>
-      raise JobOutputManifestError::Wal(WalError::Io(@debug.to_string(error)))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   match self.certificate {
     Some(previous) if previous != certificate =>
@@ -1641,7 +1636,7 @@ pub async fn JobOutputManifest::publish_verified_certificate(
   if !self.is_complete() || proofs.length() != self.partition_count {
     raise JobOutputManifestError::NotComplete
   }
-  let seen : Set[Int] = Set([])
+  let seen : Set[Int32] = Set([])
   let proof_records : Array[Json] = []
   let mut matched = false
   for proof in proofs {
@@ -1674,3 +1669,93 @@ pub async fn JobOutputManifest::publish_verified_certificate(
   self.append_certificate(certificate)
   certificate
 }
+
+///|
+pub extend JobOutputManifestError with Debug::{to_repr}
+
+///|
+pub extend JobOutputManifestError with Eq::{not_equal, equal}
+
+///|
+pub extend JobOutputPartitionSummary with Debug::{to_repr}
+
+///|
+pub extend JobOutputPartitionSummary with Eq::{not_equal, equal}
+
+///|
+pub extend JobOutputPartitionSummary with ToJson::{to_json}
+
+///|
+pub extend JobOutputPartitionSummary with FromJson::{from_json}
+
+///|
+pub extend JobOutputConsumerSummary with Debug::{to_repr}
+
+///|
+pub extend JobOutputConsumerSummary with Eq::{not_equal, equal}
+
+///|
+pub extend JobOutputConsumerSummary with ToJson::{to_json}
+
+///|
+pub extend JobOutputConsumerSummary with FromJson::{from_json}
+
+///|
+pub extend JobOutputCertificate with Debug::{to_repr}
+
+///|
+pub extend JobOutputCertificate with Eq::{not_equal, equal}
+
+///|
+pub extend JobOutputCertificate with ToJson::{to_json}
+
+///|
+pub extend JobOutputCertificate with FromJson::{from_json}
+
+///|
+pub extend JobOutputQuery with Debug::{to_repr}
+
+///|
+pub extend JobOutputQuery with Eq::{not_equal, equal}
+
+///|
+pub extend JobOutputQuery with ToJson::{to_json}
+
+///|
+pub extend JobOutputQuery with FromJson::{from_json}
+
+///|
+pub extend JobOutputTaskProof with Debug::{to_repr}
+
+///|
+pub extend JobOutputTaskProof with Eq::{not_equal, equal}
+
+///|
+pub extend JobOutputTaskProof with ToJson::{to_json}
+
+///|
+pub extend JobOutputTaskProof with FromJson::{from_json}
+
+///|
+pub extend JobOutputManifestSnapshot with Debug::{to_repr}
+
+///|
+pub extend JobOutputManifestSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend JobOutputManifestSnapshot with ToJson::{to_json}
+
+///|
+pub extend JobOutputManifestSnapshot with FromJson::{from_json}
+
+///|
+pub extend JobOutputManifestEntry with Debug::{to_repr}
+
+///|
+pub extend JobOutputManifestEntry with Eq::{not_equal, equal}
+
+///|
+pub extend JobOutputManifestEntry with ToJson::{to_json}
+
+///|
+pub extend JobOutputManifestEntry with FromJson::{from_json}

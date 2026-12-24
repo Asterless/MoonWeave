@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct DriverAuthoritySnapshot {
   submission : JobSubmission
   phase : JobRunPhase
@@ -9,10 +10,10 @@ struct DriverAuthoritySnapshot {
   failure : String?
   rescale_workers : Array[String]?
   rescale_resume : Bool
-  parallelism : Int
-  rescale_parallelism : Int?
+  parallelism : Int32
+  rescale_parallelism : Int32?
   graph_update : JobSubmission?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn DriverStore::authority_snapshot(
@@ -81,7 +82,7 @@ fn DriverStore::install_authority_snapshot(
     if workers.is_empty() ||
       snapshot.phase != Running ||
       !snapshot.paused ||
-      workers.any(id => id.is_empty() || !seen.add_and_check(id)) {
+      workers.any(id => id.is_empty() || !seen.insert_and_check(id)) {
       raise ApiError::Cluster("invalid authority rescale intent")
     }
   }
@@ -118,9 +119,7 @@ async fn DriverStore::replace_authority_snapshot(
   self : DriverStore,
   snapshot : DriverAuthoritySnapshot,
 ) -> Unit raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver authority", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if self.submission is Some(previous) &&
@@ -139,3 +138,15 @@ async fn DriverStore::replace_authority_snapshot(
   }
   self.install_authority_snapshot(snapshot)
 }
+
+///|
+pub extend DriverAuthoritySnapshot with Debug::{to_repr}
+
+///|
+pub extend DriverAuthoritySnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend DriverAuthoritySnapshot with ToJson::{to_json}
+
+///|
+pub extend DriverAuthoritySnapshot with FromJson::{from_json}

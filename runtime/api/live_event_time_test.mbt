@@ -17,7 +17,7 @@ async fn wait_live_watermark(
 ///|
 async test "remote windows emit bounded results while Running and retain late counts" {
   let root = @fs.tmpdir(prefix="moonweave-live-window")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(10000, () => {
     let job = JobDefinition::new("live-window", OperatorRef::keyed_sum())
       .with_workers(["worker"])
@@ -103,7 +103,7 @@ async test "remote windows emit bounded results while Running and retain late co
 ///|
 async test "remote interval join coordinates independent inputs and emits before drain" {
   let root = @fs.tmpdir(prefix="moonweave-live-join")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(10000, () => {
     let job = JobDefinition::new("live-join", OperatorRef::keyed_sum())
       .with_workers(["worker"])
@@ -181,7 +181,7 @@ async test "remote interval join coordinates independent inputs and emits before
 ///|
 async test "two external file inputs advance independently and preserve join timestamps" {
   let root = @fs.tmpdir(prefix="moonweave-named-sources")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(10000, () => {
     let left_path = root + "/orders.jsonl"
     let right_path = root + "/payments.jsonl"

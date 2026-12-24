@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 struct TimedSale {
   store : String
   amount : Int64
   timestamp : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 test "closing windows whose event time order differs from insertion order" {

@@ -7,7 +7,7 @@ pub struct CoordinatorService {
   control_listener : DriverControlListener
   catalog : @runtime.Wal
   registry : OperatorRegistry
-  maximum_events : Int
+  maximum_events : Int32
   entries : Array[JobSubmission]
   jobs : Map[String, String]
   children : Map[String, DriverCoordinator]
@@ -26,33 +26,36 @@ pub struct CoordinatorService {
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct NetworkJobSnapshot {
   submission : JobSubmission
   driver : DriverAuthoritySnapshot
   execution : ExecutionAuthoritySnapshot?
   stages : Array[NetworkStageSnapshot]
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct NetworkStageSnapshot {
   id : String
   driver : DriverAuthoritySnapshot
   execution : ExecutionAuthoritySnapshot?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct NetworkServiceSnapshot {
   version : String
   entries : Array[JobSubmission]
   jobs : Array[NetworkJobSnapshot]
-} derive(ToJson, FromJson)
+}
 
 ///|
 pub async fn CoordinatorService::bind(
   data_config : CoordinatorNodeConfig,
   control_config : DriverControlConfig,
-  registry? : OperatorRegistry = OperatorRegistry::builtins(),
-  maximum_events? : Int = 100000,
+  registry~ : OperatorRegistry = OperatorRegistry::builtins(),
+  maximum_events~ : Int32 = 100000,
 ) -> CoordinatorService raise ApiError {
   if data_config.cluster_id != control_config.cluster_id ||
     data_config.coordinator_id != control_config.coordinator_id ||
@@ -150,9 +153,7 @@ async fn CoordinatorService::restore_network_authority(
   self : CoordinatorService,
   encoded : Json,
 ) -> Unit raise ApiError {
-  self.catalog_lock.acquire() catch {
-    error => raise driver_error("lock authority catalog installation", error)
-  }
+  self.catalog_lock.acquire()
   defer self.catalog_lock.release()
   let snapshot : NetworkServiceSnapshot = @json.from_json(encoded) catch {
     error => raise driver_error("decode network Coordinator authority", error)
@@ -201,9 +202,7 @@ async fn CoordinatorService::restore_network_authority(
 async fn CoordinatorService::sync_network_authority(
   self : CoordinatorService,
 ) -> Unit raise ApiError {
-  self.authority_lock.acquire() catch {
-    error => raise driver_error("lock authority synchronization", error)
-  }
+  self.authority_lock.acquire()
   defer self.authority_lock.release()
   match self.network_ha {
     None => ()
@@ -241,7 +240,7 @@ pub fn CoordinatorService::control_endpoint(
 }
 
 ///|
-pub fn CoordinatorService::job_count(self : CoordinatorService) -> Int {
+pub fn CoordinatorService::job_count(self : CoordinatorService) -> Int32 {
   self.entries.length()
 }
 
@@ -253,9 +252,7 @@ pub fn CoordinatorService::job_count(self : CoordinatorService) -> Int {
 async fn CoordinatorService::authoritative_snapshot(
   self : CoordinatorService,
 ) -> Json raise ApiError {
-  self.catalog_lock.acquire() catch {
-    error => raise driver_error("lock authority catalog snapshot", error)
-  }
+  self.catalog_lock.acquire()
   defer self.catalog_lock.release()
   let jobs : Array[NetworkJobSnapshot] = []
   for entry in self.entries {
@@ -313,7 +310,7 @@ pub fn CoordinatorService::statuses(
 fn CoordinatorService::child_config(
   self : CoordinatorService,
   compiled : CompiledJob,
-  index : Int,
+  index : Int32,
 ) -> CoordinatorNodeConfig raise ApiError {
   let config = self.data_listener.config
   // Keep registered spare Worker slots in every child configuration. They
@@ -386,7 +383,7 @@ async fn CoordinatorService::ensure_network_leader(
 async fn CoordinatorService::open_child(
   self : CoordinatorService,
   submission : JobSubmission,
-  index : Int,
+  index : Int32,
   authority? : NetworkJobSnapshot,
 ) -> DriverCoordinator raise ApiError {
   if self.children.get(submission.submission_id()) is Some(child) {
@@ -445,9 +442,7 @@ async fn CoordinatorService::submitted_child(
   self : CoordinatorService,
   submission : JobSubmission,
 ) -> DriverCoordinator raise ApiError {
-  self.catalog_lock.acquire() catch {
-    error => raise driver_error("lock job catalog", error)
-  }
+  self.catalog_lock.acquire()
   defer self.catalog_lock.release()
   if self.closed {
     raise ApiError::DriverClosed
@@ -840,3 +835,21 @@ pub async fn CoordinatorService::run(
       }
   }
 }
+
+///|
+pub extend NetworkJobSnapshot with ToJson::{to_json}
+
+///|
+pub extend NetworkJobSnapshot with FromJson::{from_json}
+
+///|
+pub extend NetworkStageSnapshot with ToJson::{to_json}
+
+///|
+pub extend NetworkStageSnapshot with FromJson::{from_json}
+
+///|
+pub extend NetworkServiceSnapshot with ToJson::{to_json}
+
+///|
+pub extend NetworkServiceSnapshot with FromJson::{from_json}

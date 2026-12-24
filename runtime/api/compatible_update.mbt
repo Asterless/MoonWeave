@@ -38,9 +38,7 @@ async fn DriverStore::begin_graph_update(
   self : DriverStore,
   candidate : JobSubmission,
 ) -> Unit raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock graph update intent", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   ignore(self.validate_update(candidate))
   match self.graph_update {
@@ -65,9 +63,7 @@ async fn DriverStore::begin_graph_update(
 async fn DriverStore::complete_graph_update(
   self : DriverStore,
 ) -> Unit raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock graph update completion", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   let entry = driver_entry("graph_updated")

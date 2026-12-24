@@ -2,7 +2,7 @@
 async test "job work identity replays from the journal without a checkpoint" {
   let directory = @fs.tmpdir(prefix="moonweave-job-plan")
   let journal = directory + "/job.wal"
-  defer {
+  defer @async.protect_from_cancel(() => {
     @fs.remove(journal) catch {
       _ => ()
     }
@@ -12,7 +12,7 @@ async test "job work identity replays from the journal without a checkpoint" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let spec = @plan.JobSpec::new("bound-job", "reachability", 1, ["worker"], [])
   let store = JobStore::open(spec, journal)
   ignore(store.assign(0, "worker", 0, 0L))
@@ -48,7 +48,7 @@ async test "job work identity replays from the journal without a checkpoint" {
 async test "job work plan binds the registered operator capability" {
   let directory = @fs.tmpdir(prefix="moonweave-job-capability")
   let journal = directory + "/job.wal"
-  defer {
+  defer @async.protect_from_cancel(() => {
     @fs.remove(journal) catch {
       _ => ()
     }
@@ -58,7 +58,7 @@ async test "job work plan binds the registered operator capability" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let spec = @plan.JobSpec::new(
     "capability-job",
     "reachability",
@@ -88,7 +88,7 @@ async test "job work plan binds the registered operator capability" {
 async test "job work plan accepts append-only source growth" {
   let directory = @fs.tmpdir(prefix="moonweave-job-plan-growth")
   let journal = directory + "/job.wal"
-  defer {
+  defer @async.protect_from_cancel(() => {
     @fs.remove(journal) catch {
       _ => ()
     }
@@ -98,7 +98,7 @@ async test "job work plan accepts append-only source growth" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let spec = @plan.JobSpec::new("growing-job", "reachability", 1, ["worker"], [])
   let store = JobStore::open(spec, journal)
   ignore(store.assign(0, "worker", 0, 0L))

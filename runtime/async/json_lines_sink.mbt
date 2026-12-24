@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror JsonLinesSinkError {
   EmptyPath
   Malformed
@@ -6,10 +7,10 @@ pub(all) suberror JsonLinesSinkError {
   Io(String)
   OutputLog(String)
   Consumer(String)
-  IndexLimit(Int)
-  RecordTooLarge(Int)
+  IndexLimit(Int32)
+  RecordTooLarge(Int32)
   Closed
-} derive(Debug, Eq)
+}
 
 ///|
 /// Append-only output with exact identity intervals and a bounded recent
@@ -18,12 +19,12 @@ pub(all) suberror JsonLinesSinkError {
 pub struct JsonLinesSink {
   path : String
   known : Map[String, TaskOutputRecord]
-  sizes : Map[String, Int]
-  mut known_bytes : Int
+  sizes : Map[String, Int32]
+  mut known_bytes : Int32
   mut ranges : Array[@causal.EventRange]
   mut count : Int64
-  maximum_index_ranges : Int
-  maximum_record_bytes : Int
+  maximum_index_ranges : Int32
+  maximum_record_bytes : Int32
   owner : @fs.File
   mut next_offset : Int64
   mut closed : Bool
@@ -33,8 +34,8 @@ pub struct JsonLinesSink {
 ///|
 pub async fn JsonLinesSink::open(
   path : String,
-  maximum_index_ranges? : Int = 4096,
-  maximum_record_bytes? : Int = 1048576,
+  maximum_index_ranges~ : Int32 = 4096,
+  maximum_record_bytes~ : Int32 = 1048576,
 ) -> JsonLinesSink raise JsonLinesSinkError {
   if path.is_empty() {
     raise JsonLinesSinkError::EmptyPath
@@ -133,9 +134,7 @@ pub async fn JsonLinesSink::write(
   self : JsonLinesSink,
   record : TaskOutputRecord,
 ) -> Unit raise JsonLinesSinkError {
-  self.write_lock.acquire() catch {
-    error => raise JsonLinesSinkError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.release_write()
   if self.closed {
     raise JsonLinesSinkError::Closed
@@ -173,9 +172,15 @@ pub async fn JsonLinesSink::write(
 pub async fn JsonLinesSink::consume(
   self : JsonLinesSink,
   consumer : TaskOutputConsumer,
-  maximum_records? : Int = 128,
-) -> Int raise JsonLinesSinkError {
+  maximum_records~ : Int32 = 128,
+) -> Int32 raise JsonLinesSinkError {
   consumer.consume(record => self.write(record), maximum_records~) catch {
     error => raise JsonLinesSinkError::Consumer(@debug.to_string(error))
   }
 }
+
+///|
+pub extend JsonLinesSinkError with Debug::{to_repr}
+
+///|
+pub extend JsonLinesSinkError with Eq::{not_equal, equal}

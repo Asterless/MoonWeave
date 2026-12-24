@@ -3,9 +3,7 @@ async fn CoordinatorService::replicate_authority(
   self : CoordinatorService,
 ) -> Unit raise ApiError {
   guard self.network_ha is Some(ha) else { return }
-  self.authority_lock.acquire() catch {
-    error => raise driver_error("lock authority replication", error)
-  }
+  self.authority_lock.acquire()
   defer self.authority_lock.release()
   let snapshot = self.authoritative_snapshot()
   ha.propose(

@@ -15,10 +15,10 @@ pub struct WorkerTaskWork {
   delta_wal_path : String?
   output_log_path : String?
   dynamic_assignment : Bool
-  maximum_frame_bytes : Int
+  maximum_frame_bytes : Int32
   initial_credit_events : Int64
   initial_credit_bytes : Int64
-  heartbeat_interval_ms : Int
+  heartbeat_interval_ms : Int32
   auth_token : String?
   job_id : String?
   output_delivery : (async (TaskOutputRecord) -> Unit)?
@@ -40,11 +40,11 @@ pub fn WorkerTaskWork::new(
   checkpoint_path? : String,
   delta_wal_path? : String,
   output_log_path? : String,
-  dynamic_assignment? : Bool = false,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
-  initial_credit_events? : Int64 = 128L,
-  initial_credit_bytes? : Int64 = 4L * 1024L * 1024L,
-  heartbeat_interval_ms? : Int = 0,
+  dynamic_assignment~ : Bool = false,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
+  initial_credit_events~ : Int64 = 128L,
+  initial_credit_bytes~ : Int64 = 4L * 1024L * 1024L,
+  heartbeat_interval_ms~ : Int32 = 0,
   auth_token? : String,
   job_id? : String,
   output_delivery? : async (TaskOutputRecord) -> Unit,
@@ -84,7 +84,7 @@ pub fn WorkerTaskWork::task_id(self : WorkerTaskWork) -> String {
 }
 
 ///|
-pub fn WorkerTaskWork::partition(self : WorkerTaskWork) -> Int {
+pub fn WorkerTaskWork::partition(self : WorkerTaskWork) -> Int32 {
   self.task.partition()
 }
 
@@ -96,12 +96,13 @@ pub fn WorkerTaskWork::task(self : WorkerTaskWork) -> @task.Task {
 ///|
 /// Result of one Task session. A failed entry keeps the stable task identity so
 /// a scheduler can retry only that assignment.
+#derive(Debug, Eq)
 pub(all) struct WorkerTaskResult {
   task_id : String
-  partition : Int
+  partition : Int32
   summary : WorkerRunSummary?
   failure : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn WorkerTaskResult::task_id(self : WorkerTaskResult) -> String {
@@ -109,7 +110,7 @@ pub fn WorkerTaskResult::task_id(self : WorkerTaskResult) -> String {
 }
 
 ///|
-pub fn WorkerTaskResult::partition(self : WorkerTaskResult) -> Int {
+pub fn WorkerTaskResult::partition(self : WorkerTaskResult) -> Int32 {
   self.partition
 }
 
@@ -126,24 +127,25 @@ pub fn WorkerTaskResult::failure(self : WorkerTaskResult) -> String? {
 ///|
 /// Aggregate result for one Worker process hosting multiple independent Task
 /// sessions.
+#derive(Debug, Eq)
 pub(all) struct WorkerTaskSetSummary {
-  completed_tasks : Int
-  failed_tasks : Int
+  completed_tasks : Int32
+  failed_tasks : Int32
   results : Array[WorkerTaskResult]
-  live_batches : Int
-  replayed_batches : Int
-  replayed_deltas : Int
-} derive(Debug, Eq)
+  live_batches : Int32
+  replayed_batches : Int32
+  replayed_deltas : Int32
+}
 
 ///|
 pub fn WorkerTaskSetSummary::completed_tasks(
   self : WorkerTaskSetSummary,
-) -> Int {
+) -> Int32 {
   self.completed_tasks
 }
 
 ///|
-pub fn WorkerTaskSetSummary::failed_tasks(self : WorkerTaskSetSummary) -> Int {
+pub fn WorkerTaskSetSummary::failed_tasks(self : WorkerTaskSetSummary) -> Int32 {
   self.failed_tasks
 }
 
@@ -155,21 +157,21 @@ pub fn WorkerTaskSetSummary::results(
 }
 
 ///|
-pub fn WorkerTaskSetSummary::live_batches(self : WorkerTaskSetSummary) -> Int {
+pub fn WorkerTaskSetSummary::live_batches(self : WorkerTaskSetSummary) -> Int32 {
   self.live_batches
 }
 
 ///|
 pub fn WorkerTaskSetSummary::replayed_batches(
   self : WorkerTaskSetSummary,
-) -> Int {
+) -> Int32 {
   self.replayed_batches
 }
 
 ///|
 pub fn WorkerTaskSetSummary::replayed_deltas(
   self : WorkerTaskSetSummary,
-) -> Int {
+) -> Int32 {
   self.replayed_deltas
 }
 
@@ -180,15 +182,15 @@ fn validate_worker_task_work(
   if works.is_empty() {
     raise FrameIoError::TaskSet(@task.TaskSetError::EmptyTaskSet)
   }
-  let partitions : Set[Int] = Set([])
+  let partitions : Set[Int32] = Set([])
   let task_ids : Set[String] = Set([])
   for work in works {
-    if !partitions.add_and_check(work.partition()) {
+    if !partitions.insert_and_check(work.partition()) {
       raise FrameIoError::TaskSet(
         @task.TaskSetError::DuplicatePartition(work.partition()),
       )
     }
-    if !task_ids.add_and_check(work.task_id()) {
+    if !task_ids.insert_and_check(work.task_id()) {
       raise FrameIoError::TaskSet(
         @task.TaskSetError::DuplicateTaskId(work.task_id()),
       )
@@ -210,7 +212,7 @@ fn validate_worker_task_work(
 /// aggregates their terminal results.
 pub async fn run_worker_task_set(
   works : Array[WorkerTaskWork],
-  output_handler : (String, Int, @task.TaskOutput) -> Unit raise,
+  output_handler : (String, Int32, @task.TaskOutput) -> Unit raise,
 ) -> WorkerTaskSetSummary raise FrameIoError {
   validate_worker_task_work(works[:])
   (@async.with_task_group <| group => {
@@ -300,3 +302,15 @@ pub async fn run_worker_task_set(
     error => raise FrameIoError::Io(@debug.to_string(error))
   }
 }
+
+///|
+pub extend WorkerTaskResult with Debug::{to_repr}
+
+///|
+pub extend WorkerTaskResult with Eq::{not_equal, equal}
+
+///|
+pub extend WorkerTaskSetSummary with Debug::{to_repr}
+
+///|
+pub extend WorkerTaskSetSummary with Eq::{not_equal, equal}

@@ -1,30 +1,32 @@
 ///|
 /// Immutable execution manifest derived from one JobSpec assignment.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskSpec {
   job_id : String
   task_id : String
   operator_id : String
   operator : OperatorKind
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   start_offset : Int64
   event_time_config : TaskEventTimeConfig?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Configuration shared by the live event-time operators. A missing value
 /// keeps the legacy offset-driven operator behavior.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskEventTimeConfig {
   window_size_ms : Int64
   allowed_lateness_ms : Int64
   join_before_ms : Int64
   join_after_ms : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn TaskEventTimeConfig::new(
   window_size_ms? : Int64,
-  allowed_lateness_ms? : Int64 = 0L,
+  allowed_lateness_ms~ : Int64 = 0L,
   join_before_ms? : Int64,
   join_after_ms? : Int64,
 ) -> TaskEventTimeConfig raise TaskError {
@@ -145,12 +147,12 @@ pub fn TaskSpec::operator(self : TaskSpec) -> OperatorKind {
 }
 
 ///|
-pub fn TaskSpec::partition(self : TaskSpec) -> Int {
+pub fn TaskSpec::partition(self : TaskSpec) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn TaskSpec::epoch(self : TaskSpec) -> Int {
+pub fn TaskSpec::epoch(self : TaskSpec) -> Int32 {
   self.epoch
 }
 
@@ -163,3 +165,27 @@ pub fn TaskSpec::start_offset(self : TaskSpec) -> Int64 {
 pub fn TaskSpec::event_time_config(self : TaskSpec) -> TaskEventTimeConfig? {
   self.event_time_config
 }
+
+///|
+pub extend TaskSpec with Debug::{to_repr}
+
+///|
+pub extend TaskSpec with Eq::{not_equal, equal}
+
+///|
+pub extend TaskSpec with ToJson::{to_json}
+
+///|
+pub extend TaskSpec with FromJson::{from_json}
+
+///|
+pub extend TaskEventTimeConfig with Debug::{to_repr}
+
+///|
+pub extend TaskEventTimeConfig with Eq::{not_equal, equal}
+
+///|
+pub extend TaskEventTimeConfig with ToJson::{to_json}
+
+///|
+pub extend TaskEventTimeConfig with FromJson::{from_json}

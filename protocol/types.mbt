@@ -1,19 +1,20 @@
 ///|
 /// Errors raised by the pure worker protocol state machine.
+#derive(Debug, Eq)
 pub(all) suberror ProtocolError {
   EmptyWorkerId
   EmptyIncarnation
-  InvalidEpoch(Int)
+  InvalidEpoch(Int32)
   InvalidOffset(Int64)
   InvalidCredit
   StaleIncarnation
-  StaleEpoch(expected~ : Int, actual~ : Int)
+  StaleEpoch(expected~ : Int32, actual~ : Int32)
   AckRegression(expected_at_least~ : Int64, actual~ : Int64)
   CreditExceeded(remaining~ : Int64, requested~ : Int64)
   UnknownAssignment
-  InvalidProtocolVersion(Int)
+  InvalidProtocolVersion(Int32)
   InvalidFrameField
-  FrameTooLarge(actual~ : Int, limit~ : Int)
+  FrameTooLarge(actual~ : Int32, limit~ : Int32)
   MalformedFrame
   EmptyBatch
   InvalidBatchOffset
@@ -21,13 +22,14 @@ pub(all) suberror ProtocolError {
   InvalidDeltaId
   InvalidDigest
   Causal(@causal.CausalError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// A monotonically increasing worker incarnation, changed on every process start.
+#derive(Debug, Eq, Compare, Hash)
 pub struct Incarnation {
   value : String
-} derive(Debug, Eq, Compare, Hash)
+}
 
 ///|
 pub fn Incarnation::new(value : String) -> Incarnation raise ProtocolError {
@@ -44,22 +46,23 @@ pub fn Incarnation::value(self : Incarnation) -> String {
 
 ///|
 /// A worker's fenced assignment for one partition.
+#derive(Debug)
 pub struct Assignment {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   incarnation : Incarnation
   mut next_offset : Int64
   mut acked_offset : Int64
   mut credit_events : Int64
   mut credit_bytes : Int64
-} derive(Debug)
+}
 
 ///|
 pub fn Assignment::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   incarnation : Incarnation,
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> Assignment raise ProtocolError {
   if partition < 0 {
     raise ProtocolError::UnknownAssignment
@@ -82,12 +85,12 @@ pub fn Assignment::new(
 }
 
 ///|
-pub fn Assignment::partition(self : Assignment) -> Int {
+pub fn Assignment::partition(self : Assignment) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Assignment::epoch(self : Assignment) -> Int {
+pub fn Assignment::epoch(self : Assignment) -> Int32 {
   self.epoch
 }
 
@@ -115,3 +118,24 @@ pub fn Assignment::credit_events(self : Assignment) -> Int64 {
 pub fn Assignment::credit_bytes(self : Assignment) -> Int64 {
   self.credit_bytes
 }
+
+///|
+pub extend ProtocolError with Debug::{to_repr}
+
+///|
+pub extend ProtocolError with Eq::{not_equal, equal}
+
+///|
+pub extend Incarnation with Debug::{to_repr}
+
+///|
+pub extend Incarnation with Eq::{not_equal, equal}
+
+///|
+pub extend Incarnation with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend Incarnation with Hash::{hash, hash_combine}
+
+///|
+pub extend Assignment with Debug::{to_repr}

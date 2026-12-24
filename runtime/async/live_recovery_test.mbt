@@ -3,7 +3,9 @@ async fn with_live_recovery(
   f : async (String, SourceBackedJob, JobStore) -> Unit,
 ) -> Unit {
   let directory = @fs.tmpdir(prefix="moonweave-live-recovery")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   let spec = @plan.JobSpec::new(
     "live-recovery",
     "reachability",
@@ -39,6 +41,10 @@ async fn with_live_recovery(
 }
 
 ///|
+/// Cancelling a worker blocked in a TCP read hangs on Windows even with
+/// moonbitlang/async 0.22.11, so this cancellation-heavy scenario runs on
+/// non-Windows platforms.
+#cfg(not(platform="windows"))
 async test "live reconnect resumes the same lease from its Worker checkpoint" {
   with_live_recovery <| ((directory, live, job) => {
     let server = @socket.TcpServer(
@@ -237,7 +243,9 @@ async test "live reconnect expires without another Worker" {
 ///|
 async test "live supervisor reports every transport failure for one multi-lease Worker" {
   let directory = @fs.tmpdir(prefix="moonweave-live-multi-failure")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(directory, recursive=true)
+  })
   let spec = @plan.JobSpec::new(
     "live-multi-failure",
     "reachability",

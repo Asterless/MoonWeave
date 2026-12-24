@@ -7,18 +7,20 @@
 ///|
 /// One topic wanted in a DescribeShareGroupOffsets request: its name and
 /// the partitions to describe (empty = all).
+#derive(Debug)
 pub(all) struct ShareOffsetDescribeTopic {
   name : String
-  partitions : Array[Int]
-} derive(@debug.Debug)
+  partitions : Array[Int32]
+}
 
 ///|
 /// One group in a DescribeShareGroupOffsets request; None topics means
 /// all topic-partitions.
+#derive(Debug)
 pub(all) struct ShareOffsetDescribeGroup {
   group_id : String
   topics : Array[ShareOffsetDescribeTopic]?
-} derive(@debug.Debug)
+}
 
 ///|
 /// Encode a DescribeShareGroupOffsets v0/v1 request body.
@@ -51,37 +53,40 @@ pub fn encode_describe_share_group_offsets_request(
 
 ///|
 /// One described partition's share start offset.
+#derive(Debug)
 pub(all) struct ShareOffsetDescribePartition {
-  partition : Int
+  partition : Int32
   start_offset : Int64
-  leader_epoch : Int
+  leader_epoch : Int32
   lag : Int64
-  error_code : Int
+  error_code : Int32
   error_message : String?
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ShareOffsetDescribeTopicResult {
   name : String
   topic_id : Uuid
   partitions : Array[ShareOffsetDescribePartition]
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ShareOffsetDescribeGroupResult {
   group_id : String
   topics : Array[ShareOffsetDescribeTopicResult]
-  error_code : Int
+  error_code : Int32
   error_message : String?
-} derive(@debug.Debug)
+}
 
 ///|
 /// Decode a DescribeShareGroupOffsets v0/v1 response body. Lag defaults
 /// to -1 in v0.
 pub fn decode_describe_share_group_offsets_response(
-  version : Int,
+  version : Int32,
   d : @buf.Decoder,
-) -> (Array[ShareOffsetDescribeGroupResult], Int) raise {
+) -> (Array[ShareOffsetDescribeGroupResult], Int32) raise {
   if version < 0 || version > 1 {
     raise ProtocolError::ProtocolError(
       "moonkafka implements DescribeShareGroupOffsets v0-v1, got v\{version}",
@@ -132,7 +137,7 @@ pub fn decode_describe_share_group_offsets_response(
 pub async fn BrokerConnection::describe_share_group_offsets(
   self : BrokerConnection,
   groups : Array[ShareOffsetDescribeGroup],
-  timeout_ms? : Int = 30000,
+  timeout_ms~ : Int32 = 30000,
 ) -> Array[ShareOffsetDescribeGroupResult] {
   let version = self.api_version(API_DESCRIBE_SHARE_GROUP_OFFSETS)
   let d = self.request(
@@ -150,17 +155,19 @@ pub async fn BrokerConnection::describe_share_group_offsets(
 
 ///|
 /// One partition's start offset to alter.
+#derive(Debug)
 pub(all) struct ShareOffsetAlterPartition {
-  partition : Int
+  partition : Int32
   start_offset : Int64
-} derive(@debug.Debug)
+}
 
 ///|
 /// One topic to alter share offsets for.
+#derive(Debug)
 pub(all) struct ShareOffsetAlterTopic {
   name : String
   partitions : Array[ShareOffsetAlterPartition]
-} derive(@debug.Debug)
+}
 
 ///|
 /// Encode an AlterShareGroupOffsets v0 request body.
@@ -186,31 +193,34 @@ pub fn encode_alter_share_group_offsets_request(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ShareOffsetAlterPartitionResult {
-  partition : Int
-  error_code : Int
+  partition : Int32
+  error_code : Int32
   error_message : String?
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ShareOffsetAlterTopicResult {
   name : String
   topic_id : Uuid
   partitions : Array[ShareOffsetAlterPartitionResult]
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct ShareOffsetAlterResult {
-  error_code : Int
+  error_code : Int32
   error_message : String?
   topics : Array[ShareOffsetAlterTopicResult]
-} derive(@debug.Debug)
+}
 
 ///|
 /// Decode an AlterShareGroupOffsets v0 response body.
 pub fn decode_alter_share_group_offsets_response(
   d : @buf.Decoder,
-) -> (ShareOffsetAlterResult, Int) raise {
+) -> (ShareOffsetAlterResult, Int32) raise {
   let throttle = d.read_i32()
   let error_code = d.read_i16()
   let error_message = d.read_compact_nullable_string()
@@ -244,7 +254,7 @@ pub async fn BrokerConnection::alter_share_group_offsets(
   self : BrokerConnection,
   group_id : String,
   topics : Array[ShareOffsetAlterTopic],
-  timeout_ms? : Int = 30000,
+  timeout_ms~ : Int32 = 30000,
 ) -> ShareOffsetAlterResult {
   let version = self.api_version(API_ALTER_SHARE_GROUP_OFFSETS)
   let d = self.request(
@@ -276,25 +286,27 @@ pub fn encode_delete_share_group_offsets_request(
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ShareOffsetDeleteTopicResult {
   name : String
   topic_id : Uuid
-  error_code : Int
+  error_code : Int32
   error_message : String?
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(Debug)
 pub struct ShareOffsetDeleteResult {
-  error_code : Int
+  error_code : Int32
   error_message : String?
   topics : Array[ShareOffsetDeleteTopicResult]
-} derive(@debug.Debug)
+}
 
 ///|
 /// Decode a DeleteShareGroupOffsets v0 response body.
 pub fn decode_delete_share_group_offsets_response(
   d : @buf.Decoder,
-) -> (ShareOffsetDeleteResult, Int) raise {
+) -> (ShareOffsetDeleteResult, Int32) raise {
   let throttle = d.read_i32()
   let error_code = d.read_i16()
   let error_message = d.read_compact_nullable_string()
@@ -322,7 +334,7 @@ pub async fn BrokerConnection::delete_share_group_offsets(
   self : BrokerConnection,
   group_id : String,
   topics : Array[String],
-  timeout_ms? : Int = 30000,
+  timeout_ms~ : Int32 = 30000,
 ) -> ShareOffsetDeleteResult {
   let version = self.api_version(API_DELETE_SHARE_GROUP_OFFSETS)
   let d = self.request(
@@ -409,3 +421,39 @@ pub async fn Admin::delete_share_group_offsets(
     },
   )
 }
+
+///|
+pub extend ShareOffsetDescribeTopic with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetDescribeGroup with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetDescribePartition with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetDescribeTopicResult with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetDescribeGroupResult with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetAlterPartition with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetAlterTopic with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetAlterPartitionResult with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetAlterTopicResult with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetAlterResult with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetDeleteTopicResult with Debug::{to_repr}
+
+///|
+pub extend ShareOffsetDeleteResult with Debug::{to_repr}

@@ -12,7 +12,7 @@ async fn GraphExecution::open(
   job : CompiledJob,
   parent : DriverCoordinator,
   registry : OperatorRegistry,
-  maximum_events : Int,
+  maximum_events : Int32,
   authority? : Array[NetworkStageSnapshot],
 ) -> GraphExecution raise ApiError {
   let stages : Map[String, DriverCoordinator] = Map([])
@@ -132,9 +132,7 @@ async fn GraphExecution::apply_command(
   command : JobCommand,
 ) -> JobRunStatus raise ApiError {
   let parent = self.parent
-  parent.command_lock.acquire() catch {
-    error => raise driver_error("lock graph command", error)
-  }
+  parent.command_lock.acquire()
   defer parent.command_lock.release()
   match command {
     Submit(submission) => ignore(parent.store.submit(submission))

@@ -8,6 +8,10 @@
 #include <string.h>
 #include <zlib.h>
 
+#if defined(_MSC_VER) && !defined(ZLIB_STATIC)
+#pragma comment(lib, "z.lib")
+#endif
+
 #include "zstddeclib.c"
 
 #include "moonbit.h"

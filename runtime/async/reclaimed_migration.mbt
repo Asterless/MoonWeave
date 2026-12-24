@@ -103,7 +103,7 @@ fn WorkerMigration::validate_reclaimed(
 ///|
 fn rebound_journal_checkpoint(
   base : WorkerJournalCheckpoint,
-  epoch : Int,
+  epoch : Int32,
 ) -> WorkerJournalCheckpoint raise WorkerMigrationError {
   let snapshot : @task.TaskSnapshot = @json.from_json(
     base.checkpoint.operator_state().unwrap(),

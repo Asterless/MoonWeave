@@ -21,7 +21,7 @@ fn task_edge_event(
 async test "worker task executes a built-in operator over real TCP" {
   let directory = @fs.tmpdir(prefix="moonweave-task-runtime")
   let wal_path = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -31,7 +31,7 @@ async test "worker task executes a built-in operator over real TCP" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let root = task_edge_event("task-tcp", 0, [], "A", "B")
   let child = task_edge_event("task-tcp", 1, [root.id()], "B", "C")
   let batch = @protocol.EventBatch::new(0, 4, 0L, [root, child])
@@ -234,7 +234,7 @@ test "failed task does not advance its primary offset" {
 async test "worker task rejects a mismatched assignment before replay" {
   let directory = @fs.tmpdir(prefix="moonweave-task-mismatch")
   let wal_path = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -244,7 +244,7 @@ async test "worker task rejects a mismatched assignment before replay" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let server = @socket.TcpServer(
     @socket.Addr::parse("127.0.0.1:0"),
     reuse_addr=true,
@@ -307,7 +307,7 @@ async test "worker task restores operator state and replays only the WAL suffix"
   let wal_path = directory + "/worker.wal"
   let checkpoint_path = directory + "/worker.json"
   let output_log_path = directory + "/outputs.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -329,7 +329,7 @@ async test "worker task restores operator state and replays only the WAL suffix"
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let root = task_edge_event("restore-task", 0, [], "A", "B")
   let child = task_edge_event("restore-task", 1, [root.id()], "B", "C")
   let batch = @protocol.EventBatch::new(0, 2, 0L, [root, child])
@@ -433,6 +433,7 @@ async test "worker task restores operator state and replays only the WAL suffix"
       write_frame(connection, duplicate)
       coordinator.accept_frame(read_frame(connection))
       coordinator.accept_frame(read_frame(connection))
+      coordinator.accept_frame(read_frame(connection))
       write_frame(connection, outbound.build(@protocol.FrameKind::Drain, "{}"))
     }
     let connection = @socket.Tcp::connect(second_addr)
@@ -497,6 +498,7 @@ async test "worker task restores operator state and replays only the WAL suffix"
         connection,
         outbound.build(@protocol.FrameKind::EventBatch, batch.to_payload()),
       )
+      coordinator.accept_frame(read_frame(connection))
       coordinator.accept_frame(read_frame(connection))
       coordinator.accept_frame(read_frame(connection))
       write_frame(connection, outbound.build(@protocol.FrameKind::Drain, "{}"))

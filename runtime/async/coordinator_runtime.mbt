@@ -1,20 +1,24 @@
 ///|
 /// Summary of one coordinator-to-worker connection run.
 pub struct CoordinatorRunSummary {
-  sent_batches : Int
-  sent_deltas : Int
+  sent_batches : Int32
+  sent_deltas : Int32
   persisted_offset : Int64
   applied_offset : Int64
   probe_reply : @protocol.ProbeReply?
 }
 
 ///|
-pub fn CoordinatorRunSummary::sent_batches(self : CoordinatorRunSummary) -> Int {
+pub fn CoordinatorRunSummary::sent_batches(
+  self : CoordinatorRunSummary,
+) -> Int32 {
   self.sent_batches
 }
 
 ///|
-pub fn CoordinatorRunSummary::sent_deltas(self : CoordinatorRunSummary) -> Int {
+pub fn CoordinatorRunSummary::sent_deltas(
+  self : CoordinatorRunSummary,
+) -> Int32 {
   self.sent_deltas
 }
 
@@ -75,7 +79,7 @@ fn validate_batch_plan(
 fn resume_batch_index(
   batches : ArrayView[@protocol.EventBatch],
   persisted_offset : Int64,
-) -> Int raise FrameIoError {
+) -> Int32 raise FrameIoError {
   let mut index = 0
   while index < batches.length() &&
         batches[index].end_offset() <= persisted_offset {
@@ -96,9 +100,9 @@ async fn send_available_batches(
   session : @protocol.CoordinatorSession,
   outbound : @protocol.FrameBuilder,
   batches : Array[@protocol.EventBatch],
-  next_batch : Int,
-  maximum_frame_bytes : Int,
-) -> (Int, Int) raise FrameIoError {
+  next_batch : Int32,
+  maximum_frame_bytes : Int32,
+) -> (Int32, Int32) raise FrameIoError {
   let mut sent = 0
   let mut index = next_batch
   while index < batches.length() {
@@ -136,7 +140,7 @@ pub async fn run_coordinator(
   session_id : String,
   assignment : @protocol.AssignmentSpec,
   batches : Array[@protocol.EventBatch],
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> CoordinatorRunSummary raise FrameIoError {
   defer connection.close()
@@ -193,6 +197,7 @@ pub async fn run_coordinator(
             error => raise FrameIoError::Protocol(error)
           }
           write_frame(connection, drain, maximum_frame_bytes~)
+          wait_for_peer_close(connection, maximum_frame_bytes~)
           break
         }
       }

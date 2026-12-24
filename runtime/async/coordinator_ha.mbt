@@ -1,26 +1,28 @@
 ///|
 /// Errors raised by the replicated Coordinator control store.
+#derive(Debug, Eq)
 pub(all) suberror CoordinatorHaError {
-  InvalidReplicaCount(Int)
-  InvalidQuorum(Int)
+  InvalidReplicaCount(Int32)
+  InvalidQuorum(Int32)
   EmptyReplicaId
   DuplicateReplica(String)
   DuplicatePath(String)
-  NoQuorum(required~ : Int, available~ : Int)
+  NoQuorum(required~ : Int32, available~ : Int32)
   Closed
-  Replica(index~ : Int, reason~ : String)
+  Replica(index~ : Int32, reason~ : String)
   Store(CoordinatorStoreError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Durable identity and paths for one independent Coordinator replica. Replica
 /// directories must be on independent failure domains in a deployment; the
 /// quorum layer does not pretend that two files on one disk are HA.
+#derive(Debug, Eq)
 pub(all) struct CoordinatorReplicaConfig {
   replica_id : String
   journal_path : String
   checkpoint_path : String?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CoordinatorReplicaConfig::new(
@@ -60,10 +62,11 @@ pub fn CoordinatorReplicaConfig::checkpoint_path(
 
 ///|
 /// A small synchronous view used by operators and readiness checks.
+#derive(Debug, Eq)
 pub(all) struct CoordinatorReplicaStatus {
   replica_id : String
   available : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CoordinatorReplicaStatus::replica_id(
@@ -90,8 +93,8 @@ pub struct CoordinatorHa {
   configs : Array[CoordinatorReplicaConfig]
   stores : Array[CoordinatorStore]
   active : Array[Bool]
-  quorum : Int
-  mut leader : Int
+  quorum : Int32
+  mut leader : Int32
   mut closed : Bool
 }
 
@@ -100,7 +103,7 @@ pub async fn CoordinatorHa::open(
   cluster_id : String,
   coordinator_id : String,
   replicas : ArrayView[CoordinatorReplicaConfig],
-  quorum? : Int,
+  quorum? : Int32,
   maximum_bytes? : Int64,
 ) -> CoordinatorHa raise CoordinatorHaError {
   let configs = replicas.to_owned()
@@ -114,10 +117,10 @@ pub async fn CoordinatorHa::open(
   let ids : Set[String] = Set([])
   let paths : Set[String] = Set([])
   for config in configs {
-    if !ids.add_and_check(config.replica_id) {
+    if !ids.insert_and_check(config.replica_id) {
       raise CoordinatorHaError::DuplicateReplica(config.replica_id)
     }
-    if !paths.add_and_check(config.journal_path) {
+    if !paths.insert_and_check(config.journal_path) {
       raise CoordinatorHaError::DuplicatePath(config.journal_path)
     }
   }
@@ -166,12 +169,12 @@ pub fn CoordinatorHa::coordinator_id(self : CoordinatorHa) -> String {
 }
 
 ///|
-pub fn CoordinatorHa::quorum(self : CoordinatorHa) -> Int {
+pub fn CoordinatorHa::quorum(self : CoordinatorHa) -> Int32 {
   self.quorum
 }
 
 ///|
-pub fn CoordinatorHa::available_replicas(self : CoordinatorHa) -> Int {
+pub fn CoordinatorHa::available_replicas(self : CoordinatorHa) -> Int32 {
   self.active.filter(value => value).length()
 }
 
@@ -181,7 +184,7 @@ pub fn CoordinatorHa::available_replicas(self : CoordinatorHa) -> Int {
 /// a cross-process term/fencing protocol.
 pub fn CoordinatorHa::leader_index(
   self : CoordinatorHa,
-) -> Int raise CoordinatorHaError {
+) -> Int32 raise CoordinatorHaError {
   self.check_open()
   self.ensure_leader()
   self.leader
@@ -287,7 +290,7 @@ async fn CoordinatorHa::rollback_failed_write(
 /// admitted back into the quorum; a replica with divergent state remains down.
 pub async fn CoordinatorHa::recover_replica(
   self : CoordinatorHa,
-  index : Int,
+  index : Int32,
   maximum_bytes? : Int64,
 ) -> Unit raise CoordinatorHaError {
   self.check_open()
@@ -325,7 +328,7 @@ pub async fn CoordinatorHa::recover_replica(
 /// snapshot catch-up.
 pub fn CoordinatorHa::deactivate_replica(
   self : CoordinatorHa,
-  index : Int,
+  index : Int32,
 ) -> Unit raise CoordinatorHaError {
   self.check_open()
   if index < 0 || index >= self.stores.length() {
@@ -393,9 +396,9 @@ pub async fn CoordinatorHa::register_worker(
 ///|
 pub async fn CoordinatorHa::assign(
   self : CoordinatorHa,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  start_offset? : Int64 = 0L,
+  start_offset~ : Int64 = 0L,
 ) -> @control.PartitionAssignment raise CoordinatorHaError {
   self.check_quorum()
   let before = self.stores[self.leader].snapshot()
@@ -490,7 +493,7 @@ pub async fn CoordinatorHa::fence_and_reassign(
 /// is only reported successful once a majority has completed it.
 pub async fn CoordinatorHa::checkpoint(
   self : CoordinatorHa,
-  compact? : Bool = false,
+  compact~ : Bool = false,
 ) -> Unit raise CoordinatorHaError {
   self.check_quorum()
   let before = self.stores[self.leader].snapshot()
@@ -537,3 +540,21 @@ pub fn CoordinatorHa::close(self : CoordinatorHa) -> Unit {
     }
   }
 }
+
+///|
+pub extend CoordinatorHaError with Debug::{to_repr}
+
+///|
+pub extend CoordinatorHaError with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorReplicaConfig with Debug::{to_repr}
+
+///|
+pub extend CoordinatorReplicaConfig with Eq::{not_equal, equal}
+
+///|
+pub extend CoordinatorReplicaStatus with Debug::{to_repr}
+
+///|
+pub extend CoordinatorReplicaStatus with Eq::{not_equal, equal}

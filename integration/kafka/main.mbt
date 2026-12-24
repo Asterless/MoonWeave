@@ -12,7 +12,7 @@ async fn create_topic_partitions(
   group : @async.TaskGroup[Unit],
   brokers : String,
   topic : String,
-  partitions : Int,
+  partitions : Int32,
 ) -> Unit {
   println("Connecting admin for " + topic)
   let admin = @moonkafka.Admin::connect_with_config(
@@ -40,7 +40,7 @@ async fn produce_partitions(
   group : @async.TaskGroup[Unit],
   brokers : String,
   topic : String,
-  partitions : Array[Int],
+  partitions : Array[Int32],
 ) -> Unit {
   let producer = @moonkafka.Producer::connect_with_config(
     group~,
@@ -62,7 +62,7 @@ async fn wait_for_partition_count(
   group : @async.TaskGroup[Unit],
   brokers : String,
   topic : String,
-  expected : Int,
+  expected : Int32,
 ) -> Unit {
   let admin = @moonkafka.Admin::connect_with_config(
     group~,
@@ -83,8 +83,8 @@ async fn wait_for_partition_count(
 
 ///|
 fn same_assignment(
-  left : Array[(String, Int)],
-  right : Array[(String, Int)],
+  left : Array[(String, Int32)],
+  right : Array[(String, Int32)],
 ) -> Bool {
   if left.length() != right.length() {
     return false
@@ -98,7 +98,7 @@ fn same_assignment(
 }
 
 ///|
-fn assignment_text(pairs : Array[(String, Int)]) -> String {
+fn assignment_text(pairs : Array[(String, Int32)]) -> String {
   let mut out = ""
   for pair in pairs {
     if out.length() > 0 {
@@ -177,7 +177,7 @@ async fn run_group_member(
       }
       let records = consumer.poll_partitioned(max_wait_ms=100)
       if !records.is_empty() {
-        let offsets : Map[Int, Int64] = Map([])
+        let offsets : Map[Int32, Int64] = Map([])
         for item in records {
           match consumer.position(item.partition()) {
             Some(offset) => offsets[item.partition()] = offset
@@ -274,7 +274,7 @@ async fn check_group_commits(
 }
 
 ///|
-fn input_event(index : Int) -> @api.Event raise {
+fn input_event(index : Int32) -> @api.Event raise {
   @api.Event::keyed_sum(
     @causal.EventId::new("producer", index.to_int64()),
     "account",

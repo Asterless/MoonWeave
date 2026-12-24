@@ -1,30 +1,34 @@
 ///|
 /// Security event stages form a monotone chain for one user.
+#derive(Debug, Eq, Compare, Hash, ToJson, FromJson)
 pub(all) enum SecurityEventKind {
   LoginSuccess
   GrantAdmin
   BulkExport
-} derive(Debug, Eq, Compare, Hash, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SecurityEvent {
   user_id : String
   kind : SecurityEventKind
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SecurityPayload {
   user_id : String
   kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SecurityError {
   EmptyUser
   InvalidKind(String)
   InvalidTransition(SecurityEventKind)
   Causal(@causal.CausalError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SecurityEvent::new(
@@ -76,9 +80,10 @@ pub fn SecurityEvent::to_json(self : SecurityEvent) -> Json {
 }
 
 ///|
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) struct SecurityAlert {
   user_id : String
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 pub fn SecurityAlert::user_id(self : SecurityAlert) -> String {
@@ -126,11 +131,11 @@ pub fn SecurityState::apply(
       value
     }
   }
-  stages.add(event.kind())
+  stages.insert(event.kind())
   if stages.contains(SecurityEventKind::LoginSuccess) &&
     stages.contains(SecurityEventKind::GrantAdmin) &&
     stages.contains(SecurityEventKind::BulkExport) &&
-    self.alerts.add_and_check(event.user_id()) {
+    self.alerts.insert_and_check(event.user_id()) {
     [SecurityAlert::{ user_id: event.user_id(), }]
   } else {
     []
@@ -146,7 +151,7 @@ pub struct Engine {
 
 ///|
 pub fn Engine::new(
-  maximum_pending? : Int = 10000,
+  maximum_pending~ : Int32 = 10000,
 ) -> Engine raise @causal.CausalError {
   {
     log: @causal.CausalLog::new(maximum_pending~),
@@ -165,12 +170,12 @@ pub fn Engine::copy(self : Engine) -> Engine {
 }
 
 ///|
-pub fn Engine::event_count(self : Engine) -> Int {
+pub fn Engine::event_count(self : Engine) -> Int32 {
   self.log.admitted_count()
 }
 
 ///|
-pub fn Engine::pending_count(self : Engine) -> Int {
+pub fn Engine::pending_count(self : Engine) -> Int32 {
   self.log.pending_count()
 }
 
@@ -200,7 +205,7 @@ pub fn Engine::alerts(self : Engine) -> Array[SecurityAlert] {
 
 ///|
 /// Count retained security alerts without materializing a copy.
-pub fn Engine::alert_count(self : Engine) -> Int {
+pub fn Engine::alert_count(self : Engine) -> Int32 {
   self.state.alerts.length()
 }
 
@@ -278,3 +283,60 @@ pub fn Engine::apply_json_event(
   }
   self.apply(event)
 }
+
+///|
+pub extend SecurityEventKind with Debug::{to_repr}
+
+///|
+pub extend SecurityEventKind with Eq::{not_equal, equal}
+
+///|
+pub extend SecurityEventKind with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend SecurityEventKind with Hash::{hash, hash_combine}
+
+///|
+pub extend SecurityEventKind with ToJson::{to_json}
+
+///|
+pub extend SecurityEventKind with FromJson::{from_json}
+
+///|
+pub extend SecurityEvent with Debug::{to_repr}
+
+///|
+pub extend SecurityEvent with Eq::{not_equal, equal}
+
+///|
+pub extend SecurityPayload with Debug::{to_repr}
+
+///|
+pub extend SecurityPayload with Eq::{not_equal, equal}
+
+///|
+pub extend SecurityPayload with ToJson::{to_json}
+
+///|
+pub extend SecurityPayload with FromJson::{from_json}
+
+///|
+pub extend SecurityError with Debug::{to_repr}
+
+///|
+pub extend SecurityError with Eq::{not_equal, equal}
+
+///|
+pub extend SecurityAlert with Debug::{to_repr}
+
+///|
+pub extend SecurityAlert with Eq::{not_equal, equal}
+
+///|
+pub extend SecurityAlert with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend SecurityAlert with ToJson::{to_json}
+
+///|
+pub extend SecurityAlert with FromJson::{from_json}

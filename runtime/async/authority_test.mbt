@@ -1,7 +1,7 @@
 ///|
 async test "source authority preserves compacted offsets identities and rejects gaps atomically" {
   let root = @fs.tmpdir(prefix="moonweave-source-authority")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let first = source_event("authority", 0L, "k", "B")
   let second = source_event("authority", 1L, "k", "C")
   let source = SourceLog::open(root + "/leader.wal")
@@ -41,7 +41,7 @@ async test "source authority preserves compacted offsets identities and rejects 
 ///|
 async test "job authority restores delivery plans into independent storage" {
   let root = @fs.tmpdir(prefix="moonweave-job-authority")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let spec = @plan.JobSpec::new(
     "authority-job",
     "reachability",
@@ -95,7 +95,7 @@ async test "job authority restores delivery plans into independent storage" {
 ///|
 async test "manifest authority carries ACK retention and certificate without local output files" {
   let root = @fs.tmpdir(prefix="moonweave-manifest-authority")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let leader = JobOutputManifest::open(
     root + "/leader.wal",
     "job",

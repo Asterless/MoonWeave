@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonweave/moonweave/runtime/api"
 
 import {
@@ -20,32 +20,33 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ApiError {
   EmptyJobId
   EmptyOperatorId
-  InvalidOperatorVersion(Int)
+  InvalidOperatorVersion(Int32)
   UnsupportedOperator(String)
-  UnsupportedOperatorVersion(id~ : String, version~ : Int)
+  UnsupportedOperatorVersion(id~ : String, version~ : Int32)
   DuplicateOperator(String)
-  InvalidPartitionCount(Int)
+  InvalidPartitionCount(Int32)
   EmptyWorkerList
   EmptyWorkerId
   DuplicateWorker(String)
   EmptySinkId
-  InvalidRoute(source~ : Int, target~ : Int)
+  InvalidRoute(source~ : Int32, target~ : Int32)
   InvalidArtifact(String)
   ArtifactMismatch(String)
   SubmissionMismatch(String)
   LocalModeUnsupported
   InvalidEvent(String)
   EmptyKey
-  InvalidWindowSize(Int)
+  InvalidWindowSize(Int32)
   InvalidEventTimeWindow(size_ms~ : Int64, allowed_lateness_ms~ : Int64)
   InvalidJoinWindow(before_ms~ : Int64, after_ms~ : Int64)
   InvalidEventTimestamp(Int64)
-  InvalidStateLimit(Int)
+  InvalidStateLimit(Int32)
   InvalidEndpoint(String)
-  InvalidPort(Int)
+  InvalidPort(Int32)
   InvalidWorkerAssignment(String)
   EmptySubmissionId
   InvalidJobPhase(expected~ : JobRunPhase, actual~ : JobRunPhase)
@@ -53,7 +54,7 @@ pub(all) suberror ApiError {
   RequestConflict(String)
   InvalidDriverCommand(String)
   DriverClosed
-  StateLimitExceeded(limit~ : Int, actual~ : Int)
+  StateLimitExceeded(limit~ : Int32, actual~ : Int32)
   TaskFailed(String)
   Source(String)
   Sink(String)
@@ -62,7 +63,10 @@ pub(all) suberror ApiError {
   Closed
   Cluster(String)
   Plan(@plan.PlanError)
-} derive(Eq, @debug.Debug)
+}
+pub fn ApiError::equal(Self, Self) -> Bool
+pub fn ApiError::not_equal(Self, Self) -> Bool
+pub fn ApiError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 pub struct Aggregate[T, S, U] {
@@ -87,30 +91,40 @@ pub fn ClusterConfig::storage_dir(Self) -> String
 pub fn ClusterConfig::with_kafka_runtime(Self, KafkaRuntimeConfig) -> Self
 pub fn ClusterConfig::with_storage_budget(Self, Int64) -> Self raise ApiError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ClusterRunSummary {
   plan_digest : String
-  completed_partitions : Int
-  failed_partitions : Int
-  sent_batches : Int
+  completed_partitions : Int32
+  failed_partitions : Int32
+  sent_batches : Int32
   outputs : Array[Output]
   failures : Array[String]
-} derive(Eq, @debug.Debug)
-pub fn ClusterRunSummary::completed_partitions(Self) -> Int
-pub fn ClusterRunSummary::failed_partitions(Self) -> Int
+}
+pub fn ClusterRunSummary::completed_partitions(Self) -> Int32
+pub fn ClusterRunSummary::equal(Self, Self) -> Bool
+pub fn ClusterRunSummary::failed_partitions(Self) -> Int32
 pub fn ClusterRunSummary::failures(Self) -> ArrayView[String]
+pub fn ClusterRunSummary::not_equal(Self, Self) -> Bool
 pub fn ClusterRunSummary::outputs(Self) -> ArrayView[Output]
 pub fn ClusterRunSummary::plan_digest(Self) -> String
-pub fn ClusterRunSummary::sent_batches(Self) -> Int
+pub fn ClusterRunSummary::sent_batches(Self) -> Int32
+pub fn ClusterRunSummary::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ClusterSubmission {
   definition : JobDefinition
   plan_digest : String
   operator : OperatorArtifact
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ClusterSubmission::compile(Self, registry? : OperatorRegistry) -> CompiledJob raise ApiError
 pub fn ClusterSubmission::definition(Self) -> JobDefinition
+pub fn ClusterSubmission::equal(Self, Self) -> Bool
+pub fn ClusterSubmission::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn ClusterSubmission::not_equal(Self, Self) -> Bool
 pub fn ClusterSubmission::operator(Self) -> OperatorArtifact
 pub fn ClusterSubmission::plan_digest(Self) -> String
+pub fn ClusterSubmission::to_json(Self) -> @json.Json
+pub fn ClusterSubmission::to_repr(Self) -> @debug.Repr
 
 pub struct CompiledJob {
   definition : JobDefinition
@@ -119,7 +133,7 @@ pub struct CompiledJob {
   plan_digest : String
   graph_stages : Array[(String, CompiledJob)]
 }
-pub async fn CompiledJob::capture_worker_migration(Self, WorkerNodeConfig, String, String, Int, String) -> Unit raise ApiError
+pub async fn CompiledJob::capture_worker_migration(Self, WorkerNodeConfig, String, String, Int32, String) -> Unit raise ApiError
 pub fn CompiledJob::connector_contract(Self) -> ConnectorContract
 pub fn CompiledJob::definition(Self) -> JobDefinition
 pub fn CompiledJob::delivery_guarantee(Self) -> DeliveryGuarantee
@@ -128,8 +142,8 @@ pub fn CompiledJob::is_graph(Self) -> Bool
 pub fn CompiledJob::job_id(Self) -> String
 pub fn CompiledJob::operator(Self) -> OperatorRef
 pub fn CompiledJob::operator_descriptor(Self) -> OperatorDescriptor
-pub fn CompiledJob::partition_count(Self) -> Int
-pub fn CompiledJob::partition_for_key(Self, String) -> Int
+pub fn CompiledJob::partition_count(Self) -> Int32
+pub fn CompiledJob::partition_for_key(Self, String) -> Int32
 pub fn CompiledJob::partitioning(Self) -> Partitioning
 pub fn CompiledJob::plan_digest(Self) -> String
 pub async fn CompiledJob::recover_worker_migration(Self, WorkerNodeConfig, @moonweave/moonweave/runtime/async.CoordinatorStore, @moonweave/moonweave/runtime/async.JobStore, String, reconcile_path? : String) -> Unit raise ApiError
@@ -146,14 +160,20 @@ pub fn CompiledJob::state_schema(Self) -> String
 pub fn CompiledJob::submission(Self) -> ClusterSubmission
 pub fn CompiledJob::submission_with_id(Self, String) -> JobSubmission raise ApiError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ConnectorContract {
   source_recovery : RecoveryCapability
   sink_delivery : DeliveryGuarantee
   idempotent_sink_required : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn ConnectorContract::equal(Self, Self) -> Bool
+pub fn ConnectorContract::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ConnectorContract::idempotent_sink_required(Self) -> Bool
+pub fn ConnectorContract::not_equal(Self, Self) -> Bool
 pub fn ConnectorContract::sink_delivery(Self) -> DeliveryGuarantee
 pub fn ConnectorContract::source_recovery(Self) -> RecoveryCapability
+pub fn ConnectorContract::to_json(Self) -> @json.Json
+pub fn ConnectorContract::to_repr(Self) -> @debug.Repr
 
 pub struct CoordinatorListener {
   config : CoordinatorNodeConfig
@@ -201,29 +221,33 @@ pub fn CoordinatorNodeConfig::with_network_ha(Self, @moonweave/moonweave/runtime
 pub fn CoordinatorNodeConfig::with_storage_budget(Self, Int64) -> Self raise ApiError
 pub fn CoordinatorNodeConfig::workers(Self) -> ArrayView[WorkerSlot]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CoordinatorNodeSummary {
   endpoint : NodeEndpoint
   plan_digest : String
-  worker_count : Int
-  completed_partitions : Int
-  failed_partitions : Int
-  sent_batches : Int
+  worker_count : Int32
+  completed_partitions : Int32
+  failed_partitions : Int32
+  sent_batches : Int32
   failures : Array[String]
-} derive(Eq, @debug.Debug)
-pub fn CoordinatorNodeSummary::completed_partitions(Self) -> Int
+}
+pub fn CoordinatorNodeSummary::completed_partitions(Self) -> Int32
 pub fn CoordinatorNodeSummary::endpoint(Self) -> NodeEndpoint
-pub fn CoordinatorNodeSummary::failed_partitions(Self) -> Int
+pub fn CoordinatorNodeSummary::equal(Self, Self) -> Bool
+pub fn CoordinatorNodeSummary::failed_partitions(Self) -> Int32
 pub fn CoordinatorNodeSummary::failures(Self) -> ArrayView[String]
+pub fn CoordinatorNodeSummary::not_equal(Self, Self) -> Bool
 pub fn CoordinatorNodeSummary::plan_digest(Self) -> String
-pub fn CoordinatorNodeSummary::sent_batches(Self) -> Int
-pub fn CoordinatorNodeSummary::worker_count(Self) -> Int
+pub fn CoordinatorNodeSummary::sent_batches(Self) -> Int32
+pub fn CoordinatorNodeSummary::to_repr(Self) -> @debug.Repr
+pub fn CoordinatorNodeSummary::worker_count(Self) -> Int32
 
 pub struct CoordinatorService {
   data_listener : CoordinatorListener
   control_listener : DriverControlListener
   catalog : @moonweave/moonweave/runtime/async.Wal
   registry : OperatorRegistry
-  maximum_events : Int
+  maximum_events : Int32
   entries : Array[JobSubmission]
   jobs : Map[String, String]
   children : Map[String, DriverCoordinator]
@@ -240,21 +264,38 @@ pub struct CoordinatorService {
   mut closed : Bool
   mut shutting_down : Bool
 }
-pub async fn CoordinatorService::bind(CoordinatorNodeConfig, DriverControlConfig, registry? : OperatorRegistry, maximum_events? : Int) -> Self raise ApiError
+pub async fn CoordinatorService::bind(CoordinatorNodeConfig, DriverControlConfig, registry? : OperatorRegistry, maximum_events? : Int32) -> Self raise ApiError
 pub fn CoordinatorService::close(Self) -> Unit
 pub fn CoordinatorService::control_endpoint(Self) -> NodeEndpoint raise ApiError
 pub fn CoordinatorService::data_endpoint(Self) -> NodeEndpoint raise ApiError
-pub fn CoordinatorService::job_count(Self) -> Int
+pub fn CoordinatorService::job_count(Self) -> Int32
 pub async fn CoordinatorService::run(Self) -> Unit raise ApiError
 pub async fn CoordinatorService::shutdown_gracefully(Self) -> Unit raise ApiError
 pub fn CoordinatorService::statuses(Self) -> Array[JobRunStatus] raise ApiError
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum DeliveryGuarantee {
   AtLeastOnce
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn DeliveryGuarantee::at_least_once() -> Self
+pub fn DeliveryGuarantee::compare(Self, Self) -> Int32
+pub fn DeliveryGuarantee::equal(Self, Self) -> Bool
+pub fn DeliveryGuarantee::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn DeliveryGuarantee::ge(Self, Self) -> Bool
+pub fn DeliveryGuarantee::gt(Self, Self) -> Bool
+pub fn DeliveryGuarantee::le(Self, Self) -> Bool
+pub fn DeliveryGuarantee::lt(Self, Self) -> Bool
+pub fn DeliveryGuarantee::not_equal(Self, Self) -> Bool
+pub fn DeliveryGuarantee::to_json(Self) -> @json.Json
+pub fn DeliveryGuarantee::to_repr(Self) -> @debug.Repr
 
-type DriverAuthoritySnapshot derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type DriverAuthoritySnapshot
+pub fn DriverAuthoritySnapshot::equal(Self, Self) -> Bool
+pub fn DriverAuthoritySnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn DriverAuthoritySnapshot::not_equal(Self, Self) -> Bool
+pub fn DriverAuthoritySnapshot::to_json(Self) -> @json.Json
+pub fn DriverAuthoritySnapshot::to_repr(Self) -> @debug.Repr
 
 pub struct DriverClient {
   config : DriverConfig
@@ -266,10 +307,10 @@ pub struct DriverClient {
   operation_lock : @moonbitlang/async.Mutex
   mut submitted : JobSubmission?
   mut pending_update : JobSubmission?
-  mut endpoint_index : Int
+  mut endpoint_index : Int32
   mut connected : Bool
 }
-pub async fn DriverClient::await_completion(Self, poll_interval_ms? : Int, timeout_ms? : Int) -> JobRunStatus raise ApiError
+pub async fn DriverClient::await_completion(Self, poll_interval_ms? : Int32, timeout_ms? : Int32) -> JobRunStatus raise ApiError
 pub async fn DriverClient::cancel(Self) -> JobRunStatus raise ApiError
 pub fn DriverClient::close(Self) -> Unit
 pub async fn DriverClient::command(Self, JobCommand) -> JobRunStatus raise ApiError
@@ -277,12 +318,13 @@ pub async fn DriverClient::connect(DriverConfig, registry? : OperatorRegistry) -
 pub async fn DriverClient::drain(Self) -> JobRunStatus raise ApiError
 pub async fn DriverClient::input(Self, ArrayView[Event]) -> JobRunStatus raise ApiError
 pub async fn DriverClient::pause(Self) -> JobRunStatus raise ApiError
-pub async fn DriverClient::rescale(Self, ArrayView[String], parallelism? : Int) -> JobRunStatus raise ApiError
+pub async fn DriverClient::rescale(Self, ArrayView[String], parallelism? : Int32) -> JobRunStatus raise ApiError
 pub async fn DriverClient::resume(Self) -> JobRunStatus raise ApiError
 pub async fn DriverClient::status(Self) -> JobRunStatus raise ApiError
 pub async fn DriverClient::submit(Self, JobSubmission) -> JobRunStatus raise ApiError
 pub async fn DriverClient::update(Self, JobSubmission) -> JobRunStatus raise ApiError
 
+#derive(Eq)
 pub(all) struct DriverConfig {
   cluster_id : String
   coordinator_id : String
@@ -291,46 +333,51 @@ pub(all) struct DriverConfig {
   coordinator_endpoints : Array[NodeEndpoint]
   incarnation : String
   auth_token : String?
-} derive(Eq)
+}
 pub fn DriverConfig::auth_token(Self) -> String?
 pub fn DriverConfig::cluster_id(Self) -> String
 pub fn DriverConfig::coordinator_endpoints(Self) -> ArrayView[NodeEndpoint]
 pub fn DriverConfig::coordinator_id(Self) -> String
 pub fn DriverConfig::driver_id(Self) -> String
 pub fn DriverConfig::endpoint(Self) -> NodeEndpoint
+pub fn DriverConfig::equal(Self, Self) -> Bool
 pub fn DriverConfig::incarnation(Self) -> String
 pub fn DriverConfig::new(String, String, String, NodeEndpoint) -> Self raise ApiError
+pub fn DriverConfig::not_equal(Self, Self) -> Bool
 pub fn DriverConfig::with_auth_token(Self, String) -> Self raise ApiError
 pub fn DriverConfig::with_coordinator_endpoints(Self, ArrayView[NodeEndpoint]) -> Self raise ApiError
 pub fn DriverConfig::with_incarnation(Self, String) -> Self raise ApiError
 
+#derive(Eq)
 pub(all) struct DriverControlConfig {
   cluster_id : String
   coordinator_id : String
   bind : NodeEndpoint
   advertised : NodeEndpoint?
   auth_token : String?
-} derive(Eq)
+}
 pub fn DriverControlConfig::advertised_endpoint(Self) -> NodeEndpoint?
 pub fn DriverControlConfig::auth_token(Self) -> String?
 pub fn DriverControlConfig::bind(Self) -> NodeEndpoint
 pub fn DriverControlConfig::cluster_id(Self) -> String
 pub fn DriverControlConfig::coordinator_id(Self) -> String
+pub fn DriverControlConfig::equal(Self, Self) -> Bool
 pub fn DriverControlConfig::new(String, String, NodeEndpoint) -> Self raise ApiError
+pub fn DriverControlConfig::not_equal(Self, Self) -> Bool
 pub fn DriverControlConfig::with_advertised_endpoint(Self, NodeEndpoint) -> Self
 pub fn DriverControlConfig::with_auth_token(Self, String) -> Self raise ApiError
 
 pub struct DriverControlListener {
   config : DriverControlConfig
   server : @socket.TcpServer
-  mut active_requests : Int
+  mut active_requests : Int32
 }
 pub async fn DriverControlListener::bind(DriverControlConfig) -> Self raise ApiError
 pub fn DriverControlListener::close(Self) -> Unit
 pub fn DriverControlListener::endpoint(Self) -> NodeEndpoint raise ApiError
-pub async fn DriverControlListener::run(Self, async (JobCommand) -> Result[JobRunStatus, String], max_connections? : Int) -> Unit
+pub async fn DriverControlListener::run(Self, async (JobCommand) -> Result[JobRunStatus, String], max_connections? : Int32) -> Unit
 pub async fn DriverControlListener::run_once(Self, async (JobCommand) -> Result[JobRunStatus, String]) -> Unit
-pub async fn DriverControlListener::run_store(Self, DriverStore, max_connections? : Int) -> Unit
+pub async fn DriverControlListener::run_store(Self, DriverStore, max_connections? : Int32) -> Unit
 
 pub struct DriverCoordinator {
   data_listener : CoordinatorListener
@@ -353,14 +400,24 @@ pub fn DriverCoordinator::data_endpoint(Self) -> NodeEndpoint raise ApiError
 pub async fn DriverCoordinator::run(Self, keep_terminal? : Bool) -> DriverCoordinatorSummary raise ApiError
 pub async fn DriverCoordinator::shutdown_gracefully(Self) -> Unit raise ApiError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct DriverCoordinatorSummary {
   status : JobRunStatus
   execution : CoordinatorNodeSummary?
-} derive(Eq, @debug.Debug)
+}
+pub fn DriverCoordinatorSummary::equal(Self, Self) -> Bool
 pub fn DriverCoordinatorSummary::execution(Self) -> CoordinatorNodeSummary?
+pub fn DriverCoordinatorSummary::not_equal(Self, Self) -> Bool
 pub fn DriverCoordinatorSummary::status(Self) -> JobRunStatus
+pub fn DriverCoordinatorSummary::to_repr(Self) -> @debug.Repr
 
-type DriverJournalEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type DriverJournalEntry
+pub fn DriverJournalEntry::equal(Self, Self) -> Bool
+pub fn DriverJournalEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn DriverJournalEntry::not_equal(Self, Self) -> Bool
+pub fn DriverJournalEntry::to_json(Self) -> @json.Json
+pub fn DriverJournalEntry::to_repr(Self) -> @debug.Repr
 
 pub struct DriverStore {
   path : String
@@ -374,13 +431,13 @@ pub struct DriverStore {
   mut paused : Bool
   mut rescale_workers : Array[String]?
   mut rescale_resume : Bool
-  mut parallelism : Int
-  mut rescale_parallelism : Int?
+  mut parallelism : Int32
+  mut rescale_parallelism : Int32?
   mut graph_update : JobSubmission?
   inputs : Array[Event]
   mut event_index : Map[@causal.EventId, Event]
   mut retired : Array[@causal.EventRange]
-  maximum_events : Int
+  maximum_events : Int32
   write_lock : @moonbitlang/async.Mutex
 }
 pub fn DriverStore::accepted_events(Self) -> Int64
@@ -392,7 +449,7 @@ pub async fn DriverStore::handle(Self, JobCommand) -> Result[JobRunStatus, Strin
 pub async fn DriverStore::input(Self, ArrayView[Event]) -> JobRunStatus raise ApiError
 pub fn DriverStore::inputs(Self) -> Array[Event] raise ApiError
 pub fn DriverStore::is_paused(Self) -> Bool
-pub async fn DriverStore::open(String, registry? : OperatorRegistry, maximum_bytes? : Int64, maximum_events? : Int) -> Self raise ApiError
+pub async fn DriverStore::open(String, registry? : OperatorRegistry, maximum_bytes? : Int64, maximum_events? : Int32) -> Self raise ApiError
 pub fn DriverStore::path(Self) -> String
 pub async fn DriverStore::pause(Self) -> JobRunStatus raise ApiError
 pub fn DriverStore::phase(Self) -> JobRunPhase
@@ -403,34 +460,46 @@ pub fn DriverStore::submission(Self) -> JobSubmission? raise ApiError
 pub async fn DriverStore::submit(Self, JobSubmission) -> JobRunStatus raise ApiError
 pub async fn DriverStore::update(Self, JobSubmission) -> JobRunStatus raise ApiError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct Event {
   record : @protocol.EventRecord
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn Event::equal(Self, Self) -> Bool
 pub fn Event::event_time(Self) -> Int64?
+pub fn Event::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Event::id(Self) -> @causal.EventId
 pub fn Event::input_id(Self) -> String
 pub fn Event::key(Self) -> String
 pub fn Event::keyed_sum(@causal.EventId, String, Int64) -> Self raise ApiError
-pub fn Event::new(@causal.EventId, ArrayView[@causal.EventId], String, Json) -> Self raise ApiError
+pub fn Event::new(@causal.EventId, ArrayView[@causal.EventId], String, @json.Json) -> Self raise ApiError
+pub fn Event::not_equal(Self, Self) -> Bool
 pub fn Event::parents(Self) -> ArrayView[@causal.EventId]
-pub fn Event::payload(Self) -> Json
+pub fn Event::payload(Self) -> @json.Json
+pub fn Event::to_json(Self) -> @json.Json
+pub fn Event::to_repr(Self) -> @debug.Repr
 pub fn Event::with_event_time(Self, Int64, input_id? : String) -> Self raise ApiError
 
 pub struct EventTimeAggregateResult[U] {
   output : Stream[U]
-  late_events : Int
+  late_events : Int32
   final_watermark : Int64
 }
 pub fn[U] EventTimeAggregateResult::final_watermark(Self[U]) -> Int64
-pub fn[U] EventTimeAggregateResult::late_events(Self[U]) -> Int
+pub fn[U] EventTimeAggregateResult::late_events(Self[U]) -> Int32
 pub fn[U] EventTimeAggregateResult::output(Self[U]) -> Stream[U]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EventTimeWindow {
   size_ms : Int64
   allowed_lateness_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn EventTimeWindow::allowed_lateness_ms(Self) -> Int64
+pub fn EventTimeWindow::equal(Self, Self) -> Bool
+pub fn EventTimeWindow::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn EventTimeWindow::not_equal(Self, Self) -> Bool
 pub fn EventTimeWindow::size_ms(Self) -> Int64
+pub fn EventTimeWindow::to_json(Self) -> @json.Json
+pub fn EventTimeWindow::to_repr(Self) -> @debug.Repr
 pub fn EventTimeWindow::tumbling(Int64, Int64) -> Self raise ApiError
 
 pub struct EventTimeWindowedKeyedStream[T] {
@@ -441,20 +510,38 @@ pub struct EventTimeWindowedKeyedStream[T] {
 pub fn[T, S, U] EventTimeWindowedKeyedStream::aggregate(Self[T], Aggregate[T, S, U]) -> Stream[U] raise ApiError
 pub fn[T, S, U] EventTimeWindowedKeyedStream::aggregate_with_metrics(Self[T], Aggregate[T, S, U]) -> EventTimeAggregateResult[U] raise ApiError
 
-type ExecutionAuthoritySnapshot derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ExecutionAuthoritySnapshot
+pub fn ExecutionAuthoritySnapshot::equal(Self, Self) -> Bool
+pub fn ExecutionAuthoritySnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn ExecutionAuthoritySnapshot::not_equal(Self, Self) -> Bool
+pub fn ExecutionAuthoritySnapshot::to_json(Self) -> @json.Json
+pub fn ExecutionAuthoritySnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GraphDefinition {
   stages : Array[GraphStage]
   edges : Array[GraphEdge]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn GraphDefinition::equal(Self, Self) -> Bool
+pub fn GraphDefinition::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn GraphDefinition::new(ArrayView[GraphStage], ArrayView[GraphEdge]) -> Self
+pub fn GraphDefinition::not_equal(Self, Self) -> Bool
+pub fn GraphDefinition::to_json(Self) -> @json.Json
+pub fn GraphDefinition::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GraphEdge {
   from : String
   to : String
   input_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn GraphEdge::equal(Self, Self) -> Bool
+pub fn GraphEdge::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn GraphEdge::new(String, String, input_id? : String) -> Self
+pub fn GraphEdge::not_equal(Self, Self) -> Bool
+pub fn GraphEdge::to_json(Self) -> @json.Json
+pub fn GraphEdge::to_repr(Self) -> @debug.Repr
 
 type GraphExecution
 
@@ -462,29 +549,54 @@ type GraphOutputSink
 
 type GraphOutputTarget
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GraphStage {
   id : String
   definition : JobDefinition
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn GraphStage::equal(Self, Self) -> Bool
+pub fn GraphStage::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn GraphStage::new(String, JobDefinition) -> Self raise ApiError
+pub fn GraphStage::not_equal(Self, Self) -> Bool
+pub fn GraphStage::to_json(Self) -> @json.Json
+pub fn GraphStage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum GraphTransform {
-  SetField(String, Json)
+  SetField(String, @json.Json)
   Multiply(String, Int64)
-  KeepEqual(String, Json)
+  KeepEqual(String, @json.Json)
   KeyBy(String)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn GraphTransform::equal(Self, Self) -> Bool
+pub fn GraphTransform::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn GraphTransform::not_equal(Self, Self) -> Bool
+pub fn GraphTransform::to_json(Self) -> @json.Json
+pub fn GraphTransform::to_repr(Self) -> @debug.Repr
 
-type GraphValue derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type GraphValue
+pub fn GraphValue::equal(Self, Self) -> Bool
+pub fn GraphValue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn GraphValue::not_equal(Self, Self) -> Bool
+pub fn GraphValue::to_json(Self) -> @json.Json
+pub fn GraphValue::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct IntervalJoinWindow {
   before_ms : Int64
   after_ms : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn IntervalJoinWindow::after_ms(Self) -> Int64
 pub fn IntervalJoinWindow::before_ms(Self) -> Int64
+pub fn IntervalJoinWindow::equal(Self, Self) -> Bool
+pub fn IntervalJoinWindow::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn IntervalJoinWindow::new(Int64, Int64) -> Self raise ApiError
+pub fn IntervalJoinWindow::not_equal(Self, Self) -> Bool
+pub fn IntervalJoinWindow::to_json(Self) -> @json.Json
+pub fn IntervalJoinWindow::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum JobCommand {
   Submit(JobSubmission)
   Input(Array[Event])
@@ -495,66 +607,78 @@ pub(all) enum JobCommand {
   Update(JobSubmission)
   Drain
   Cancel
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn JobCommand::cancel() -> Self
 pub fn JobCommand::drain() -> Self
+pub fn JobCommand::equal(Self, Self) -> Bool
+pub fn JobCommand::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobCommand::input(ArrayView[Event]) -> Self
+pub fn JobCommand::not_equal(Self, Self) -> Bool
 pub fn JobCommand::pause() -> Self
-pub fn JobCommand::rescale(ArrayView[String], parallelism? : Int) -> Self
+pub fn JobCommand::rescale(ArrayView[String], parallelism? : Int32) -> Self
 pub fn JobCommand::resume() -> Self
 pub fn JobCommand::status() -> Self
 pub fn JobCommand::submit(JobSubmission) -> Self
+pub fn JobCommand::to_json(Self) -> @json.Json
+pub fn JobCommand::to_repr(Self) -> @debug.Repr
 pub fn JobCommand::update(JobSubmission) -> Self
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct JobDefinition {
   job_id : String
   operator : OperatorRef
-  partition_count : Int
-  parallelism : Int?
+  partition_count : Int32
+  parallelism : Int32?
   workers : Array[String]
   routes : Array[@plan.ExchangeRoute]
   source : SourceSpec
   partitioning : Partitioning
   sink : SinkSpec
   artifact : OperatorArtifact?
-  max_state_events : Int?
+  max_state_events : Int32?
   event_time_config : @task.TaskEventTimeConfig?
   watermark_idle_timeout_ms : Int64?
   graph : GraphDefinition?
   graph_input : @task.TaskGraphConfig?
   transform : Array[GraphTransform]?
   graph_watermarks : Array[String]?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn JobDefinition::artifact(Self) -> OperatorArtifact?
 pub fn JobDefinition::compile(Self, registry? : OperatorRegistry) -> CompiledJob raise ApiError
 pub fn JobDefinition::dataflow(String, GraphDefinition) -> Self raise ApiError
+pub fn JobDefinition::equal(Self, Self) -> Bool
 pub fn JobDefinition::event_time_config(Self) -> @task.TaskEventTimeConfig?
+pub fn JobDefinition::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobDefinition::job_id(Self) -> String
-pub fn JobDefinition::max_state_events(Self) -> Int?
+pub fn JobDefinition::max_state_events(Self) -> Int32?
 pub fn JobDefinition::new(String, OperatorRef) -> Self raise ApiError
+pub fn JobDefinition::not_equal(Self, Self) -> Bool
 pub fn JobDefinition::operator(Self) -> OperatorRef
-pub fn JobDefinition::parallelism(Self) -> Int
-pub fn JobDefinition::partition_count(Self) -> Int
+pub fn JobDefinition::parallelism(Self) -> Int32
+pub fn JobDefinition::partition_count(Self) -> Int32
 pub fn JobDefinition::partitioning(Self) -> Partitioning
 pub fn JobDefinition::routes(Self) -> ArrayView[@plan.ExchangeRoute]
 pub fn JobDefinition::run_local(Self, registry? : OperatorRegistry) -> LocalRun raise ApiError
 pub async fn JobDefinition::run_local_cluster(Self, ClusterConfig, ArrayView[Event], registry? : OperatorRegistry) -> ClusterRunSummary raise ApiError
 pub fn JobDefinition::sink(Self) -> SinkSpec
 pub fn JobDefinition::source(Self) -> SourceSpec
+pub fn JobDefinition::to_json(Self) -> @json.Json
+pub fn JobDefinition::to_repr(Self) -> @debug.Repr
 pub fn JobDefinition::transform(String, ArrayView[GraphTransform]) -> Self raise ApiError
 pub fn JobDefinition::with_artifact(Self, OperatorArtifact) -> Self
 pub fn JobDefinition::with_event_time(Self, @task.TaskEventTimeConfig) -> Self
-pub fn JobDefinition::with_parallelism(Self, Int) -> Self raise ApiError
-pub fn JobDefinition::with_partition_count(Self, Int) -> Self raise ApiError
+pub fn JobDefinition::with_parallelism(Self, Int32) -> Self raise ApiError
+pub fn JobDefinition::with_partition_count(Self, Int32) -> Self raise ApiError
 pub fn JobDefinition::with_partitioning(Self, Partitioning) -> Self
 pub fn JobDefinition::with_routes(Self, ArrayView[@plan.ExchangeRoute]) -> Self
 pub fn JobDefinition::with_sink(Self, SinkSpec) -> Self
 pub fn JobDefinition::with_source(Self, SourceSpec) -> Self
-pub fn JobDefinition::with_state_limit(Self, Int) -> Self raise ApiError
+pub fn JobDefinition::with_state_limit(Self, Int32) -> Self raise ApiError
 pub fn JobDefinition::with_watermark_idle_timeout(Self, Int64) -> Self raise ApiError
 pub fn JobDefinition::with_workers(Self, ArrayView[String]) -> Self raise ApiError
 pub fn JobDefinition::workers(Self) -> ArrayView[String]
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum JobRunPhase {
   Created
   Running
@@ -562,8 +686,19 @@ pub(all) enum JobRunPhase {
   Succeeded
   Failed
   Cancelled
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn JobRunPhase::compare(Self, Self) -> Int32
+pub fn JobRunPhase::equal(Self, Self) -> Bool
+pub fn JobRunPhase::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn JobRunPhase::ge(Self, Self) -> Bool
+pub fn JobRunPhase::gt(Self, Self) -> Bool
+pub fn JobRunPhase::le(Self, Self) -> Bool
+pub fn JobRunPhase::lt(Self, Self) -> Bool
+pub fn JobRunPhase::not_equal(Self, Self) -> Bool
+pub fn JobRunPhase::to_json(Self) -> @json.Json
+pub fn JobRunPhase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobRunStatus {
   submission_id : String
   job_id : String
@@ -573,31 +708,42 @@ pub(all) struct JobRunStatus {
   failure : String?
   idempotent_sink_required : Bool
   paused : Bool
-  parallelism : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  parallelism : Int32
+}
 pub fn JobRunStatus::accepted_events(Self) -> Int64
 pub fn JobRunStatus::delivery_guarantee(Self) -> DeliveryGuarantee
+pub fn JobRunStatus::equal(Self, Self) -> Bool
 pub fn JobRunStatus::failure(Self) -> String?
+pub fn JobRunStatus::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobRunStatus::idempotent_sink_required(Self) -> Bool
 pub fn JobRunStatus::is_paused(Self) -> Bool
 pub fn JobRunStatus::job_id(Self) -> String
-pub fn JobRunStatus::new(String, String, String, JobRunPhase, Int64, String?, idempotent_sink_required? : Bool, paused? : Bool, parallelism? : Int) -> Self
-pub fn JobRunStatus::parallelism(Self) -> Int
+pub fn JobRunStatus::new(String, String, String, JobRunPhase, Int64, String?, idempotent_sink_required? : Bool, paused? : Bool, parallelism? : Int32) -> Self
+pub fn JobRunStatus::not_equal(Self, Self) -> Bool
+pub fn JobRunStatus::parallelism(Self) -> Int32
 pub fn JobRunStatus::phase(Self) -> JobRunPhase
 pub fn JobRunStatus::plan_digest(Self) -> String
 pub fn JobRunStatus::recovery_capability(Self) -> RecoveryCapability
 pub fn JobRunStatus::submission_id(Self) -> String
+pub fn JobRunStatus::to_json(Self) -> @json.Json
+pub fn JobRunStatus::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobSubmission {
   submission_id : String
   job : ClusterSubmission
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn JobSubmission::compile(Self, registry? : OperatorRegistry) -> CompiledJob raise ApiError
+pub fn JobSubmission::equal(Self, Self) -> Bool
+pub fn JobSubmission::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn JobSubmission::job(Self) -> ClusterSubmission
 pub fn JobSubmission::new(String, ClusterSubmission) -> Self raise ApiError
+pub fn JobSubmission::not_equal(Self, Self) -> Bool
 pub fn JobSubmission::run_local(Self, registry? : OperatorRegistry) -> LocalJobHandle raise ApiError
 pub async fn JobSubmission::run_remote(Self, DriverConfig, registry? : OperatorRegistry) -> RemoteJobHandle raise ApiError
 pub fn JobSubmission::submission_id(Self) -> String
+pub fn JobSubmission::to_json(Self) -> @json.Json
+pub fn JobSubmission::to_repr(Self) -> @debug.Repr
 
 pub struct JsonLinesSource {
   path : String
@@ -615,12 +761,15 @@ pub fn JsonLinesSource::cursor_path(Self) -> String
 pub fn JsonLinesSource::offset(Self) -> Int64
 pub async fn JsonLinesSource::open(String) -> Self raise ApiError
 pub fn JsonLinesSource::path(Self) -> String
-pub async fn JsonLinesSource::poll(Self, maximum_events? : Int) -> Array[Event] raise ApiError
-pub async fn JsonLinesSource::poll_with_offset(Self, maximum_events? : Int) -> (Array[Event], Int64) raise ApiError
+pub async fn JsonLinesSource::poll(Self, maximum_events? : Int32) -> Array[Event] raise ApiError
+pub async fn JsonLinesSource::poll_with_offset(Self, maximum_events? : Int32) -> (Array[Event], Int64) raise ApiError
 pub fn JsonLinesSource::polled_offset(Self) -> Int64
 pub async fn JsonLinesSource::rewind(Self, next_offset? : Int64) -> Unit raise ApiError
 
-type JsonLinesSourceCursor derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type JsonLinesSourceCursor
+pub fn JsonLinesSourceCursor::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn JsonLinesSourceCursor::to_json(Self) -> @json.Json
 
 pub struct KafkaRuntimeConfig {
   source_credential_ref : String?
@@ -634,12 +783,18 @@ pub fn KafkaRuntimeConfig::new() -> Self
 pub fn KafkaRuntimeConfig::with_sink_security(Self, String, @moonkafka.SaslConfig?, @moonkafka.TlsClientOptions?) -> Self raise ApiError
 pub fn KafkaRuntimeConfig::with_source_security(Self, String, @moonkafka.SaslConfig?, @moonkafka.TlsClientOptions?) -> Self raise ApiError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum KafkaSecurityProtocol {
   Plaintext
   Ssl
   SaslPlaintext
   SaslSsl
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn KafkaSecurityProtocol::equal(Self, Self) -> Bool
+pub fn KafkaSecurityProtocol::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn KafkaSecurityProtocol::not_equal(Self, Self) -> Bool
+pub fn KafkaSecurityProtocol::to_json(Self) -> @json.Json
+pub fn KafkaSecurityProtocol::to_repr(Self) -> @debug.Repr
 
 pub struct KafkaSink {
   producer : @moonkafka.Producer
@@ -648,7 +803,7 @@ pub struct KafkaSink {
 }
 pub fn KafkaSink::close(Self) -> Unit
 pub async fn KafkaSink::connect(group~ : @moonbitlang/async.TaskGroup[Unit], KafkaSinkConfig) -> Self raise ApiError
-pub async fn KafkaSink::consume(Self, @moonweave/moonweave/runtime/async.TaskOutputConsumer, maximum_records? : Int) -> Int raise ApiError
+pub async fn KafkaSink::consume(Self, @moonweave/moonweave/runtime/async.TaskOutputConsumer, maximum_records? : Int32) -> Int32 raise ApiError
 pub fn KafkaSink::topic(Self) -> String
 pub async fn KafkaSink::write(Self, @moonweave/moonweave/runtime/async.TaskOutputRecord) -> Unit raise ApiError
 
@@ -667,16 +822,22 @@ pub fn KafkaSinkConfig::tls(Self) -> @moonkafka.TlsClientOptions?
 pub fn KafkaSinkConfig::topic(Self) -> String
 pub fn KafkaSinkConfig::with_security(Self, @moonkafka.SecurityProtocol, sasl? : @moonkafka.SaslConfig?, tls? : @moonkafka.TlsClientOptions?) -> Self
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct KafkaSinkSpec {
   bootstrap_servers : Array[String]
   topic : String
   security_protocol : KafkaSecurityProtocol
   credential_ref : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn KafkaSinkSpec::bootstrap_servers(Self) -> ArrayView[String]
 pub fn KafkaSinkSpec::credential_ref(Self) -> String?
+pub fn KafkaSinkSpec::equal(Self, Self) -> Bool
+pub fn KafkaSinkSpec::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn KafkaSinkSpec::new(Array[String], String) -> Self raise ApiError
+pub fn KafkaSinkSpec::not_equal(Self, Self) -> Bool
 pub fn KafkaSinkSpec::security_protocol(Self) -> KafkaSecurityProtocol
+pub fn KafkaSinkSpec::to_json(Self) -> @json.Json
+pub fn KafkaSinkSpec::to_repr(Self) -> @debug.Repr
 pub fn KafkaSinkSpec::topic(Self) -> String
 pub fn KafkaSinkSpec::with_credential_ref(Self, String) -> Self raise ApiError
 pub fn KafkaSinkSpec::with_security_protocol(Self, KafkaSecurityProtocol) -> Self
@@ -684,90 +845,106 @@ pub fn KafkaSinkSpec::with_security_protocol(Self, KafkaSecurityProtocol) -> Sel
 pub struct KafkaSource {
   consumer : @moonkafka.Consumer
   topic : String
-  partition : Int
+  partition : Int32
   mut committed_offset : Int64
   mut pending_next_offset : Int64?
-  committed_offsets : Map[Int, Int64]
-  mut pending_offsets : Map[Int, Int64]?
-  mut pending_partitions : @set.Set[Int]?
+  committed_offsets : Map[Int32, Int64]
+  mut pending_offsets : Map[Int32, Int64]?
+  mut pending_partitions : @set.Set[Int32]?
   mut closed : Bool
 }
-pub fn KafkaSource::assignment(Self) -> Array[(String, Int)]
+pub fn KafkaSource::assignment(Self) -> Array[(String, Int32)]
 pub fn KafkaSource::close(Self) -> Unit
 pub async fn KafkaSource::commit(Self, Int64) -> Unit raise ApiError
-pub async fn KafkaSource::commit_offsets(Self, Map[Int, Int64]) -> Unit raise ApiError
+pub async fn KafkaSource::commit_offsets(Self, Map[Int32, Int64]) -> Unit raise ApiError
 pub async fn KafkaSource::connect(group~ : @moonbitlang/async.TaskGroup[Unit], KafkaSourceConfig) -> Self raise ApiError
-pub fn KafkaSource::event_from_partitioned_record(Self, Int, @moonkafka.Record) -> Event raise ApiError
+pub fn KafkaSource::event_from_partitioned_record(Self, Int32, @moonkafka.Record) -> Event raise ApiError
 pub fn KafkaSource::event_from_record(Self, @moonkafka.Record) -> Event raise ApiError
 pub fn KafkaSource::membership_error(Self) -> String?
-pub fn KafkaSource::partition(Self) -> Int
-pub async fn KafkaSource::poll(Self, max_wait_ms? : Int) -> KafkaSourceBatch raise ApiError
+pub fn KafkaSource::partition(Self) -> Int32
+pub async fn KafkaSource::poll(Self, max_wait_ms? : Int32) -> KafkaSourceBatch raise ApiError
 pub fn KafkaSource::position(Self) -> Int64?
-pub fn KafkaSource::positions(Self) -> Map[Int, Int64]
+pub fn KafkaSource::positions(Self) -> Map[Int32, Int64]
 pub fn KafkaSource::topic(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) struct KafkaSourceBatch {
   events : Array[Event]
   next_offset : Int64
-  next_offsets : Map[Int, Int64]
-} derive(Eq, @debug.Debug)
+  next_offsets : Map[Int32, Int64]
+}
+pub fn KafkaSourceBatch::equal(Self, Self) -> Bool
 pub fn KafkaSourceBatch::events(Self) -> ArrayView[Event]
 pub fn KafkaSourceBatch::next_offset(Self) -> Int64
-pub fn KafkaSourceBatch::next_offsets(Self) -> Map[Int, Int64]
+pub fn KafkaSourceBatch::next_offsets(Self) -> Map[Int32, Int64]
+pub fn KafkaSourceBatch::not_equal(Self, Self) -> Bool
+pub fn KafkaSourceBatch::to_repr(Self) -> @debug.Repr
 
 pub struct KafkaSourceConfig {
   bootstrap_servers : Array[String]
   topic : String
   group_id : String
-  partition : Int
+  partition : Int32
   start_from : @moonkafka.StartFrom
   security_protocol : @moonkafka.SecurityProtocol
   sasl : @moonkafka.SaslConfig?
   tls : @moonkafka.TlsClientOptions?
-  max_poll_records : Int
+  max_poll_records : Int32
 }
 pub fn KafkaSourceConfig::all_partitions(Self) -> Bool
 pub fn KafkaSourceConfig::bootstrap_servers(Self) -> ArrayView[String]
 pub fn KafkaSourceConfig::group_id(Self) -> String
-pub fn KafkaSourceConfig::new(Array[String], String, String, Int) -> Self raise ApiError
+pub fn KafkaSourceConfig::new(Array[String], String, String, Int32) -> Self raise ApiError
 pub fn KafkaSourceConfig::new_all(Array[String], String, String) -> Self raise ApiError
-pub fn KafkaSourceConfig::partition(Self) -> Int
+pub fn KafkaSourceConfig::partition(Self) -> Int32
 pub fn KafkaSourceConfig::sasl(Self) -> @moonkafka.SaslConfig?
 pub fn KafkaSourceConfig::security_protocol(Self) -> @moonkafka.SecurityProtocol
 pub fn KafkaSourceConfig::tls(Self) -> @moonkafka.TlsClientOptions?
 pub fn KafkaSourceConfig::topic(Self) -> String
-pub fn KafkaSourceConfig::with_max_poll_records(Self, Int) -> Self raise ApiError
+pub fn KafkaSourceConfig::with_max_poll_records(Self, Int32) -> Self raise ApiError
 pub fn KafkaSourceConfig::with_security(Self, @moonkafka.SecurityProtocol, sasl? : @moonkafka.SaslConfig?, tls? : @moonkafka.TlsClientOptions?) -> Self
 pub fn KafkaSourceConfig::with_start_from(Self, @moonkafka.StartFrom) -> Self
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct KafkaSourceSpec {
   bootstrap_servers : Array[String]
   topic : String
   group_id : String
-  partition : Int
+  partition : Int32
   start_from : KafkaStartFrom
   security_protocol : KafkaSecurityProtocol
   credential_ref : String?
-  max_poll_records : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  max_poll_records : Int32
+}
 pub fn KafkaSourceSpec::all_partitions(Self) -> Bool
 pub fn KafkaSourceSpec::bootstrap_servers(Self) -> ArrayView[String]
 pub fn KafkaSourceSpec::credential_ref(Self) -> String?
+pub fn KafkaSourceSpec::equal(Self, Self) -> Bool
+pub fn KafkaSourceSpec::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn KafkaSourceSpec::group_id(Self) -> String
-pub fn KafkaSourceSpec::new(Array[String], String, String, Int) -> Self raise ApiError
+pub fn KafkaSourceSpec::new(Array[String], String, String, Int32) -> Self raise ApiError
 pub fn KafkaSourceSpec::new_all(Array[String], String, String) -> Self raise ApiError
-pub fn KafkaSourceSpec::partition(Self) -> Int
+pub fn KafkaSourceSpec::not_equal(Self, Self) -> Bool
+pub fn KafkaSourceSpec::partition(Self) -> Int32
 pub fn KafkaSourceSpec::security_protocol(Self) -> KafkaSecurityProtocol
+pub fn KafkaSourceSpec::to_json(Self) -> @json.Json
+pub fn KafkaSourceSpec::to_repr(Self) -> @debug.Repr
 pub fn KafkaSourceSpec::topic(Self) -> String
 pub fn KafkaSourceSpec::with_credential_ref(Self, String) -> Self raise ApiError
-pub fn KafkaSourceSpec::with_max_poll_records(Self, Int) -> Self raise ApiError
+pub fn KafkaSourceSpec::with_max_poll_records(Self, Int32) -> Self raise ApiError
 pub fn KafkaSourceSpec::with_security_protocol(Self, KafkaSecurityProtocol) -> Self
 pub fn KafkaSourceSpec::with_start_from(Self, KafkaStartFrom) -> Self
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum KafkaStartFrom {
   Earliest
   Latest
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn KafkaStartFrom::equal(Self, Self) -> Bool
+pub fn KafkaStartFrom::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn KafkaStartFrom::not_equal(Self, Self) -> Bool
+pub fn KafkaStartFrom::to_json(Self) -> @json.Json
+pub fn KafkaStartFrom::to_repr(Self) -> @debug.Repr
 
 pub struct KeyBy[T] {
   selector : (T) -> String
@@ -783,42 +960,50 @@ pub fn[T] KeyedStream::tumbling_event_time(Self[T], Int64, Int64, (T) -> Int64) 
 pub fn[T] KeyedStream::window(Self[T], Window) -> WindowedKeyedStream[T]
 pub fn[T] KeyedStream::window_event_time(Self[T], EventTimeWindow, (T) -> Int64) -> EventTimeWindowedKeyedStream[T]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct KeyedSumEvent {
   event : Event
   value : Int64
-} derive(Eq, @debug.Debug)
+}
+pub fn KeyedSumEvent::equal(Self, Self) -> Bool
 pub fn KeyedSumEvent::id(Self) -> @causal.EventId
 pub fn KeyedSumEvent::key(Self) -> String
 pub fn KeyedSumEvent::new(@causal.EventId, String, Int64) -> Self raise ApiError
 pub fn KeyedSumEvent::new_with_parents(@causal.EventId, ArrayView[@causal.EventId], String, Int64) -> Self raise ApiError
+pub fn KeyedSumEvent::not_equal(Self, Self) -> Bool
+pub fn KeyedSumEvent::to_repr(Self) -> @debug.Repr
 pub fn KeyedSumEvent::value(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub struct KeyedSumJob {
   definition : JobDefinition
-} derive(Eq, @debug.Debug)
-pub async fn KeyedSumJob::capture_worker_migration(Self, WorkerNodeConfig, String, String, Int, String) -> Unit raise ApiError
+}
+pub async fn KeyedSumJob::capture_worker_migration(Self, WorkerNodeConfig, String, String, Int32, String) -> Unit raise ApiError
 pub fn KeyedSumJob::compile(Self) -> KeyedSumPlan raise ApiError
+pub fn KeyedSumJob::equal(Self, Self) -> Bool
 pub async fn KeyedSumJob::install_worker_migration(Self, WorkerNodeConfig, String) -> Unit raise ApiError
 pub fn KeyedSumJob::job_id(Self) -> String
 pub fn KeyedSumJob::new(String) -> Self raise ApiError
+pub fn KeyedSumJob::not_equal(Self, Self) -> Bool
 pub async fn KeyedSumJob::recover_worker_migration(Self, WorkerNodeConfig, @moonweave/moonweave/runtime/async.CoordinatorStore, @moonweave/moonweave/runtime/async.JobStore, String, reconcile_path? : String) -> Unit raise ApiError
 pub async fn KeyedSumJob::run_coordinator_node(Self, CoordinatorNodeConfig, ArrayView[KeyedSumEvent]) -> CoordinatorNodeSummary raise ApiError
 pub fn KeyedSumJob::run_local(Self) -> KeyedSumRun raise ApiError
 pub async fn KeyedSumJob::run_local_cluster(Self, ClusterConfig, ArrayView[KeyedSumEvent]) -> KeyedSumRunSummary raise ApiError
 pub async fn KeyedSumJob::run_worker_node(Self, WorkerNodeConfig) -> WorkerNodeSummary raise ApiError
+pub fn KeyedSumJob::to_repr(Self) -> @debug.Repr
 pub fn KeyedSumJob::with_durable_sink(Self, String) -> Self raise ApiError
-pub fn KeyedSumJob::with_partition_count(Self, Int) -> Self raise ApiError
+pub fn KeyedSumJob::with_partition_count(Self, Int32) -> Self raise ApiError
 pub fn KeyedSumJob::with_workers(Self, ArrayView[String]) -> Self raise ApiError
 pub fn KeyedSumJob::without_sink(Self) -> Self
 
 pub struct KeyedSumPlan {
   compiled : CompiledJob
 }
-pub async fn KeyedSumPlan::capture_worker_migration(Self, WorkerNodeConfig, String, String, Int, String) -> Unit raise ApiError
+pub async fn KeyedSumPlan::capture_worker_migration(Self, WorkerNodeConfig, String, String, Int32, String) -> Unit raise ApiError
 pub async fn KeyedSumPlan::install_worker_migration(Self, WorkerNodeConfig, String) -> Unit raise ApiError
 pub fn KeyedSumPlan::job_id(Self) -> String
-pub fn KeyedSumPlan::partition_count(Self) -> Int
-pub fn KeyedSumPlan::partition_for_key(Self, String) -> Int
+pub fn KeyedSumPlan::partition_count(Self) -> Int32
+pub fn KeyedSumPlan::partition_for_key(Self, String) -> Int32
 pub fn KeyedSumPlan::plan_digest(Self) -> String
 pub async fn KeyedSumPlan::recover_worker_migration(Self, WorkerNodeConfig, @moonweave/moonweave/runtime/async.CoordinatorStore, @moonweave/moonweave/runtime/async.JobStore, String, reconcile_path? : String) -> Unit raise ApiError
 pub async fn KeyedSumPlan::run_coordinator_node(Self, CoordinatorNodeConfig, ArrayView[KeyedSumEvent]) -> CoordinatorNodeSummary raise ApiError
@@ -839,25 +1024,40 @@ pub fn KeyedSumRun::submit(Self, ArrayView[KeyedSumEvent]) -> Array[KeyedSumUpda
 pub fn KeyedSumRun::totals(Self) -> Array[KeyedSumUpdate]
 pub fn KeyedSumRun::updates(Self) -> ArrayView[KeyedSumUpdate]
 
+#derive(Eq, @debug.Debug)
 pub struct KeyedSumRunSummary {
   job_id : String
   summary : ClusterRunSummary
-} derive(Eq, @debug.Debug)
-pub fn KeyedSumRunSummary::completed_partitions(Self) -> Int
-pub fn KeyedSumRunSummary::failed_partitions(Self) -> Int
+}
+pub fn KeyedSumRunSummary::completed_partitions(Self) -> Int32
+pub fn KeyedSumRunSummary::equal(Self, Self) -> Bool
+pub fn KeyedSumRunSummary::failed_partitions(Self) -> Int32
 pub fn KeyedSumRunSummary::failures(Self) -> ArrayView[String]
 pub fn KeyedSumRunSummary::job_id(Self) -> String
+pub fn KeyedSumRunSummary::not_equal(Self, Self) -> Bool
 pub fn KeyedSumRunSummary::plan_digest(Self) -> String
-pub fn KeyedSumRunSummary::sent_batches(Self) -> Int
+pub fn KeyedSumRunSummary::sent_batches(Self) -> Int32
+pub fn KeyedSumRunSummary::to_repr(Self) -> @debug.Repr
 pub fn KeyedSumRunSummary::totals(Self) -> Array[KeyedSumUpdate] raise ApiError
 pub fn KeyedSumRunSummary::updates(Self) -> Array[KeyedSumUpdate] raise ApiError
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct KeyedSumUpdate {
   key : String
   total : Int64
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn KeyedSumUpdate::compare(Self, Self) -> Int32
+pub fn KeyedSumUpdate::equal(Self, Self) -> Bool
+pub fn KeyedSumUpdate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn KeyedSumUpdate::ge(Self, Self) -> Bool
+pub fn KeyedSumUpdate::gt(Self, Self) -> Bool
 pub fn KeyedSumUpdate::key(Self) -> String
+pub fn KeyedSumUpdate::le(Self, Self) -> Bool
+pub fn KeyedSumUpdate::lt(Self, Self) -> Bool
 pub fn KeyedSumUpdate::new(String, Int64) -> Self
+pub fn KeyedSumUpdate::not_equal(Self, Self) -> Bool
+pub fn KeyedSumUpdate::to_json(Self) -> @json.Json
+pub fn KeyedSumUpdate::to_repr(Self) -> @debug.Repr
 pub fn KeyedSumUpdate::total(Self) -> Int64
 
 pub struct LocalJobHandle {
@@ -875,29 +1075,33 @@ pub fn LocalJobHandle::drain(Self) -> Unit raise ApiError
 pub fn LocalJobHandle::status(Self) -> JobRunStatus
 pub fn LocalJobHandle::submit(Self, ArrayView[Event]) -> Array[Output] raise ApiError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LocalProgress {
   job_id : String
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   frontier_digest : String
-  emitted_outputs : Int
+  emitted_outputs : Int32
   phase : LocalRunPhase
-} derive(Eq, @debug.Debug)
-pub fn LocalProgress::emitted_outputs(Self) -> Int
-pub fn LocalProgress::epoch(Self) -> Int
+}
+pub fn LocalProgress::emitted_outputs(Self) -> Int32
+pub fn LocalProgress::epoch(Self) -> Int32
+pub fn LocalProgress::equal(Self, Self) -> Bool
 pub fn LocalProgress::frontier_digest(Self) -> String
 pub fn LocalProgress::job_id(Self) -> String
+pub fn LocalProgress::not_equal(Self, Self) -> Bool
 pub fn LocalProgress::offset(Self) -> Int64
-pub fn LocalProgress::partition(Self) -> Int
+pub fn LocalProgress::partition(Self) -> Int32
 pub fn LocalProgress::phase(Self) -> LocalRunPhase
 pub fn LocalProgress::task_id(Self) -> String
+pub fn LocalProgress::to_repr(Self) -> @debug.Repr
 
 pub struct LocalRun {
   compiled : CompiledJob
   task_set : @task.TaskSet
-  next_offsets : Map[Int, Int64]
+  next_offsets : Map[Int32, Int64]
   mut closed : Bool
 }
 pub fn LocalRun::advance_watermark(Self, Int64) -> Array[Output] raise ApiError
@@ -911,6 +1115,7 @@ pub fn LocalRun::progress(Self) -> LocalProgress
 pub fn LocalRun::progresses(Self) -> Array[LocalProgress]
 pub fn LocalRun::submit(Self, ArrayView[Event]) -> Array[Output] raise ApiError
 
+#derive(Compare, Eq, @debug.Debug)
 pub(all) enum LocalRunPhase {
   Created
   Running
@@ -918,35 +1123,77 @@ pub(all) enum LocalRunPhase {
   Stopped
   Failed
   Mixed
-} derive(Compare, Eq, @debug.Debug)
+}
+pub fn LocalRunPhase::compare(Self, Self) -> Int32
+pub fn LocalRunPhase::equal(Self, Self) -> Bool
+pub fn LocalRunPhase::ge(Self, Self) -> Bool
+pub fn LocalRunPhase::gt(Self, Self) -> Bool
+pub fn LocalRunPhase::le(Self, Self) -> Bool
+pub fn LocalRunPhase::lt(Self, Self) -> Bool
+pub fn LocalRunPhase::not_equal(Self, Self) -> Bool
+pub fn LocalRunPhase::to_repr(Self) -> @debug.Repr
 
-type MigrationAuthoritySnapshot derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type MigrationAuthoritySnapshot
+pub fn MigrationAuthoritySnapshot::equal(Self, Self) -> Bool
+pub fn MigrationAuthoritySnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn MigrationAuthoritySnapshot::not_equal(Self, Self) -> Bool
+pub fn MigrationAuthoritySnapshot::to_json(Self) -> @json.Json
+pub fn MigrationAuthoritySnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NamedSource {
   input_id : String
   source : SourceSpec
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn NamedSource::equal(Self, Self) -> Bool
+pub fn NamedSource::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NamedSource::new(String, SourceSpec) -> Self raise ApiError
+pub fn NamedSource::not_equal(Self, Self) -> Bool
+pub fn NamedSource::to_json(Self) -> @json.Json
+pub fn NamedSource::to_repr(Self) -> @debug.Repr
 
-type NetworkJobSnapshot derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type NetworkJobSnapshot
+pub fn NetworkJobSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn NetworkJobSnapshot::to_json(Self) -> @json.Json
 
-type NetworkServiceSnapshot derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type NetworkServiceSnapshot
+pub fn NetworkServiceSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn NetworkServiceSnapshot::to_json(Self) -> @json.Json
 
-type NetworkStageSnapshot derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type NetworkStageSnapshot
+pub fn NetworkStageSnapshot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn NetworkStageSnapshot::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NodeEndpoint {
   host : String
-  port : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  port : Int32
+}
+pub fn NodeEndpoint::equal(Self, Self) -> Bool
+pub fn NodeEndpoint::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn NodeEndpoint::host(Self) -> String
-pub fn NodeEndpoint::new(String, Int) -> Self raise ApiError
-pub fn NodeEndpoint::port(Self) -> Int
+pub fn NodeEndpoint::new(String, Int32) -> Self raise ApiError
+pub fn NodeEndpoint::not_equal(Self, Self) -> Bool
+pub fn NodeEndpoint::port(Self) -> Int32
+pub fn NodeEndpoint::to_json(Self) -> @json.Json
+pub fn NodeEndpoint::to_repr(Self) -> @debug.Repr
 pub fn NodeEndpoint::to_string(Self) -> String
 
-type NodeMigrationIntent derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type NodeMigrationIntent
+pub fn NodeMigrationIntent::equal(Self, Self) -> Bool
+pub fn NodeMigrationIntent::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn NodeMigrationIntent::not_equal(Self, Self) -> Bool
+pub fn NodeMigrationIntent::to_json(Self) -> @json.Json
+pub fn NodeMigrationIntent::to_repr(Self) -> @debug.Repr
 
 type NodeMigrationLog
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct OperatorArtifact {
   reference : OperatorRef
   code_digest : String
@@ -955,15 +1202,20 @@ pub struct OperatorArtifact {
   state_schema : String
   dependency_digest : String
   signature : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn OperatorArtifact::code_digest(Self) -> String
 pub fn OperatorArtifact::dependency_digest(Self) -> String
+pub fn OperatorArtifact::equal(Self, Self) -> Bool
+pub fn OperatorArtifact::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn OperatorArtifact::new(OperatorRef, String, String, String, String, String, signature? : String) -> Self raise ApiError
+pub fn OperatorArtifact::not_equal(Self, Self) -> Bool
 pub fn OperatorArtifact::reference(Self) -> OperatorRef
 pub fn OperatorArtifact::runtime_abi(Self) -> String
 pub fn OperatorArtifact::signature(Self) -> String?
 pub fn OperatorArtifact::state_schema(Self) -> String
 pub fn OperatorArtifact::target(Self) -> String
+pub fn OperatorArtifact::to_json(Self) -> @json.Json
+pub fn OperatorArtifact::to_repr(Self) -> @debug.Repr
 
 pub struct OperatorDescriptor {
   reference : OperatorRef
@@ -982,7 +1234,7 @@ pub struct OperatorDescriptor {
 pub fn OperatorDescriptor::artifact(Self) -> OperatorArtifact
 pub fn OperatorDescriptor::capability(Self) -> String
 pub fn OperatorDescriptor::code_digest(Self) -> String
-pub fn OperatorDescriptor::custom(OperatorRef, String, String, String, String, (@task.TaskInput) -> Array[Json] raise @task.TaskError, (Json) -> Unit raise @task.TaskError, runtime_abi? : String, dependency_digest? : String, deterministic? : Bool, supports_proof? : Bool) -> Self raise ApiError
+pub fn OperatorDescriptor::custom(OperatorRef, String, String, String, String, (@task.TaskInput) -> Array[@json.Json] raise @task.TaskError, (@json.Json) -> Unit raise @task.TaskError, runtime_abi? : String, dependency_digest? : String, deterministic? : Bool, supports_proof? : Bool) -> Self raise ApiError
 pub fn OperatorDescriptor::dependency_digest(Self) -> String
 pub fn OperatorDescriptor::deterministic(Self) -> Bool
 pub fn OperatorDescriptor::implementation(Self) -> @task.CustomOperator?
@@ -995,16 +1247,22 @@ pub fn OperatorDescriptor::supports_proof(Self) -> Bool
 pub fn OperatorDescriptor::target(Self) -> String
 pub fn OperatorDescriptor::validate_event(Self, Event) -> Unit raise ApiError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct OperatorRef {
   id : String
-  version : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  version : Int32
+}
+pub fn OperatorRef::equal(Self, Self) -> Bool
+pub fn OperatorRef::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn OperatorRef::id(Self) -> String
 pub fn OperatorRef::keyed_sum() -> Self
-pub fn OperatorRef::new(String, Int) -> Self raise ApiError
+pub fn OperatorRef::new(String, Int32) -> Self raise ApiError
+pub fn OperatorRef::not_equal(Self, Self) -> Bool
 pub fn OperatorRef::reachability() -> Self
 pub fn OperatorRef::security_chain() -> Self
-pub fn OperatorRef::version(Self) -> Int
+pub fn OperatorRef::to_json(Self) -> @json.Json
+pub fn OperatorRef::to_repr(Self) -> @debug.Repr
+pub fn OperatorRef::version(Self) -> Int32
 
 pub struct OperatorRegistry {
   descriptors : Map[String, OperatorDescriptor]
@@ -1018,54 +1276,88 @@ pub fn OperatorRegistry::register_custom(Self, @task.CustomOperator) -> Unit rai
 pub fn OperatorRegistry::resolve(Self, OperatorRef) -> OperatorDescriptor raise ApiError
 pub fn OperatorRegistry::resolve_artifact(Self, OperatorArtifact) -> OperatorDescriptor raise ApiError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Output {
   WindowedSum(@task.WindowedSum)
   KeyedSum(@aggregation.KeyedSum)
   Reachable(@reachability.Reachable)
   SecurityAlert(@security.SecurityAlert)
-  Custom(Json)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  Custom(@json.Json)
+}
 pub fn Output::as_keyed_sum(Self) -> @aggregation.KeyedSum?
 pub fn Output::as_reachable(Self) -> @reachability.Reachable?
 pub fn Output::as_security_alert(Self) -> @security.SecurityAlert?
 pub fn Output::as_windowed_sum(Self) -> @task.WindowedSum?
+pub fn Output::compare(Self, Self) -> Int32
+pub fn Output::equal(Self, Self) -> Bool
+pub fn Output::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Output::ge(Self, Self) -> Bool
+pub fn Output::gt(Self, Self) -> Bool
 pub fn Output::keyed_sum(@aggregation.KeyedSum) -> Self
+pub fn Output::le(Self, Self) -> Bool
+pub fn Output::lt(Self, Self) -> Bool
+pub fn Output::not_equal(Self, Self) -> Bool
 pub fn Output::reachable(@reachability.Reachable) -> Self
 pub fn Output::security_alert(@security.SecurityAlert) -> Self
+pub fn Output::to_json(Self) -> @json.Json
+pub fn Output::to_repr(Self) -> @debug.Repr
 pub impl Compare for Output
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Partitioning {
   ByKey
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn Partitioning::by_key() -> Self
+pub fn Partitioning::equal(Self, Self) -> Bool
+pub fn Partitioning::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Partitioning::not_equal(Self, Self) -> Bool
+pub fn Partitioning::to_json(Self) -> @json.Json
+pub fn Partitioning::to_repr(Self) -> @debug.Repr
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum RecoveryCapability {
   Replayable
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn RecoveryCapability::compare(Self, Self) -> Int32
+pub fn RecoveryCapability::equal(Self, Self) -> Bool
+pub fn RecoveryCapability::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RecoveryCapability::ge(Self, Self) -> Bool
+pub fn RecoveryCapability::gt(Self, Self) -> Bool
+pub fn RecoveryCapability::le(Self, Self) -> Bool
+pub fn RecoveryCapability::lt(Self, Self) -> Bool
+pub fn RecoveryCapability::not_equal(Self, Self) -> Bool
 pub fn RecoveryCapability::replayable() -> Self
+pub fn RecoveryCapability::to_json(Self) -> @json.Json
+pub fn RecoveryCapability::to_repr(Self) -> @debug.Repr
 
 pub struct RemoteJobHandle {
   mut submission : JobSubmission
   client : DriverClient
   mut last_status : JobRunStatus
 }
-pub async fn RemoteJobHandle::await_completion(Self, poll_interval_ms? : Int, timeout_ms? : Int) -> JobRunStatus raise ApiError
+pub async fn RemoteJobHandle::await_completion(Self, poll_interval_ms? : Int32, timeout_ms? : Int32) -> JobRunStatus raise ApiError
 pub async fn RemoteJobHandle::cancel(Self) -> JobRunStatus raise ApiError
 pub fn RemoteJobHandle::close(Self) -> Unit
 pub async fn RemoteJobHandle::drain(Self) -> JobRunStatus raise ApiError
 pub async fn RemoteJobHandle::input(Self, ArrayView[Event]) -> JobRunStatus raise ApiError
 pub async fn RemoteJobHandle::pause(Self) -> JobRunStatus raise ApiError
 pub async fn RemoteJobHandle::refresh(Self) -> JobRunStatus raise ApiError
-pub async fn RemoteJobHandle::rescale(Self, ArrayView[String], parallelism? : Int) -> JobRunStatus raise ApiError
+pub async fn RemoteJobHandle::rescale(Self, ArrayView[String], parallelism? : Int32) -> JobRunStatus raise ApiError
 pub async fn RemoteJobHandle::resume(Self) -> JobRunStatus raise ApiError
 pub fn RemoteJobHandle::status(Self) -> JobRunStatus
 pub fn RemoteJobHandle::submission(Self) -> JobSubmission
 pub async fn RemoteJobHandle::update(Self, JobSubmission) -> JobRunStatus raise ApiError
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RescaleRequest {
   workers : Array[String]
-  parallelism : Int?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  parallelism : Int32?
+}
+pub fn RescaleRequest::equal(Self, Self) -> Bool
+pub fn RescaleRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RescaleRequest::not_equal(Self, Self) -> Bool
+pub fn RescaleRequest::to_json(Self) -> @json.Json
+pub fn RescaleRequest::to_repr(Self) -> @debug.Repr
 
 pub struct RunHandle[T] {
   mut status : RunStatus
@@ -1076,12 +1368,23 @@ pub fn[T] RunHandle::close(Self[T]) -> Unit
 pub fn[T] RunHandle::outputs(Self[T]) -> ArrayView[T]
 pub fn[T] RunHandle::status(Self[T]) -> RunStatus
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum RunStatus {
   Created
   Running
   Succeeded
   Closed
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn RunStatus::compare(Self, Self) -> Int32
+pub fn RunStatus::equal(Self, Self) -> Bool
+pub fn RunStatus::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn RunStatus::ge(Self, Self) -> Bool
+pub fn RunStatus::gt(Self, Self) -> Bool
+pub fn RunStatus::le(Self, Self) -> Bool
+pub fn RunStatus::lt(Self, Self) -> Bool
+pub fn RunStatus::not_equal(Self, Self) -> Bool
+pub fn RunStatus::to_json(Self) -> @json.Json
+pub fn RunStatus::to_repr(Self) -> @debug.Repr
 
 pub struct Sink[T] {
   mode : SinkMode
@@ -1090,24 +1393,41 @@ pub struct Sink[T] {
 pub fn[T] Sink::collect() -> Self[T]
 pub fn[T] Sink::discard() -> Self[T]
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SinkMode {
   Collect
   Discard
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SinkMode::compare(Self, Self) -> Int32
+pub fn SinkMode::equal(Self, Self) -> Bool
+pub fn SinkMode::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn SinkMode::ge(Self, Self) -> Bool
+pub fn SinkMode::gt(Self, Self) -> Bool
+pub fn SinkMode::le(Self, Self) -> Bool
+pub fn SinkMode::lt(Self, Self) -> Bool
+pub fn SinkMode::not_equal(Self, Self) -> Bool
+pub fn SinkMode::to_json(Self) -> @json.Json
+pub fn SinkMode::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SinkSpec {
   Discard
   Durable(String)
   JsonLines(String)
   Kafka(KafkaSinkSpec)
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn SinkSpec::delivery_guarantee(Self) -> DeliveryGuarantee
 pub fn SinkSpec::discard() -> Self
 pub fn SinkSpec::durable(String) -> Self raise ApiError
+pub fn SinkSpec::equal(Self, Self) -> Bool
+pub fn SinkSpec::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SinkSpec::json_lines(String) -> Self raise ApiError
 pub fn SinkSpec::kafka(KafkaSinkSpec) -> Self
+pub fn SinkSpec::not_equal(Self, Self) -> Bool
 pub fn SinkSpec::path(Self) -> String?
 pub fn SinkSpec::requires_idempotent_consumer(Self) -> Bool
+pub fn SinkSpec::to_json(Self) -> @json.Json
+pub fn SinkSpec::to_repr(Self) -> @debug.Repr
 
 pub struct Source[T] {
   records : Array[T]
@@ -1126,25 +1446,31 @@ pub struct SourceBackedExecution {
   output_manifest : @moonweave/moonweave/runtime/async.JobOutputManifest?
   kafka_sources : Array[KafkaSource]
   json_lines_sources : Array[JsonLinesSource]
-  mut active_source_pumps : Int
+  mut active_source_pumps : Int32
   mut kafka_stop_requested : Bool
   mut closed : Bool
   mut confirm_authority : (async () -> Unit raise ApiError)?
   mut active_migrations : NodeMigrationLog?
 }
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum SourceSpec {
   Events
   JsonLines(String)
   Kafka(KafkaSourceSpec)
   Inputs(Array[NamedSource])
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn SourceSpec::equal(Self, Self) -> Bool
 pub fn SourceSpec::events() -> Self
+pub fn SourceSpec::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SourceSpec::inputs(ArrayView[NamedSource]) -> Self raise ApiError
 pub fn SourceSpec::json_lines(String) -> Self raise ApiError
 pub fn SourceSpec::kafka(KafkaSourceSpec) -> Self
+pub fn SourceSpec::not_equal(Self, Self) -> Bool
 pub fn SourceSpec::path(Self) -> String?
 pub fn SourceSpec::recovery_capability(Self) -> RecoveryCapability
+pub fn SourceSpec::to_json(Self) -> @json.Json
+pub fn SourceSpec::to_repr(Self) -> @debug.Repr
 
 pub struct Stream[T] {
   records : Array[T]
@@ -1159,12 +1485,23 @@ pub fn[T, U] Stream::map(Self[T], (T) -> U) -> Self[U]
 pub fn[T] Stream::records(Self[T]) -> ArrayView[T]
 pub fn[T] Stream::run(Self[T], Sink[T]) -> RunHandle[T]
 
+#derive(Compare, Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Window {
   Global
-  Count(Int)
-} derive(Compare, Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn Window::count(Int) -> Self raise ApiError
+  Count(Int32)
+}
+pub fn Window::compare(Self, Self) -> Int32
+pub fn Window::count(Int32) -> Self raise ApiError
+pub fn Window::equal(Self, Self) -> Bool
+pub fn Window::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Window::ge(Self, Self) -> Bool
 pub fn Window::global() -> Self
+pub fn Window::gt(Self, Self) -> Bool
+pub fn Window::le(Self, Self) -> Bool
+pub fn Window::lt(Self, Self) -> Bool
+pub fn Window::not_equal(Self, Self) -> Bool
+pub fn Window::to_json(Self) -> @json.Json
+pub fn Window::to_repr(Self) -> @debug.Repr
 
 pub struct WindowedKeyedStream[T] {
   records : Array[(String, T)]
@@ -1172,13 +1509,24 @@ pub struct WindowedKeyedStream[T] {
 }
 pub fn[T, S, U] WindowedKeyedStream::aggregate(Self[T], Aggregate[T, S, U]) -> Stream[U]
 
-type WorkerAllocation derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type WorkerAllocation
+pub fn WorkerAllocation::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn WorkerAllocation::to_json(Self) -> @json.Json
 
 type WorkerMigrationExchange
 
-type WorkerMigrationReport derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type WorkerMigrationReport
+pub fn WorkerMigrationReport::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn WorkerMigrationReport::to_json(Self) -> @json.Json
 
-type WorkerMigrationRequest derive(Eq, ToJson, @json.FromJson)
+#derive(Eq, @json.FromJson, @json.ToJson)
+type WorkerMigrationRequest
+pub fn WorkerMigrationRequest::equal(Self, Self) -> Bool
+pub fn WorkerMigrationRequest::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn WorkerMigrationRequest::not_equal(Self, Self) -> Bool
+pub fn WorkerMigrationRequest::to_json(Self) -> @json.Json
 
 pub struct WorkerNodeConfig {
   cluster_id : String
@@ -1189,8 +1537,8 @@ pub struct WorkerNodeConfig {
   incarnation : String
   storage_dir : String
   storage_budget_bytes : Int64
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   start_offset : Int64
   assignment_known : Bool
   auth_token : String?
@@ -1201,16 +1549,16 @@ pub fn WorkerNodeConfig::cluster_id(Self) -> String
 pub fn WorkerNodeConfig::coordinator(Self) -> NodeEndpoint
 pub fn WorkerNodeConfig::coordinator_endpoints(Self) -> ArrayView[NodeEndpoint]
 pub fn WorkerNodeConfig::coordinator_id(Self) -> String
-pub fn WorkerNodeConfig::epoch(Self) -> Int
+pub fn WorkerNodeConfig::epoch(Self) -> Int32
 pub fn WorkerNodeConfig::incarnation(Self) -> String
-pub fn WorkerNodeConfig::new(String, String, NodeEndpoint, String, String, String, Int) -> Self raise ApiError
+pub fn WorkerNodeConfig::new(String, String, NodeEndpoint, String, String, String, Int32) -> Self raise ApiError
 pub fn WorkerNodeConfig::new_auto(String, String, NodeEndpoint, String, String, String) -> Self raise ApiError
-pub fn WorkerNodeConfig::new_auto_for_partition(String, String, NodeEndpoint, String, String, String, Int) -> Self raise ApiError
-pub fn WorkerNodeConfig::partition(Self) -> Int
+pub fn WorkerNodeConfig::new_auto_for_partition(String, String, NodeEndpoint, String, String, String, Int32) -> Self raise ApiError
+pub fn WorkerNodeConfig::partition(Self) -> Int32
 pub fn WorkerNodeConfig::start_offset(Self) -> Int64
 pub fn WorkerNodeConfig::storage_budget_bytes(Self) -> Int64
 pub fn WorkerNodeConfig::storage_dir(Self) -> String
-pub fn WorkerNodeConfig::with_assignment(Self, Int, Int64) -> Self raise ApiError
+pub fn WorkerNodeConfig::with_assignment(Self, Int32, Int64) -> Self raise ApiError
 pub fn WorkerNodeConfig::with_auth_token(Self, String) -> Self raise ApiError
 pub fn WorkerNodeConfig::with_coordinator_endpoints(Self, ArrayView[NodeEndpoint]) -> Self raise ApiError
 pub fn WorkerNodeConfig::with_kafka_runtime(Self, KafkaRuntimeConfig) -> Self
@@ -1226,7 +1574,7 @@ pub struct WorkerNodeSetConfig {
   incarnation : String
   storage_dir : String
   storage_budget_bytes : Int64
-  partitions : Array[Int]?
+  partitions : Array[Int32]?
   auth_token : String?
   kafka_runtime : KafkaRuntimeConfig?
 }
@@ -1237,60 +1585,74 @@ pub fn WorkerNodeSetConfig::coordinator_endpoints(Self) -> ArrayView[NodeEndpoin
 pub fn WorkerNodeSetConfig::coordinator_id(Self) -> String
 pub fn WorkerNodeSetConfig::incarnation(Self) -> String
 pub fn WorkerNodeSetConfig::new(String, String, NodeEndpoint, String, String, String) -> Self raise ApiError
-pub fn WorkerNodeSetConfig::partitions(Self) -> ArrayView[Int]
+pub fn WorkerNodeSetConfig::partitions(Self) -> ArrayView[Int32]
 pub fn WorkerNodeSetConfig::storage_budget_bytes(Self) -> Int64
 pub fn WorkerNodeSetConfig::storage_dir(Self) -> String
 pub fn WorkerNodeSetConfig::with_auth_token(Self, String) -> Self raise ApiError
 pub fn WorkerNodeSetConfig::with_coordinator_endpoints(Self, ArrayView[NodeEndpoint]) -> Self raise ApiError
 pub fn WorkerNodeSetConfig::with_kafka_runtime(Self, KafkaRuntimeConfig) -> Self
-pub fn WorkerNodeSetConfig::with_partitions(Self, ArrayView[Int]) -> Self raise ApiError
+pub fn WorkerNodeSetConfig::with_partitions(Self, ArrayView[Int32]) -> Self raise ApiError
 pub fn WorkerNodeSetConfig::with_storage_budget(Self, Int64) -> Self raise ApiError
 pub fn WorkerNodeSetConfig::worker_id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) struct WorkerNodeSetSummary {
   worker_id : String
-  completed_tasks : Int
-  failed_tasks : Int
-  replayed_batches : Int
-  live_batches : Int
-} derive(Eq, @debug.Debug)
-pub fn WorkerNodeSetSummary::completed_tasks(Self) -> Int
-pub fn WorkerNodeSetSummary::failed_tasks(Self) -> Int
-pub fn WorkerNodeSetSummary::live_batches(Self) -> Int
-pub fn WorkerNodeSetSummary::replayed_batches(Self) -> Int
+  completed_tasks : Int32
+  failed_tasks : Int32
+  replayed_batches : Int32
+  live_batches : Int32
+}
+pub fn WorkerNodeSetSummary::completed_tasks(Self) -> Int32
+pub fn WorkerNodeSetSummary::equal(Self, Self) -> Bool
+pub fn WorkerNodeSetSummary::failed_tasks(Self) -> Int32
+pub fn WorkerNodeSetSummary::live_batches(Self) -> Int32
+pub fn WorkerNodeSetSummary::not_equal(Self, Self) -> Bool
+pub fn WorkerNodeSetSummary::replayed_batches(Self) -> Int32
+pub fn WorkerNodeSetSummary::to_repr(Self) -> @debug.Repr
 pub fn WorkerNodeSetSummary::worker_id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) struct WorkerNodeSummary {
   worker_id : String
-  partition : Int
-  replayed_batches : Int
-  replayed_deltas : Int
-  live_batches : Int
+  partition : Int32
+  replayed_batches : Int32
+  replayed_deltas : Int32
+  live_batches : Int32
   persisted_offset : Int64
   applied_offset : Int64
-  state_events : Int
-  pending_events : Int
+  state_events : Int32
+  pending_events : Int32
   state_schema : String
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkerNodeSummary::applied_offset(Self) -> Int64
-pub fn WorkerNodeSummary::live_batches(Self) -> Int
-pub fn WorkerNodeSummary::partition(Self) -> Int
-pub fn WorkerNodeSummary::pending_events(Self) -> Int
+pub fn WorkerNodeSummary::equal(Self, Self) -> Bool
+pub fn WorkerNodeSummary::live_batches(Self) -> Int32
+pub fn WorkerNodeSummary::not_equal(Self, Self) -> Bool
+pub fn WorkerNodeSummary::partition(Self) -> Int32
+pub fn WorkerNodeSummary::pending_events(Self) -> Int32
 pub fn WorkerNodeSummary::persisted_offset(Self) -> Int64
-pub fn WorkerNodeSummary::replayed_batches(Self) -> Int
-pub fn WorkerNodeSummary::replayed_deltas(Self) -> Int
-pub fn WorkerNodeSummary::state_events(Self) -> Int
+pub fn WorkerNodeSummary::replayed_batches(Self) -> Int32
+pub fn WorkerNodeSummary::replayed_deltas(Self) -> Int32
+pub fn WorkerNodeSummary::state_events(Self) -> Int32
 pub fn WorkerNodeSummary::state_schema(Self) -> String
+pub fn WorkerNodeSummary::to_repr(Self) -> @debug.Repr
 pub fn WorkerNodeSummary::worker_id(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkerSlot {
   worker_id : String
   incarnation : String
   storage_dir : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn WorkerSlot::equal(Self, Self) -> Bool
+pub fn WorkerSlot::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn WorkerSlot::incarnation(Self) -> String
 pub fn WorkerSlot::new(String, String) -> Self raise ApiError
+pub fn WorkerSlot::not_equal(Self, Self) -> Bool
 pub fn WorkerSlot::storage_dir(Self) -> String?
+pub fn WorkerSlot::to_json(Self) -> @json.Json
+pub fn WorkerSlot::to_repr(Self) -> @debug.Repr
 pub fn WorkerSlot::with_storage_dir(Self, String) -> Self raise ApiError
 pub fn WorkerSlot::worker_id(Self) -> String
 

@@ -64,7 +64,7 @@ pub fn WorkerState::assign(
 ///|
 fn WorkerState::checked_assignment(
   self : WorkerState,
-  epoch : Int,
+  epoch : Int32,
 ) -> Assignment raise ProtocolError {
   match self.assignment {
     None => raise ProtocolError::UnknownAssignment
@@ -84,7 +84,7 @@ fn WorkerState::checked_assignment(
 /// Grant additional event and byte credit to the worker.
 pub fn WorkerState::grant_credit(
   self : WorkerState,
-  epoch : Int,
+  epoch : Int32,
   events : Int64,
   bytes : Int64,
 ) -> Unit raise ProtocolError {
@@ -104,7 +104,7 @@ pub fn WorkerState::grant_credit(
 /// Reserve credit for an outgoing batch. Reservation advances the send offset.
 pub fn WorkerState::reserve_batch(
   self : WorkerState,
-  epoch : Int,
+  epoch : Int32,
   events : Int64,
   bytes : Int64,
 ) -> Unit raise ProtocolError {
@@ -131,7 +131,7 @@ pub fn WorkerState::reserve_batch(
 /// frames do not advance the target's primary source offset.
 pub fn WorkerState::reserve_delta(
   self : WorkerState,
-  epoch : Int,
+  epoch : Int32,
   events : Int64,
   bytes : Int64,
 ) -> Unit raise ProtocolError {
@@ -153,7 +153,7 @@ pub fn WorkerState::reserve_delta(
 /// Accept a persisted ACK. ACK offsets are monotone and cannot exceed sent data.
 pub fn WorkerState::ack_persisted(
   self : WorkerState,
-  epoch : Int,
+  epoch : Int32,
   offset : Int64,
 ) -> Unit raise ProtocolError {
   let assignment = self.checked_assignment(epoch)
@@ -174,7 +174,7 @@ pub fn WorkerState::ack_persisted(
 /// sent on this assignment and rewinds the unconfirmed suffix.
 pub fn WorkerState::resume_from(
   self : WorkerState,
-  epoch : Int,
+  epoch : Int32,
   offset : Int64,
 ) -> Unit raise ProtocolError {
   let assignment = self.checked_assignment(epoch)
@@ -194,7 +194,7 @@ pub fn WorkerState::resume_from(
 /// only reconstructs how far the Coordinator's source log had reserved data.
 pub fn WorkerState::restore_send_cursor(
   self : WorkerState,
-  epoch : Int,
+  epoch : Int32,
   next_offset : Int64,
 ) -> Unit raise ProtocolError {
   let assignment = self.checked_assignment(epoch)

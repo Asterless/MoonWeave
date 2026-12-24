@@ -1,13 +1,15 @@
 ///|
 /// Lifecycle of a worker connection after the transport handshake.
+#derive(Debug, Eq)
 pub(all) enum SessionPhase {
   Disconnected
   Handshaking
   Running
   Draining
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror SessionError {
   WrongPhase(expected~ : SessionPhase, actual~ : SessionPhase)
   ClusterMismatch
@@ -22,7 +24,7 @@ pub(all) suberror SessionError {
   Frame(ProtocolError)
   Payload(MessageError)
   Assignment(ProtocolError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pure protocol session state for one connected worker.
@@ -47,7 +49,7 @@ pub fn WorkerSession::new(
   cluster_id : String,
   worker_id : String,
   incarnation : String,
-  coordinator_id? : String = "coordinator",
+  coordinator_id~ : String = "coordinator",
 ) -> WorkerSession raise SessionError {
   let worker_state = WorkerState::new(worker_id, Incarnation::new(incarnation)) catch {
     error => raise SessionError::Frame(error)
@@ -561,8 +563,8 @@ pub fn CoordinatorSession::state(self : CoordinatorSession) -> WorkerState? {
 /// external Coordinator control snapshot.
 pub fn CoordinatorSession::restore_send_cursor(
   self : CoordinatorSession,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   next_offset : Int64,
 ) -> Unit raise SessionError {
   if self.phase != Running {
@@ -718,8 +720,8 @@ fn CoordinatorSession::checked_state(
 ///|
 fn CoordinatorSession::check_assignment(
   self : CoordinatorSession,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
 ) -> WorkerState raise SessionError {
   let state = self.checked_state()
   guard state.assignment() is Some(assignment) else {
@@ -775,8 +777,8 @@ pub fn CoordinatorSession::credit_bytes(self : CoordinatorSession) -> Int64 {
 /// Return the next source offset that this assignment may send.
 pub fn CoordinatorSession::next_offset(
   self : CoordinatorSession,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
 ) -> Int64 raise SessionError {
   let state = self.check_assignment(partition, epoch)
   guard state.assignment() is Some(assignment) else {
@@ -790,8 +792,8 @@ pub fn CoordinatorSession::next_offset(
 /// Returns the first input offset assigned to the batch.
 pub fn CoordinatorSession::reserve_batch(
   self : CoordinatorSession,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   events : Int64,
   bytes : Int64,
 ) -> Int64 raise SessionError {
@@ -814,8 +816,8 @@ pub fn CoordinatorSession::reserve_batch(
 /// offset cursor.
 pub fn CoordinatorSession::reserve_delta(
   self : CoordinatorSession,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   events : Int64,
   bytes : Int64,
 ) -> Unit raise SessionError {
@@ -1061,17 +1063,19 @@ pub fn CoordinatorSession::accept_frame(
 }
 
 ///|
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum DriverSessionPhase {
   Disconnected
   Running
   Closed
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum DriverInbound {
   Submit(DriverSubmit)
   Command(DriverCommand)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Pure control-plane state for one Driver-to-Coordinator connection. It does
@@ -1365,3 +1369,36 @@ pub fn DriverClientSession::accept_reply(
   self.commit_response(frame)
   reply
 }
+
+///|
+pub extend SessionPhase with Debug::{to_repr}
+
+///|
+pub extend SessionPhase with Eq::{not_equal, equal}
+
+///|
+pub extend SessionError with Debug::{to_repr}
+
+///|
+pub extend SessionError with Eq::{not_equal, equal}
+
+///|
+pub extend DriverSessionPhase with Debug::{to_repr}
+
+///|
+pub extend DriverSessionPhase with Eq::{not_equal, equal}
+
+///|
+pub extend DriverSessionPhase with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend DriverSessionPhase with ToJson::{to_json}
+
+///|
+pub extend DriverSessionPhase with FromJson::{from_json}
+
+///|
+pub extend DriverInbound with Debug::{to_repr}
+
+///|
+pub extend DriverInbound with Eq::{not_equal, equal}

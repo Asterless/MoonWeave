@@ -1,33 +1,35 @@
 ///|
 /// Errors raised by the durable Task output log.
+#derive(Debug, Eq)
 pub(all) suberror OutputLogError {
   EmptyPath
   EmptyTaskId
-  InvalidPartition(Int)
-  InvalidEpoch(Int)
+  InvalidPartition(Int32)
+  InvalidEpoch(Int32)
   InvalidSequence(Int64)
   SequenceGap(expected~ : Int64, actual~ : Int64)
   Malformed
-  UnsupportedVersion(Int)
+  UnsupportedVersion(Int32)
   IdentityConflict(String)
   InvalidRetention(Int64)
   RetentionConflict(String)
   Wal(WalError)
   Io(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// A retention barrier issued by a completed JobOutputManifest. The barrier
 /// carries the full historical count and digest so an output WAL can discard
 /// its physical prefix without changing the Job's durable certificate.
+#derive(Debug, Eq)
 pub struct TaskOutputRetentionBarrier {
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   retain_from : Int64
   output_count : Int64
   output_digest : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TaskOutputRetentionBarrier::task_id(
@@ -39,14 +41,14 @@ pub fn TaskOutputRetentionBarrier::task_id(
 ///|
 pub fn TaskOutputRetentionBarrier::partition(
   self : TaskOutputRetentionBarrier,
-) -> Int {
+) -> Int32 {
   self.partition
 }
 
 ///|
 pub fn TaskOutputRetentionBarrier::epoch(
   self : TaskOutputRetentionBarrier,
-) -> Int {
+) -> Int32 {
   self.epoch
 }
 
@@ -76,8 +78,8 @@ pub fn TaskOutputRetentionBarrier::output_digest(
 /// caller must still prove terminal state and downstream acknowledgement.
 pub fn TaskOutputRetentionBarrier::new(
   task_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   retain_from : Int64,
   output_count : Int64,
   output_digest : String,
@@ -96,47 +98,51 @@ pub fn TaskOutputRetentionBarrier::new(
 ///|
 /// One durable Task output. Sequence numbers are allocated by the Task
 /// adapter, while the output log makes `(task_id, sequence)` idempotent.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TaskOutputRecord {
-  version : Int
+  version : Int32
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   sequence : Int64
   output : @task.TaskOutput
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct OutputRetentionMarker {
-  version : Int
+  version : Int32
   kind : String
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   retain_from : Int64
   output_count : Int64
   output_digest : String
   continuing : Bool?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct OutputTaskIdentity {
-  partition : Int
-  epoch : Int
-} derive(Debug, Eq)
+  partition : Int32
+  epoch : Int32
+}
 
 ///|
+#derive(Debug, Eq)
 struct OutputRetentionMetadata {
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   retain_from : Int64
   output_count : Int64
   output_digest : String
   continuing : Bool
-} derive(Debug, Eq)
+}
 
 ///|
-pub fn TaskOutputRecord::version(self : TaskOutputRecord) -> Int {
+pub fn TaskOutputRecord::version(self : TaskOutputRecord) -> Int32 {
   self.version
 }
 
@@ -146,12 +152,12 @@ pub fn TaskOutputRecord::task_id(self : TaskOutputRecord) -> String {
 }
 
 ///|
-pub fn TaskOutputRecord::partition(self : TaskOutputRecord) -> Int {
+pub fn TaskOutputRecord::partition(self : TaskOutputRecord) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn TaskOutputRecord::epoch(self : TaskOutputRecord) -> Int {
+pub fn TaskOutputRecord::epoch(self : TaskOutputRecord) -> Int32 {
   self.epoch
 }
 
@@ -438,8 +444,8 @@ fn check_output_task_identity(
   known : Map[String, TaskOutputRecord],
   identities : Map[String, OutputTaskIdentity],
   task_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
 ) -> Unit raise OutputLogError {
   match identities.get(task_id) {
     Some(previous) if previous.partition != partition || previous.epoch != epoch =>
@@ -457,8 +463,8 @@ fn check_output_task_identity(
 fn TaskOutputLog::check_identity(
   self : TaskOutputLog,
   task_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
 ) -> Unit raise OutputLogError {
   check_output_task_identity(
     self.known,
@@ -578,15 +584,13 @@ pub fn TaskOutputLog::records_after(
 pub async fn TaskOutputLog::compact(
   self : TaskOutputLog,
   barrier : TaskOutputRetentionBarrier,
-  continuing? : Bool = false,
+  continuing~ : Bool = false,
 ) -> Unit raise OutputLogError {
   let metadata = { ..retention_metadata_from_barrier(barrier), continuing, }
   if continuing && metadata.retain_from != metadata.output_count {
     raise OutputLogError::RetentionConflict(metadata.task_id)
   }
-  self.write_lock.acquire() catch {
-    error => raise OutputLogError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.wal.check_writable() catch {
     error => raise OutputLogError::Wal(error)
@@ -657,8 +661,8 @@ pub async fn TaskOutputLog::compact(
 pub async fn TaskOutputLog::append(
   self : TaskOutputLog,
   task_id : String,
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   first_sequence : Int64,
   outputs : ArrayView[@task.TaskOutput],
 ) -> Unit raise OutputLogError {
@@ -674,9 +678,7 @@ pub async fn TaskOutputLog::append(
   if first_sequence < 0L {
     raise OutputLogError::InvalidSequence(first_sequence)
   }
-  self.write_lock.acquire() catch {
-    error => raise OutputLogError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.wal.check_writable() catch {
     error => raise OutputLogError::Wal(error)
@@ -734,3 +736,51 @@ pub async fn TaskOutputLog::append(
     self.next_sequences[task_id] = canonical.sequence + 1L
   }
 }
+
+///|
+pub extend OutputLogError with Debug::{to_repr}
+
+///|
+pub extend OutputLogError with Eq::{not_equal, equal}
+
+///|
+pub extend TaskOutputRetentionBarrier with Debug::{to_repr}
+
+///|
+pub extend TaskOutputRetentionBarrier with Eq::{not_equal, equal}
+
+///|
+pub extend TaskOutputRecord with Debug::{to_repr}
+
+///|
+pub extend TaskOutputRecord with Eq::{not_equal, equal}
+
+///|
+pub extend TaskOutputRecord with ToJson::{to_json}
+
+///|
+pub extend TaskOutputRecord with FromJson::{from_json}
+
+///|
+pub extend OutputRetentionMarker with Debug::{to_repr}
+
+///|
+pub extend OutputRetentionMarker with Eq::{not_equal, equal}
+
+///|
+pub extend OutputRetentionMarker with ToJson::{to_json}
+
+///|
+pub extend OutputRetentionMarker with FromJson::{from_json}
+
+///|
+pub extend OutputTaskIdentity with Debug::{to_repr}
+
+///|
+pub extend OutputTaskIdentity with Eq::{not_equal, equal}
+
+///|
+pub extend OutputRetentionMetadata with Debug::{to_repr}
+
+///|
+pub extend OutputRetentionMetadata with Eq::{not_equal, equal}

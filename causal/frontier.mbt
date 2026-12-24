@@ -4,10 +4,11 @@
 /// The contained set is an antichain. Advancing a frontier may replace parent
 /// IDs with descendants, so advancement is a causal relation rather than raw
 /// set inclusion.
+#derive(Debug, Eq)
 pub struct Frontier {
   ids : ReadOnlyArray[EventId]
   retired : ReadOnlyArray[EventRange]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Frontier::empty() -> Frontier {
@@ -33,7 +34,7 @@ pub fn Frontier::ids(self : Frontier) -> ArrayView[EventId] {
 }
 
 ///|
-pub fn Frontier::length(self : Frontier) -> Int {
+pub fn Frontier::length(self : Frontier) -> Int32 {
   self.ids.length() + self.retired.length()
 }
 
@@ -60,3 +61,9 @@ pub fn Frontier::digest(self : Frontier) -> String {
   }
   "frontier-" + hash.to_string(radix=16)
 }
+
+///|
+pub extend Frontier with Debug::{to_repr}
+
+///|
+pub extend Frontier with Eq::{not_equal, equal}

@@ -11,7 +11,7 @@ pub struct SourceBackedExecution {
   output_manifest : @runtime.JobOutputManifest?
   kafka_sources : Array[KafkaSource]
   json_lines_sources : Array[JsonLinesSource]
-  mut active_source_pumps : Int
+  mut active_source_pumps : Int32
   mut kafka_stop_requested : Bool
   mut closed : Bool
   mut confirm_authority : (async () -> Unit raise ApiError)?
@@ -109,7 +109,7 @@ async fn CoordinatorListener::open_source_backed_execution(
     ignore(
       coordinator.register_worker(worker.worker_id(), incarnation, capabilities) catch {
         @runtime.CoordinatorStoreError::Coordinator(
-          @control.CoordinatorError::StaleIncarnation
+          @control.CoordinatorError::StaleIncarnation,
         ) => {
           let fenced = coordinator
             .snapshot()
@@ -286,7 +286,7 @@ fn SourceBackedExecution::ensure_open(
 }
 
 ///|
-fn SourceBackedExecution::event_count(self : SourceBackedExecution) -> Int {
+fn SourceBackedExecution::event_count(self : SourceBackedExecution) -> Int32 {
   self.source.event_count()
 }
 
@@ -361,9 +361,7 @@ async fn SourceBackedExecution::wait_for_kafka_source_stop(
   stage : String,
 ) -> Unit raise ApiError {
   while self.active_source_pumps > 0 {
-    @async_runtime.sleep(1) catch {
-      error => raise live_execution_error(stage, error)
-    }
+    @async_runtime.sleep(1)
   }
 }
 
@@ -477,7 +475,7 @@ async fn SourceBackedExecution::recover_live_failures(
   summary : @runtime.LiveSupervisorSummary,
 ) -> Bool raise ApiError {
   let failed_workers : Array[String] = []
-  let failed_partitions : Map[String, Array[Int]] = Map([])
+  let failed_partitions : Map[String, Array[Int32]] = Map([])
   for failure in summary.failures() {
     guard failure.partition() is Some(partition) else { return false }
     let worker = failure.worker_id()
@@ -529,7 +527,7 @@ async fn SourceBackedExecution::recover_live_failures(
       return false
     }
   }
-  let assignments : Map[Int, @control.PartitionAssignment] = Map([])
+  let assignments : Map[Int32, @control.PartitionAssignment] = Map([])
   for item in self.coordinator.snapshot().assignments() {
     let assignment = @control.PartitionAssignment::from_snapshot(item) catch {
       error =>

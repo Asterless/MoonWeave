@@ -1,22 +1,24 @@
 ///|
+#derive(ToJson, FromJson)
 struct HaRequest {
-  version : Int
+  version : Int32
   id : String
   kind : String
   worker_id : String
   incarnation : String
-  partition : Int
-} derive(ToJson, FromJson)
+  partition : Int32
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct HaResponse {
-  version : Int
+  version : Int32
   id : String
   ok : Bool
   node : String
   term : Int64
   message : String
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Each native fixture process owns these four durable stores. Their current

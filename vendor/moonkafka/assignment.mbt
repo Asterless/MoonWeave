@@ -7,12 +7,13 @@
 // cooperative-sticky adds the incremental revoke semantics on top.
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Assignor {
   RangeAssignor
   RoundRobinAssignor
   StickyAssignor
   CooperativeStickyAssignor
-} derive(@debug.Debug, Eq)
+}
 
 ///|
 /// The wire protocol names the brokers and Java clients use.
@@ -27,10 +28,11 @@ pub fn Assignor::name(self : Assignor) -> String {
 
 ///|
 /// One member's input to an assignment: its id and subscribed topics.
+#derive(Debug)
 pub(all) struct Assignee {
   member_id : String
   topics : Array[String]
-} derive(@debug.Debug)
+}
 
 ///|
 /// Compute a full assignment: member id -> (topic, partition) pairs.
@@ -40,10 +42,10 @@ pub(all) struct Assignee {
 pub fn compute_assignment(
   assignor : Assignor,
   members : Array[Assignee],
-  topic_partitions : Map[String, Int],
-  owned? : Map[String, Array[(String, Int)]] = Map([]),
-) -> Map[String, Array[(String, Int)]] {
-  let out : Map[String, Array[(String, Int)]] = Map([])
+  topic_partitions : Map[String, Int32],
+  owned~ : Map[String, Array[(String, Int32)]] = Map([]),
+) -> Map[String, Array[(String, Int32)]] {
+  let out : Map[String, Array[(String, Int32)]] = Map([])
   for member in members {
     out[member.member_id] = []
   }
@@ -61,8 +63,8 @@ pub fn compute_assignment(
 /// consecutive chunk of the partition range (Java's RangeAssignor).
 fn assign_range(
   members : Array[Assignee],
-  topic_partitions : Map[String, Int],
-  out : Map[String, Array[(String, Int)]],
+  topic_partitions : Map[String, Int32],
+  out : Map[String, Array[(String, Int32)]],
 ) -> Unit {
   let topics : Array[String] = []
   for topic, _ in topic_partitions {
@@ -100,10 +102,10 @@ fn assign_range(
 /// handed to subscribed members in id order (Java's RoundRobinAssignor).
 fn assign_round_robin(
   members : Array[Assignee],
-  topic_partitions : Map[String, Int],
-  out : Map[String, Array[(String, Int)]],
+  topic_partitions : Map[String, Int32],
+  out : Map[String, Array[(String, Int32)]],
 ) -> Unit {
-  let entries : Array[(String, Int)] = []
+  let entries : Array[(String, Int32)] = []
   let topics : Array[String] = []
   for topic, _ in topic_partitions {
     topics.push(topic)
@@ -152,9 +154,9 @@ fn assign_round_robin(
 /// deterministic (id-ordered) tie-breaking instead of its random order.
 fn assign_sticky(
   members : Array[Assignee],
-  topic_partitions : Map[String, Int],
-  owned : Map[String, Array[(String, Int)]],
-  out : Map[String, Array[(String, Int)]],
+  topic_partitions : Map[String, Int32],
+  owned : Map[String, Array[(String, Int32)]],
+  out : Map[String, Array[(String, Int32)]],
 ) -> Unit {
   for member in members {
     match owned.get(member.member_id) {
@@ -241,10 +243,10 @@ fn assign_sticky(
 /// balances first; our pass runs after the keep+fill instead).
 fn balance_sticky(
   members : Array[Assignee],
-  topic_partitions : Map[String, Int],
-  out : Map[String, Array[(String, Int)]],
+  topic_partitions : Map[String, Int32],
+  out : Map[String, Array[(String, Int32)]],
 ) -> Unit {
-  let total : Int = {
+  let total : Int32 = {
     let mut n = 0
     for _, pairs in out {
       n += pairs.length()
@@ -347,9 +349,9 @@ fn balance_sticky(
 ///|
 /// True when (topic, partition) sits in the pair list.
 fn any_pair(
-  pairs : Array[(String, Int)],
+  pairs : Array[(String, Int32)],
   topic : String,
-  partition : Int,
+  partition : Int32,
 ) -> Bool {
   for pair in pairs {
     if pair.0 == topic && pair.1 == partition {
@@ -358,3 +360,12 @@ fn any_pair(
   }
   false
 }
+
+///|
+pub extend Assignor with Debug::{to_repr}
+
+///|
+pub extend Assignor with Eq::{not_equal, equal}
+
+///|
+pub extend Assignee with Debug::{to_repr}

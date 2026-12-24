@@ -38,9 +38,10 @@ async fn wait_live_checkpoint(
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "remote inputs compute before drain and retries do not add totals twice" {
   let root = @fs.tmpdir(prefix="moonweave-driver-live")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(10000, () => {
     let job = JobDefinition::new("live-keyed-sum", OperatorRef::keyed_sum())
       .with_workers(["worker"])
@@ -106,9 +107,10 @@ async test "remote inputs compute before drain and retries do not add totals twi
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "paused compatible update resumes the same state and persists across restart" {
   let root = @fs.tmpdir(prefix="moonweave-driver-update")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(15000, () => {
     let old_job = JobDefinition::new("live-update", OperatorRef::keyed_sum())
       .with_workers(["worker"])
@@ -184,9 +186,10 @@ async test "paused compatible update resumes the same state and persists across 
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "remote JSONL sink reports retention proof before source compaction" {
   let root = @fs.tmpdir(prefix="moonweave-driver-live-jsonl")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(10000, () => {
     let sink_path = root + "/outputs.jsonl"
     let job = JobDefinition::new("live-jsonl", OperatorRef::reachability())
@@ -247,9 +250,10 @@ async test "remote JSONL sink reports retention proof before source compaction" 
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "Driver cancellation interrupts drain while no Worker has connected" {
   let root = @fs.tmpdir(prefix="moonweave-driver-cancel")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(5000, () => {
     let job = JobDefinition::new("cancel-live", OperatorRef::keyed_sum())
       .with_workers(["worker"])
@@ -291,9 +295,10 @@ async test "Driver cancellation interrupts drain while no Worker has connected" 
 }
 
 ///|
+#cfg(not(platform="windows"))
 async test "Coordinator restart continues a running source prefix without replaying committed output" {
   let root = @fs.tmpdir(prefix="moonweave-driver-live-restart")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   @async_runtime.with_timeout(10000, () => {
     let job = JobDefinition::new("running-restart", OperatorRef::keyed_sum())
       .with_workers(["worker"])

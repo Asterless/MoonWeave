@@ -3,7 +3,7 @@ async test "coordinator assigns two remote worker nodes over TCP" {
   let coordinator_dir = @fs.tmpdir(prefix="moonweave-node-coordinator")
   let worker_a_dir = @fs.tmpdir(prefix="moonweave-node-worker-a")
   let worker_b_dir = @fs.tmpdir(prefix="moonweave-node-worker-b")
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     for name in @fs.readdir(coordinator_dir) {
       @fs.remove(coordinator_dir + "/" + name) catch {
         _ => ()
@@ -22,7 +22,7 @@ async test "coordinator assigns two remote worker nodes over TCP" {
         _ => ()
       }
     }
-  }
+  })
   @async_runtime.with_timeout(30000, () => {
     let job = JobDefinition::new("node-job", OperatorRef::reachability())
       .with_partition_count(2)

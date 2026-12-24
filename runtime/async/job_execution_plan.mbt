@@ -1,11 +1,12 @@
 ///|
 /// Session IDs deliberately stay outside durable work identity: reconnects
 /// must use fresh sessions without changing the finite input/exchange plan.
+#derive(Debug, Eq, ToJson, FromJson)
 struct JobExecutionPlan {
   job_id : String
-  partition : Int
+  partition : Int32
   worker_id : String
-  epoch : Int
+  epoch : Int32
   start_offset : Int64
   batches : Array[@protocol.EventBatch]
   deltas : Array[@protocol.DeltaBatch]
@@ -13,7 +14,7 @@ struct JobExecutionPlan {
   required_capability : String?
   append_only : Bool?
   retained_from : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn validate_job_work_plan(
@@ -85,7 +86,7 @@ fn validate_job_work_plan(
     }
     if delta.target_partition() != plan.partition ||
       delta.target_epoch() != plan.epoch ||
-      !ids.add_and_check(delta.delta_id()) {
+      !ids.insert_and_check(delta.delta_id()) {
       raise JobStoreError::PlanMismatch(plan.partition)
     }
     deltas.push(delta)
@@ -110,7 +111,7 @@ fn validate_job_work_plan(
 ///|
 fn install_job_work_plan(
   state : @control.JobState,
-  plans : Map[Int, JobExecutionPlan],
+  plans : Map[Int32, JobExecutionPlan],
   plan : JobExecutionPlan,
 ) -> Unit raise JobStoreError {
   let plan = validate_job_work_plan(state, plan)
@@ -177,7 +178,7 @@ fn JobExecutionPlan::is_append_only_prefix_of(
 fn JobStore::check_work(
   self : JobStore,
   work : SupervisorWork,
-  append_only? : Bool = false,
+  append_only~ : Bool = false,
 ) -> JobExecutionPlan raise JobStoreError {
   guard self.state.partition(work.partition()) is Some(partition) else {
     raise JobStoreError::PlanMismatch(work.partition())
@@ -226,11 +227,9 @@ fn JobStore::check_work(
 async fn JobStore::bind_work(
   self : JobStore,
   work : SupervisorWork,
-  append_only? : Bool = false,
+  append_only~ : Bool = false,
 ) -> Unit raise JobStoreError {
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let plan = self.check_work(work, append_only~)
   if self.work_plans.get(plan.partition) == Some(plan) {
@@ -243,13 +242,11 @@ async fn JobStore::bind_work(
 ///|
 pub async fn JobStore::drain_partition(
   self : JobStore,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
 ) -> Unit raise JobStoreError {
-  self.write_lock.acquire() catch {
-    error => raise JobStoreError::Io(@debug.to_string(error))
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.commit({
     ..empty_job_entry("drain_partition"),
@@ -258,3 +255,15 @@ pub async fn JobStore::drain_partition(
     epoch,
   })
 }
+
+///|
+pub extend JobExecutionPlan with Debug::{to_repr}
+
+///|
+pub extend JobExecutionPlan with Eq::{not_equal, equal}
+
+///|
+pub extend JobExecutionPlan with ToJson::{to_json}
+
+///|
+pub extend JobExecutionPlan with FromJson::{from_json}

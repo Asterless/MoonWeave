@@ -1,21 +1,24 @@
 ///|
 /// Errors raised by a bounded asynchronous Exchange outbox.
+#derive(Debug, Eq)
 pub(all) suberror OutboxError {
-  InvalidCapacity(Int)
+  InvalidCapacity(Int32)
   Closed(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// A bounded async queue for derived deltas. `push` applies backpressure when
 /// the queue is full; it never silently drops a DeltaBatch.
 pub struct ExchangeOutbox {
   queue : @async.Queue[@protocol.DeltaBatch]
-  capacity : Int
+  capacity : Int32
   mut closed : Bool
 }
 
 ///|
-pub fn ExchangeOutbox::new(capacity : Int) -> ExchangeOutbox raise OutboxError {
+pub fn ExchangeOutbox::new(
+  capacity : Int32,
+) -> ExchangeOutbox raise OutboxError {
   if capacity <= 0 {
     raise OutboxError::InvalidCapacity(capacity)
   }
@@ -27,7 +30,7 @@ pub fn ExchangeOutbox::new(capacity : Int) -> ExchangeOutbox raise OutboxError {
 }
 
 ///|
-pub fn ExchangeOutbox::capacity(self : ExchangeOutbox) -> Int {
+pub fn ExchangeOutbox::capacity(self : ExchangeOutbox) -> Int32 {
   self.capacity
 }
 
@@ -92,3 +95,9 @@ pub fn ExchangeOutbox::close(self : ExchangeOutbox) -> Unit {
   self.closed = true
   self.queue.close()
 }
+
+///|
+pub extend OutboxError with Debug::{to_repr}
+
+///|
+pub extend OutboxError with Eq::{not_equal, equal}

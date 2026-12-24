@@ -1,31 +1,32 @@
 ///|
 /// Errors raised before a high-level Job is lowered into the runtime plan.
+#derive(Debug, Eq)
 pub(all) suberror ApiError {
   EmptyJobId
   EmptyOperatorId
-  InvalidOperatorVersion(Int)
+  InvalidOperatorVersion(Int32)
   UnsupportedOperator(String)
-  UnsupportedOperatorVersion(id~ : String, version~ : Int)
+  UnsupportedOperatorVersion(id~ : String, version~ : Int32)
   DuplicateOperator(String)
-  InvalidPartitionCount(Int)
+  InvalidPartitionCount(Int32)
   EmptyWorkerList
   EmptyWorkerId
   DuplicateWorker(String)
   EmptySinkId
-  InvalidRoute(source~ : Int, target~ : Int)
+  InvalidRoute(source~ : Int32, target~ : Int32)
   InvalidArtifact(String)
   ArtifactMismatch(String)
   SubmissionMismatch(String)
   LocalModeUnsupported
   InvalidEvent(String)
   EmptyKey
-  InvalidWindowSize(Int)
+  InvalidWindowSize(Int32)
   InvalidEventTimeWindow(size_ms~ : Int64, allowed_lateness_ms~ : Int64)
   InvalidJoinWindow(before_ms~ : Int64, after_ms~ : Int64)
   InvalidEventTimestamp(Int64)
-  InvalidStateLimit(Int)
+  InvalidStateLimit(Int32)
   InvalidEndpoint(String)
-  InvalidPort(Int)
+  InvalidPort(Int32)
   InvalidWorkerAssignment(String)
   EmptySubmissionId
   InvalidJobPhase(expected~ : JobRunPhase, actual~ : JobRunPhase)
@@ -33,7 +34,7 @@ pub(all) suberror ApiError {
   RequestConflict(String)
   InvalidDriverCommand(String)
   DriverClosed
-  StateLimitExceeded(limit~ : Int, actual~ : Int)
+  StateLimitExceeded(limit~ : Int32, actual~ : Int32)
   TaskFailed(String)
   Source(String)
   Sink(String)
@@ -42,17 +43,18 @@ pub(all) suberror ApiError {
   Closed
   Cluster(String)
   Plan(@plan.PlanError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// The first source adapter accepts protocol EventRecord values. Source
 /// connectors are deliberately separate from the distributed transport.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SourceSpec {
   Events
   JsonLines(String)
   Kafka(KafkaSourceSpec)
   Inputs(Array[NamedSource])
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn SourceSpec::events() -> SourceSpec {
@@ -89,9 +91,10 @@ pub fn SourceSpec::path(self : SourceSpec) -> String? {
 
 ///|
 /// The built-in event source is backed by a durable Coordinator SourceLog.
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum RecoveryCapability {
   Replayable
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 pub fn RecoveryCapability::replayable() -> RecoveryCapability {
@@ -110,9 +113,10 @@ pub fn SourceSpec::recovery_capability(self : SourceSpec) -> RecoveryCapability 
 
 ///|
 /// Deterministic partitioning selected by the job compiler.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum Partitioning {
   ByKey
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Partitioning::by_key() -> Partitioning {
@@ -122,20 +126,22 @@ pub fn Partitioning::by_key() -> Partitioning {
 ///|
 /// A sink declaration carries delivery intent without exposing the output WAL
 /// or consumer checkpoint implementation.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum SinkSpec {
   Discard
   Durable(String)
   JsonLines(String)
   Kafka(KafkaSinkSpec)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Delivery guarantees are part of the connector contract. The current
 /// durable sink is explicitly at-least-once; exactly-once requires a
 /// transactional external sink and is not implied by this local WAL.
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum DeliveryGuarantee {
   AtLeastOnce
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 pub fn DeliveryGuarantee::at_least_once() -> DeliveryGuarantee {
@@ -204,11 +210,12 @@ pub fn SinkSpec::requires_idempotent_consumer(self : SinkSpec) -> Bool {
 
 ///|
 /// Explicit source/sink contract exposed by the compiler and run handles.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ConnectorContract {
   source_recovery : RecoveryCapability
   sink_delivery : DeliveryGuarantee
   idempotent_sink_required : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn ConnectorContract::source_recovery(
@@ -233,25 +240,26 @@ pub fn ConnectorContract::idempotent_sink_required(
 
 ///|
 /// User-facing, transport-free description of a MoonWeave Job.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct JobDefinition {
   job_id : String
   operator : OperatorRef
-  partition_count : Int
-  parallelism : Int?
+  partition_count : Int32
+  parallelism : Int32?
   workers : Array[String]
   routes : Array[@plan.ExchangeRoute]
   source : SourceSpec
   partitioning : Partitioning
   sink : SinkSpec
   artifact : OperatorArtifact?
-  max_state_events : Int?
+  max_state_events : Int32?
   event_time_config : @task.TaskEventTimeConfig?
   watermark_idle_timeout_ms : Int64?
   graph : GraphDefinition?
   graph_input : @task.TaskGraphConfig?
   transform : Array[GraphTransform]?
   graph_watermarks : Array[String]?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn JobDefinition::new(
@@ -287,7 +295,7 @@ pub fn JobDefinition::new(
 /// Task. Leave unset only for an intentionally unbounded local experiment.
 pub fn JobDefinition::with_state_limit(
   self : JobDefinition,
-  max_events : Int,
+  max_events : Int32,
 ) -> JobDefinition raise ApiError {
   if max_events <= 0 {
     raise ApiError::InvalidStateLimit(max_events)
@@ -298,7 +306,7 @@ pub fn JobDefinition::with_state_limit(
 ///|
 pub fn JobDefinition::with_partition_count(
   self : JobDefinition,
-  partition_count : Int,
+  partition_count : Int32,
 ) -> JobDefinition raise ApiError {
   if partition_count <= 0 {
     raise ApiError::InvalidPartitionCount(partition_count)
@@ -312,7 +320,7 @@ pub fn JobDefinition::with_partition_count(
 /// shards. It can change online up to the configured partition count.
 pub fn JobDefinition::with_parallelism(
   self : JobDefinition,
-  parallelism : Int,
+  parallelism : Int32,
 ) -> JobDefinition raise ApiError {
   if parallelism <= 0 || parallelism > self.partition_count {
     raise ApiError::InvalidPartitionCount(parallelism)
@@ -321,7 +329,7 @@ pub fn JobDefinition::with_parallelism(
 }
 
 ///|
-pub fn JobDefinition::parallelism(self : JobDefinition) -> Int {
+pub fn JobDefinition::parallelism(self : JobDefinition) -> Int32 {
   self.parallelism.unwrap_or(self.partition_count)
 }
 
@@ -339,7 +347,7 @@ pub fn JobDefinition::with_workers(
     if worker.is_empty() {
       raise ApiError::EmptyWorkerId
     }
-    if !seen.add_and_check(worker) {
+    if !seen.insert_and_check(worker) {
       raise ApiError::DuplicateWorker(worker)
     }
     copied.push(worker)
@@ -399,7 +407,7 @@ pub fn JobDefinition::operator(self : JobDefinition) -> OperatorRef {
 }
 
 ///|
-pub fn JobDefinition::partition_count(self : JobDefinition) -> Int {
+pub fn JobDefinition::partition_count(self : JobDefinition) -> Int32 {
   self.partition_count
 }
 
@@ -436,7 +444,7 @@ pub fn JobDefinition::artifact(self : JobDefinition) -> OperatorArtifact? {
 }
 
 ///|
-pub fn JobDefinition::max_state_events(self : JobDefinition) -> Int? {
+pub fn JobDefinition::max_state_events(self : JobDefinition) -> Int32? {
   self.max_state_events
 }
 
@@ -458,9 +466,10 @@ pub fn JobDefinition::event_time_config(
 ///|
 /// A user-facing causal input. The protocol EventRecord remains an internal
 /// representation of the local/cluster runner.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct Event {
   record : @protocol.EventRecord
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Event::new(
@@ -511,6 +520,7 @@ pub fn Event::payload(self : Event) -> Json {
 }
 
 ///|
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum JobRunPhase {
   Created
   Running
@@ -518,15 +528,16 @@ pub(all) enum JobRunPhase {
   Succeeded
   Failed
   Cancelled
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 /// A serializable handoff envelope with a stable submission identity. The
 /// embedded ClusterSubmission still carries plan and operator compatibility.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobSubmission {
   submission_id : String
   job : ClusterSubmission
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn JobSubmission::new(
@@ -552,12 +563,14 @@ pub fn JobSubmission::job(self : JobSubmission) -> ClusterSubmission {
 ///|
 /// Commands share one schema between a local handle and a future remote
 /// Driver/Coordinator control session.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RescaleRequest {
   workers : Array[String]
-  parallelism : Int?
-} derive(Debug, Eq, ToJson, FromJson)
+  parallelism : Int32?
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum JobCommand {
   Submit(JobSubmission)
   Input(Array[Event])
@@ -572,7 +585,7 @@ pub(all) enum JobCommand {
   Update(JobSubmission)
   Drain
   Cancel
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn JobCommand::submit(value : JobSubmission) -> JobCommand {
@@ -602,7 +615,7 @@ pub fn JobCommand::resume() -> JobCommand {
 ///|
 pub fn JobCommand::rescale(
   workers : ArrayView[String],
-  parallelism? : Int,
+  parallelism? : Int32,
 ) -> JobCommand {
   JobCommand::Rescale({ workers: workers.to_owned(), parallelism, })
 }
@@ -624,6 +637,7 @@ pub fn JobCommand::cancel() -> JobCommand {
 
 ///|
 /// Durable identity and lifecycle view returned by a Job handle.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobRunStatus {
   submission_id : String
   job_id : String
@@ -633,8 +647,8 @@ pub(all) struct JobRunStatus {
   failure : String?
   idempotent_sink_required : Bool
   paused : Bool
-  parallelism : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  parallelism : Int32
+}
 
 ///|
 pub fn JobRunStatus::new(
@@ -644,9 +658,9 @@ pub fn JobRunStatus::new(
   phase : JobRunPhase,
   accepted_events : Int64,
   failure : String?,
-  idempotent_sink_required? : Bool = true,
-  paused? : Bool = false,
-  parallelism? : Int = 1,
+  idempotent_sink_required~ : Bool = true,
+  paused~ : Bool = false,
+  parallelism~ : Int32 = 1,
 ) -> JobRunStatus {
   {
     submission_id,
@@ -687,7 +701,7 @@ pub fn JobRunStatus::is_paused(self : JobRunStatus) -> Bool {
 }
 
 ///|
-pub fn JobRunStatus::parallelism(self : JobRunStatus) -> Int {
+pub fn JobRunStatus::parallelism(self : JobRunStatus) -> Int32 {
   self.parallelism
 }
 
@@ -723,13 +737,14 @@ pub fn JobRunStatus::idempotent_sink_required(self : JobRunStatus) -> Bool {
 ///|
 /// User-facing built-in outputs. The operator-specific payload types remain
 /// typed, but Task/transport types do not leak through this API.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum Output {
   WindowedSum(@task.WindowedSum)
   KeyedSum(@aggregation.KeyedSum)
   Reachable(@reachability.Reachable)
   SecurityAlert(@security.SecurityAlert)
   Custom(Json)
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub impl Compare for Output with fn compare(self, other) {
@@ -800,6 +815,7 @@ pub fn Output::as_keyed_sum(self : Output) -> @aggregation.KeyedSum? {
 }
 
 ///|
+#derive(Debug, Eq, Compare)
 pub(all) enum LocalRunPhase {
   Created
   Running
@@ -807,19 +823,20 @@ pub(all) enum LocalRunPhase {
   Stopped
   Failed
   Mixed
-} derive(Debug, Eq, Compare)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct LocalProgress {
   job_id : String
   task_id : String
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   offset : Int64
   frontier_digest : String
-  emitted_outputs : Int
+  emitted_outputs : Int32
   phase : LocalRunPhase
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn LocalProgress::job_id(self : LocalProgress) -> String {
@@ -832,12 +849,12 @@ pub fn LocalProgress::task_id(self : LocalProgress) -> String {
 }
 
 ///|
-pub fn LocalProgress::partition(self : LocalProgress) -> Int {
+pub fn LocalProgress::partition(self : LocalProgress) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn LocalProgress::epoch(self : LocalProgress) -> Int {
+pub fn LocalProgress::epoch(self : LocalProgress) -> Int32 {
   self.epoch
 }
 
@@ -852,7 +869,7 @@ pub fn LocalProgress::frontier_digest(self : LocalProgress) -> String {
 }
 
 ///|
-pub fn LocalProgress::emitted_outputs(self : LocalProgress) -> Int {
+pub fn LocalProgress::emitted_outputs(self : LocalProgress) -> Int32 {
   self.emitted_outputs
 }
 
@@ -881,7 +898,7 @@ const DEFAULT_STORAGE_BUDGET_BYTES : Int64 = 256L * 1024L * 1024L
 /// A production runner must not silently create an unbounded in-memory Task.
 /// The explicit JobDefinition limit still overrides this conservative default;
 /// zero/unset remains available to direct in-memory Task tests and experiments.
-const DEFAULT_RUNTIME_STATE_LIMIT : Int = 100000
+const DEFAULT_RUNTIME_STATE_LIMIT : Int32 = 100000
 
 ///|
 pub fn ClusterConfig::new(
@@ -950,14 +967,15 @@ pub fn ClusterConfig::with_kafka_runtime(
 
 ///|
 /// High-level result of a finite ClusterRunner execution.
+#derive(Debug, Eq)
 pub(all) struct ClusterRunSummary {
   plan_digest : String
-  completed_partitions : Int
-  failed_partitions : Int
-  sent_batches : Int
+  completed_partitions : Int32
+  failed_partitions : Int32
+  sent_batches : Int32
   outputs : Array[Output]
   failures : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ClusterRunSummary::plan_digest(self : ClusterRunSummary) -> String {
@@ -965,17 +983,19 @@ pub fn ClusterRunSummary::plan_digest(self : ClusterRunSummary) -> String {
 }
 
 ///|
-pub fn ClusterRunSummary::completed_partitions(self : ClusterRunSummary) -> Int {
+pub fn ClusterRunSummary::completed_partitions(
+  self : ClusterRunSummary,
+) -> Int32 {
   self.completed_partitions
 }
 
 ///|
-pub fn ClusterRunSummary::failed_partitions(self : ClusterRunSummary) -> Int {
+pub fn ClusterRunSummary::failed_partitions(self : ClusterRunSummary) -> Int32 {
   self.failed_partitions
 }
 
 ///|
-pub fn ClusterRunSummary::sent_batches(self : ClusterRunSummary) -> Int {
+pub fn ClusterRunSummary::sent_batches(self : ClusterRunSummary) -> Int32 {
   self.sent_batches
 }
 
@@ -996,11 +1016,12 @@ pub fn ClusterRunSummary::failures(
 ///|
 /// Serialized handoff between a high-level Driver and a Cluster coordinator.
 /// It contains plan and operator identity, not executable closure bytes.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClusterSubmission {
   definition : JobDefinition
   plan_digest : String
   operator : OperatorArtifact
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn ClusterSubmission::definition(self : ClusterSubmission) -> JobDefinition {
@@ -1018,3 +1039,222 @@ pub fn ClusterSubmission::operator(
 ) -> OperatorArtifact {
   self.operator
 }
+
+///|
+pub extend ApiError with Debug::{to_repr}
+
+///|
+pub extend ApiError with Eq::{not_equal, equal}
+
+///|
+pub extend SourceSpec with Debug::{to_repr}
+
+///|
+pub extend SourceSpec with Eq::{not_equal, equal}
+
+///|
+pub extend SourceSpec with ToJson::{to_json}
+
+///|
+pub extend SourceSpec with FromJson::{from_json}
+
+///|
+pub extend RecoveryCapability with Debug::{to_repr}
+
+///|
+pub extend RecoveryCapability with Eq::{not_equal, equal}
+
+///|
+pub extend RecoveryCapability with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend RecoveryCapability with ToJson::{to_json}
+
+///|
+pub extend RecoveryCapability with FromJson::{from_json}
+
+///|
+pub extend Partitioning with Debug::{to_repr}
+
+///|
+pub extend Partitioning with Eq::{not_equal, equal}
+
+///|
+pub extend Partitioning with ToJson::{to_json}
+
+///|
+pub extend Partitioning with FromJson::{from_json}
+
+///|
+pub extend SinkSpec with Debug::{to_repr}
+
+///|
+pub extend SinkSpec with Eq::{not_equal, equal}
+
+///|
+pub extend SinkSpec with ToJson::{to_json}
+
+///|
+pub extend SinkSpec with FromJson::{from_json}
+
+///|
+pub extend DeliveryGuarantee with Debug::{to_repr}
+
+///|
+pub extend DeliveryGuarantee with Eq::{not_equal, equal}
+
+///|
+pub extend DeliveryGuarantee with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend DeliveryGuarantee with ToJson::{to_json}
+
+///|
+pub extend DeliveryGuarantee with FromJson::{from_json}
+
+///|
+pub extend ConnectorContract with Debug::{to_repr}
+
+///|
+pub extend ConnectorContract with Eq::{not_equal, equal}
+
+///|
+pub extend ConnectorContract with ToJson::{to_json}
+
+///|
+pub extend ConnectorContract with FromJson::{from_json}
+
+///|
+pub extend JobDefinition with Debug::{to_repr}
+
+///|
+pub extend JobDefinition with Eq::{not_equal, equal}
+
+///|
+pub extend JobDefinition with ToJson::{to_json}
+
+///|
+pub extend JobDefinition with FromJson::{from_json}
+
+///|
+pub extend Event with Debug::{to_repr}
+
+///|
+pub extend Event with Eq::{not_equal, equal}
+
+///|
+pub extend Event with ToJson::{to_json}
+
+///|
+pub extend Event with FromJson::{from_json}
+
+///|
+pub extend JobRunPhase with Debug::{to_repr}
+
+///|
+pub extend JobRunPhase with Eq::{not_equal, equal}
+
+///|
+pub extend JobRunPhase with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend JobRunPhase with ToJson::{to_json}
+
+///|
+pub extend JobRunPhase with FromJson::{from_json}
+
+///|
+pub extend JobSubmission with Debug::{to_repr}
+
+///|
+pub extend JobSubmission with Eq::{not_equal, equal}
+
+///|
+pub extend JobSubmission with ToJson::{to_json}
+
+///|
+pub extend JobSubmission with FromJson::{from_json}
+
+///|
+pub extend RescaleRequest with Debug::{to_repr}
+
+///|
+pub extend RescaleRequest with Eq::{not_equal, equal}
+
+///|
+pub extend RescaleRequest with ToJson::{to_json}
+
+///|
+pub extend RescaleRequest with FromJson::{from_json}
+
+///|
+pub extend JobCommand with Debug::{to_repr}
+
+///|
+pub extend JobCommand with Eq::{not_equal, equal}
+
+///|
+pub extend JobCommand with ToJson::{to_json}
+
+///|
+pub extend JobCommand with FromJson::{from_json}
+
+///|
+pub extend JobRunStatus with Debug::{to_repr}
+
+///|
+pub extend JobRunStatus with Eq::{not_equal, equal}
+
+///|
+pub extend JobRunStatus with ToJson::{to_json}
+
+///|
+pub extend JobRunStatus with FromJson::{from_json}
+
+///|
+pub extend Output with Debug::{to_repr}
+
+///|
+pub extend Output with Eq::{not_equal, equal}
+
+///|
+pub extend Output with ToJson::{to_json}
+
+///|
+pub extend Output with FromJson::{from_json}
+
+///|
+pub extend Output with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend LocalRunPhase with Debug::{to_repr}
+
+///|
+pub extend LocalRunPhase with Eq::{not_equal, equal}
+
+///|
+pub extend LocalRunPhase with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend LocalProgress with Debug::{to_repr}
+
+///|
+pub extend LocalProgress with Eq::{not_equal, equal}
+
+///|
+pub extend ClusterRunSummary with Debug::{to_repr}
+
+///|
+pub extend ClusterRunSummary with Eq::{not_equal, equal}
+
+///|
+pub extend ClusterSubmission with Debug::{to_repr}
+
+///|
+pub extend ClusterSubmission with Eq::{not_equal, equal}
+
+///|
+pub extend ClusterSubmission with ToJson::{to_json}
+
+///|
+pub extend ClusterSubmission with FromJson::{from_json}

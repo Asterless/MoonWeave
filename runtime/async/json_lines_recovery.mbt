@@ -50,7 +50,7 @@ fn JsonLinesSink::index_with(
 fn JsonLinesSink::remember(
   self : JsonLinesSink,
   record : TaskOutputRecord,
-  bytes : Int,
+  bytes : Int32,
 ) -> Unit {
   while !self.known.is_empty() &&
         (self.known.length() >= 256 || self.known_bytes > 1048576 - bytes) {
@@ -96,7 +96,8 @@ async fn JsonLinesSink::refresh_file(
   self : JsonLinesSink,
 ) -> Unit raise JsonLinesSinkError {
   try {
-    let file = @fs.open(self.path, mode=@fs.ReadOnly)
+    // Open read-write so the durability sync below is permitted on Windows.
+    let file = @fs.open(self.path, mode=@fs.ReadWrite)
     defer file.close()
     let size = file.size()
     if size < self.next_offset {

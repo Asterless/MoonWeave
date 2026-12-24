@@ -1,9 +1,10 @@
 ///|
 /// A separately polled source bound to one logical operator input.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NamedSource {
   input_id : String
   source : SourceSpec
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn NamedSource::new(
@@ -119,3 +120,15 @@ fn Event::bind_input(self : Event, input_id : String) -> Event raise ApiError {
   }
   { record, }
 }
+
+///|
+pub extend NamedSource with Debug::{to_repr}
+
+///|
+pub extend NamedSource with Eq::{not_equal, equal}
+
+///|
+pub extend NamedSource with ToJson::{to_json}
+
+///|
+pub extend NamedSource with FromJson::{from_json}

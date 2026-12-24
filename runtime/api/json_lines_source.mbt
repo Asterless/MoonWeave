@@ -14,10 +14,11 @@ pub struct JsonLinesSource {
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct JsonLinesSourceCursor {
   next_offset : Int64
   prefix_digest : String
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn source_error(stage : String, error : Error) -> ApiError {
@@ -156,7 +157,7 @@ async fn JsonLinesSource::read_lines(
 /// would be committed after this batch. The source itself is not advanced.
 pub async fn JsonLinesSource::poll_with_offset(
   self : JsonLinesSource,
-  maximum_events? : Int = 1024,
+  maximum_events~ : Int32 = 1024,
 ) -> (Array[Event], Int64) raise ApiError {
   if !self.operation_lock.try_acquire() {
     raise ApiError::Source("source is busy")
@@ -204,7 +205,7 @@ pub async fn JsonLinesSource::poll_with_offset(
 /// Poll at most `maximum_events` records without moving the committed cursor.
 pub async fn JsonLinesSource::poll(
   self : JsonLinesSource,
-  maximum_events? : Int = 1024,
+  maximum_events~ : Int32 = 1024,
 ) -> Array[Event] raise ApiError {
   self.poll_with_offset(maximum_events~).0
 }
@@ -259,7 +260,7 @@ async fn JsonLinesSource::persist_offset(
 ///|
 pub async fn JsonLinesSource::rewind(
   self : JsonLinesSource,
-  next_offset? : Int64 = 0L,
+  next_offset~ : Int64 = 0L,
 ) -> Unit raise ApiError {
   if !self.operation_lock.try_acquire() {
     raise ApiError::Source("source is busy")
@@ -271,3 +272,9 @@ pub async fn JsonLinesSource::rewind(
   self.persist_offset(next_offset)
   self.polled_offset = next_offset
 }
+
+///|
+pub extend JsonLinesSourceCursor with ToJson::{to_json}
+
+///|
+pub extend JsonLinesSourceCursor with FromJson::{from_json}

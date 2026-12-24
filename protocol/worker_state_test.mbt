@@ -12,7 +12,7 @@ fn worker() -> @protocol.WorkerState raise @protocol.ProtocolError {
 
 ///|
 fn assignment(
-  epoch : Int,
+  epoch : Int32,
 ) -> @protocol.Assignment raise @protocol.ProtocolError {
   @protocol.Assignment::new(0, epoch, incarnation("boot-1"))
 }

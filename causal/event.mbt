@@ -1,12 +1,13 @@
 ///|
 /// An immutable causal event. Payload values are treated as immutable by the
 /// causal core; mutable application state must not be stored directly here.
+#derive(Debug, Eq)
 pub struct Event[T] {
   id : EventId
   parents : ReadOnlyArray[EventId]
   key : String
   payload : T
-} derive(Debug, Eq)
+}
 
 ///|
 /// Construct an event and defensively copy its parent identities.
@@ -27,7 +28,7 @@ pub fn[T] Event::new(
     if canonical_parent == canonical_id {
       raise CausalError::SelfDependency(canonical_id)
     }
-    if !seen.add_and_check(canonical_parent) {
+    if !seen.insert_and_check(canonical_parent) {
       raise CausalError::DuplicateParent(canonical_parent)
     }
     canonical_parents.push(canonical_parent)
@@ -60,3 +61,9 @@ pub fn[T] Event::key(self : Event[T]) -> String {
 pub fn[T] Event::payload(self : Event[T]) -> T {
   self.payload
 }
+
+///|
+pub extend Event with Debug::{to_repr}
+
+///|
+pub extend Event with Eq::{not_equal, equal}

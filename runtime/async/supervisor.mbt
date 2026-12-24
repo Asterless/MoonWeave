@@ -5,7 +5,7 @@
 pub struct SupervisorWork {
   worker_id : String
   session_id : String
-  partition : Int
+  partition : Int32
   batches : Array[@protocol.EventBatch]
   deltas : Array[@protocol.DeltaBatch]
   probe : @protocol.Probe?
@@ -15,26 +15,27 @@ pub struct SupervisorWork {
 ///|
 /// Errors in the finite Supervisor plan. These are deterministic and should
 /// be reported before the accept loop starts.
+#derive(Debug, Eq)
 pub(all) suberror SupervisorPlanError {
-  InvalidMaximumFrameBytes(Int)
+  InvalidMaximumFrameBytes(Int32)
   EmptyWorkerId
   EmptySessionId
-  InvalidPartition(Int)
+  InvalidPartition(Int32)
   DuplicateWorker(String)
-  DuplicatePartition(Int)
+  DuplicatePartition(Int32)
   DuplicateSession(String)
   DuplicateDelta(String)
   MissingCapability(worker~ : String, capability~ : String)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SupervisorWork::new(
   worker_id : String,
   session_id : String,
-  partition : Int,
+  partition : Int32,
   batches : Array[@protocol.EventBatch],
   probe? : @protocol.Probe,
-  deltas? : Array[@protocol.DeltaBatch] = [],
+  deltas~ : Array[@protocol.DeltaBatch] = [],
   required_capability? : String,
 ) -> SupervisorWork {
   {
@@ -59,7 +60,7 @@ pub fn SupervisorWork::session_id(self : SupervisorWork) -> String {
 }
 
 ///|
-pub fn SupervisorWork::partition(self : SupervisorWork) -> Int {
+pub fn SupervisorWork::partition(self : SupervisorWork) -> Int32 {
   self.partition
 }
 
@@ -89,23 +90,24 @@ pub fn SupervisorWork::required_capability(self : SupervisorWork) -> String? {
 
 ///|
 pub struct SupervisorRunSummary {
-  completed_workers : Int
-  failed_workers : Int
-  retried_connections : Int
+  completed_workers : Int32
+  failed_workers : Int32
+  retried_connections : Int32
   failures : Array[SupervisorFailure]
-  sent_batches : Int
-  sent_deltas : Int
+  sent_batches : Int32
+  sent_deltas : Int32
 }
 
 ///|
 /// Terminal failure retained by the Supervisor instead of cancelling unrelated
 /// Worker sessions.
+#derive(Debug, Eq)
 pub(all) struct SupervisorFailure {
   worker_id : String
-  partition : Int?
-  attempts : Int
+  partition : Int32?
+  attempts : Int32
   reason : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn SupervisorFailure::worker_id(self : SupervisorFailure) -> String {
@@ -113,12 +115,12 @@ pub fn SupervisorFailure::worker_id(self : SupervisorFailure) -> String {
 }
 
 ///|
-pub fn SupervisorFailure::partition(self : SupervisorFailure) -> Int? {
+pub fn SupervisorFailure::partition(self : SupervisorFailure) -> Int32? {
   self.partition
 }
 
 ///|
-pub fn SupervisorFailure::attempts(self : SupervisorFailure) -> Int {
+pub fn SupervisorFailure::attempts(self : SupervisorFailure) -> Int32 {
   self.attempts
 }
 
@@ -130,19 +132,21 @@ pub fn SupervisorFailure::reason(self : SupervisorFailure) -> String {
 ///|
 pub fn SupervisorRunSummary::completed_workers(
   self : SupervisorRunSummary,
-) -> Int {
+) -> Int32 {
   self.completed_workers
 }
 
 ///|
-pub fn SupervisorRunSummary::failed_workers(self : SupervisorRunSummary) -> Int {
+pub fn SupervisorRunSummary::failed_workers(
+  self : SupervisorRunSummary,
+) -> Int32 {
   self.failed_workers
 }
 
 ///|
 pub fn SupervisorRunSummary::retried_connections(
   self : SupervisorRunSummary,
-) -> Int {
+) -> Int32 {
   self.retried_connections
 }
 
@@ -154,12 +158,12 @@ pub fn SupervisorRunSummary::failures(
 }
 
 ///|
-pub fn SupervisorRunSummary::sent_batches(self : SupervisorRunSummary) -> Int {
+pub fn SupervisorRunSummary::sent_batches(self : SupervisorRunSummary) -> Int32 {
   self.sent_batches
 }
 
 ///|
-pub fn SupervisorRunSummary::sent_deltas(self : SupervisorRunSummary) -> Int {
+pub fn SupervisorRunSummary::sent_deltas(self : SupervisorRunSummary) -> Int32 {
   self.sent_deltas
 }
 
@@ -167,7 +171,7 @@ pub fn SupervisorRunSummary::sent_deltas(self : SupervisorRunSummary) -> Int {
 fn supervisor_work(
   works : ArrayView[SupervisorWork],
   worker_id : String,
-  requested_partition : Int?,
+  requested_partition : Int32?,
 ) -> SupervisorWork? {
   let mut found : SupervisorWork? = None
   for work in works {
@@ -189,7 +193,7 @@ fn supervisor_work(
 fn validate_supervisor_plan(
   control : @control.CoordinatorState,
   works : ArrayView[SupervisorWork],
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
 ) -> Unit raise FrameIoError {
   if maximum_frame_bytes <= 0 {
     raise FrameIoError::SupervisorPlan(
@@ -197,7 +201,7 @@ fn validate_supervisor_plan(
     )
   }
   let worker_partitions : Set[String] = Set([])
-  let partitions : Set[Int] = Set([])
+  let partitions : Set[Int32] = Set([])
   let sessions : Set[String] = Set([])
   let delta_ids : Set[String] = Set([])
   for work in works {
@@ -210,12 +214,12 @@ fn validate_supervisor_plan(
     let worker_partition_key = work.worker_id() +
       "#" +
       work.partition().to_string()
-    if !worker_partitions.add_and_check(worker_partition_key) {
+    if !worker_partitions.insert_and_check(worker_partition_key) {
       raise FrameIoError::SupervisorPlan(
         SupervisorPlanError::DuplicateWorker(work.worker_id()),
       )
     }
-    if !partitions.add_and_check(work.partition()) {
+    if !partitions.insert_and_check(work.partition()) {
       raise FrameIoError::SupervisorPlan(
         SupervisorPlanError::DuplicatePartition(work.partition()),
       )
@@ -225,14 +229,14 @@ fn validate_supervisor_plan(
         SupervisorPlanError::InvalidPartition(work.partition()),
       )
     }
-    if !sessions.add_and_check(work.session_id()) {
+    if !sessions.insert_and_check(work.session_id()) {
       raise FrameIoError::SupervisorPlan(
         SupervisorPlanError::DuplicateSession(work.session_id()),
       )
     }
     for delta in work.deltas() {
       if delta.delta_id().is_empty() ||
-        !delta_ids.add_and_check(delta.delta_id()) {
+        !delta_ids.insert_and_check(delta.delta_id()) {
         raise FrameIoError::SupervisorPlan(
           SupervisorPlanError::DuplicateDelta(delta.delta_id()),
         )
@@ -423,11 +427,11 @@ async fn run_supervised_session(
   batches : Array[@protocol.EventBatch],
   deltas : Array[@protocol.DeltaBatch],
   probe : @protocol.Probe?,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
   store : CoordinatorStore?,
   job_store : JobStore?,
   output_manifest : JobOutputManifest?,
-  drain_timeout_ms : Int,
+  drain_timeout_ms : Int32,
 ) -> CoordinatorRunSummary raise FrameIoError {
   match job_store {
     None => ()
@@ -629,6 +633,7 @@ async fn run_supervised_session(
             error => raise FrameIoError::Protocol(error)
           }
           write_frame(connection, drain, maximum_frame_bytes~)
+          wait_for_peer_close(connection, maximum_frame_bytes~)
         }
       }
       break
@@ -645,7 +650,7 @@ async fn run_supervised_session(
 
 ///|
 priv struct SupervisedAttemptResult {
-  attempts : Int
+  attempts : Int32
   summary : CoordinatorRunSummary?
   failure : SupervisorFailure?
 }
@@ -655,8 +660,8 @@ priv struct SupervisedAttemptResult {
 /// report an accept/read failure without inventing a Worker or partition.
 priv struct SupervisedAttemptIdentity {
   mut worker_id : String
-  mut partition : Int?
-  mut attempts : Int
+  mut partition : Int32?
+  mut attempts : Int32
 }
 
 ///|
@@ -668,9 +673,7 @@ async fn release_supervisor_claim(
   if claim_id.is_empty() {
     return
   }
-  claim_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  claim_lock.acquire()
   claimed.remove(claim_id)
   claim_lock.release()
 }
@@ -680,9 +683,7 @@ async fn accept_supervisor_connection(
   server : @socket.TcpServer,
   accept_lock : @async.Mutex,
 ) -> (@socket.Tcp, @socket.Addr) raise FrameIoError {
-  accept_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  accept_lock.acquire()
   defer accept_lock.release()
   server.accept() catch {
     error => raise FrameIoError::Io(@debug.to_string(error))
@@ -697,12 +698,12 @@ async fn supervise_one_connection(
   claimed : Set[String],
   claim_lock : @async.Mutex,
   accept_lock : @async.Mutex,
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
   store : CoordinatorStore?,
   retry_policy : RetryPolicy,
   job_store : JobStore?,
   output_manifest : JobOutputManifest?,
-  drain_timeout_ms : Int,
+  drain_timeout_ms : Int32,
   identity : SupervisedAttemptIdentity,
   auth_token : String?,
 ) -> SupervisedAttemptResult raise FrameIoError {
@@ -710,7 +711,7 @@ async fn supervise_one_connection(
   for ;; {
     let mut claimed_id = ""
     let mut claimed_worker_id = ""
-    let mut claimed_partition : Int? = None
+    let mut claimed_partition : Int32? = None
     let mut active_assignment : @control.PartitionAssignment? = None
     let outcome : Result[CoordinatorRunSummary, FrameIoError] = try {
       let (connection, _) = accept_supervisor_connection(server, accept_lock)
@@ -737,10 +738,8 @@ async fn supervise_one_connection(
         _ => ()
       }
       let claim_key = hello.worker_id() + "#" + work.partition().to_string()
-      claim_lock.acquire() catch {
-        error => raise FrameIoError::Io(@debug.to_string(error))
-      }
-      let unique = claimed.add_and_check(claim_key)
+      claim_lock.acquire()
+      let unique = claimed.insert_and_check(claim_key)
       claim_lock.release()
       if !unique {
         continue
@@ -802,9 +801,7 @@ async fn supervise_one_connection(
           attempt < retry_policy.max_attempts() {
           let delay = retry_policy.backoff_ms(attempt)
           if delay > 0 {
-            @async.sleep(delay) catch {
-              error => raise FrameIoError::Io(@debug.to_string(error))
-            }
+            @async.sleep(delay)
           }
           attempt += 1
           identity.attempts = attempt
@@ -848,7 +845,7 @@ pub async fn run_supervisor(
   server : @socket.TcpServer,
   control : @control.CoordinatorState,
   works : Array[SupervisorWork],
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> SupervisorRunSummary raise FrameIoError {
   let retry_policy = RetryPolicy::new(1, 0, 0) catch {
@@ -872,7 +869,7 @@ pub async fn run_supervisor_with_retry(
   control : @control.CoordinatorState,
   works : Array[SupervisorWork],
   retry_policy : RetryPolicy,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> SupervisorRunSummary raise FrameIoError {
   run_supervisor_impl(
@@ -893,7 +890,7 @@ pub async fn run_durable_supervisor(
   server : @socket.TcpServer,
   store : CoordinatorStore,
   works : Array[SupervisorWork],
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> SupervisorRunSummary raise FrameIoError {
   let retry_policy = RetryPolicy::new(1, 0, 0) catch {
@@ -921,7 +918,7 @@ pub async fn run_durable_supervisor_with_retry(
   store : CoordinatorStore,
   works : Array[SupervisorWork],
   retry_policy : RetryPolicy,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
   auth_token? : String,
 ) -> SupervisorRunSummary raise FrameIoError {
   let summary = run_supervisor_impl(
@@ -944,12 +941,12 @@ async fn run_supervisor_impl(
   server : @socket.TcpServer,
   control : @control.CoordinatorState,
   works : Array[SupervisorWork],
-  maximum_frame_bytes : Int,
+  maximum_frame_bytes : Int32,
   store : CoordinatorStore?,
   retry_policy : RetryPolicy,
   job_store? : JobStore,
   output_manifest? : JobOutputManifest,
-  drain_timeout_ms? : Int = 5000,
+  drain_timeout_ms~ : Int32 = 5000,
   auth_token? : String,
 ) -> SupervisorRunSummary raise FrameIoError {
   validate_supervisor_plan(control, works[:], maximum_frame_bytes)
@@ -1033,3 +1030,15 @@ async fn run_supervisor_impl(
     error => raise FrameIoError::Io(@debug.to_string(error))
   }
 }
+
+///|
+pub extend SupervisorPlanError with Debug::{to_repr}
+
+///|
+pub extend SupervisorPlanError with Eq::{not_equal, equal}
+
+///|
+pub extend SupervisorFailure with Debug::{to_repr}
+
+///|
+pub extend SupervisorFailure with Eq::{not_equal, equal}

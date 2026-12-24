@@ -86,7 +86,7 @@ async fn replay_reconciliation_unlocked(
   log : ReconciliationLog,
   coordinator : CoordinatorStore,
   job : JobStore,
-) -> (Int, Int) raise ReconciliationError {
+) -> (Int32, Int32) raise ReconciliationError {
   let mut recovered = 0
   let mut repaired_partitions = 0
   for transaction_id in log.pending_ids() {
@@ -306,19 +306,9 @@ pub async fn recover_worker_leases(
     maximum_bytes=coordinator.journal.maximum_bytes(),
   )
   defer log.close()
-  job.write_lock.acquire() catch {
-    error =>
-      raise ReconciliationError::JobStore(
-        JobStoreError::Io(@debug.to_string(error)),
-      )
-  }
+  job.write_lock.acquire()
   defer job.write_lock.release()
-  coordinator.write_lock.acquire() catch {
-    error =>
-      raise ReconciliationError::CoordinatorStore(
-        CoordinatorStoreError::Io(@debug.to_string(error)),
-      )
-  }
+  coordinator.write_lock.acquire()
   defer coordinator.write_lock.release()
   let mut replayed : ReconciliationPlan? = None
   for plan in log.pending.values() {

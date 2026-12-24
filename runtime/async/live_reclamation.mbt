@@ -16,14 +16,10 @@ async fn SourceBackedJob::acquire_ingress(
 ) -> Unit raise FrameIoError {
   for ;; {
     if self.lifecycle.phase() == LiveJobPhase::Paused {
-      @async.sleep(5) catch {
-        error => raise FrameIoError::Io(@debug.to_string(error))
-      }
+      @async.sleep(5)
       continue
     }
-    self.ingress_gate.acquire() catch {
-      error => raise FrameIoError::Io(@debug.to_string(error))
-    }
+    self.ingress_gate.acquire()
     if !self.supervising ||
       self.source.event_count() < 16 ||
       events.all(event => {
@@ -40,9 +36,7 @@ async fn SourceBackedJob::acquire_ingress(
       }
       raise FrameIoError::Handler("live source is sealed")
     }
-    @async.sleep(5) catch {
-      error => raise FrameIoError::Io(@debug.to_string(error))
-    }
+    @async.sleep(5)
   }
 }
 
@@ -56,7 +50,7 @@ fn SourceBackedJob::source_offsets(self : SourceBackedJob) -> Array[Int64] {
 ///|
 fn SourceBackedJob::input_floor(
   self : SourceBackedJob,
-  partition : Int,
+  partition : Int32,
   start : Int64,
 ) -> Int64 {
   self.source.retention
@@ -111,9 +105,7 @@ async fn SourceBackedJob::reclaim_running(
     self.lifecycle.phase() != LiveJobPhase::Open {
     return
   }
-  self.ingress_gate.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_gate.acquire()
   defer self.ingress_gate.release()
   let cuts = self.source_offsets()
   while !Array::makei(self.plan.partition_count(), partition => partition).all(partition => {
@@ -122,9 +114,7 @@ async fn SourceBackedJob::reclaim_running(
     if self.closed || self.lifecycle.phase() != LiveJobPhase::Open {
       return
     }
-    @async.sleep(5) catch {
-      error => raise FrameIoError::Io(@debug.to_string(error))
-    }
+    @async.sleep(5)
   }
   let ranges = self.source.retired.copy()
   for location in self.source.locations.values() {
@@ -155,13 +145,9 @@ async fn SourceBackedJob::reclaim_running(
     if self.closed || self.lifecycle.phase() != LiveJobPhase::Open {
       return
     }
-    @async.sleep(5) catch {
-      error => raise FrameIoError::Io(@debug.to_string(error))
-    }
+    @async.sleep(5)
   }
-  self.ingress_lock.acquire() catch {
-    error => raise FrameIoError::Io(@debug.to_string(error))
-  }
+  self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   if self.closed || self.lifecycle.phase() != LiveJobPhase::Open {
     return

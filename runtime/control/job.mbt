@@ -1,5 +1,6 @@
 ///|
 /// Lifecycle of one logical Job in the Coordinator control plane.
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum JobPhase {
   Created
   Running
@@ -7,10 +8,11 @@ pub(all) enum JobPhase {
   Succeeded
   Failed
   Cancelled
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 /// Lifecycle of one partition lease inside a Job.
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum JobPartitionPhase {
   Unassigned
   Assigned
@@ -18,71 +20,74 @@ pub(all) enum JobPartitionPhase {
   Draining
   Succeeded
   Failed
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 /// Errors raised by the pure Job lifecycle controller.
+#derive(Debug, Eq)
 pub(all) suberror JobError {
   EmptyReason
-  InvalidSnapshotVersion(Int)
+  InvalidSnapshotVersion(Int32)
   MalformedSnapshot
   Plan(@plan.PlanError)
   InvalidTransition(expected~ : JobPhase, actual~ : JobPhase)
   NotFullyAssigned
-  UnknownPartition(Int)
+  UnknownPartition(Int32)
   UnknownWorker(String)
-  AssignmentConflict(Int)
-  InvalidEpoch(Int)
+  AssignmentConflict(Int32)
+  InvalidEpoch(Int32)
   InvalidOffset(Int64)
   InvalidEventCount(Int64)
   WorkerMismatch(expected~ : String, actual~ : String)
-  EpochMismatch(expected~ : Int, actual~ : Int)
+  EpochMismatch(expected~ : Int32, actual~ : Int32)
   OffsetRegression(expected_at_least~ : Int64, actual~ : Int64)
   AppliedAheadOfPersisted
   ProgressAheadOfSent
-  PartitionFailed(Int)
-  PartitionNotRunning(Int)
+  PartitionFailed(Int32)
+  PartitionNotRunning(Int32)
   NotCaughtUp(expected~ : Int64, actual~ : Int64)
-  PartitionNotDraining(Int)
-  PendingEvents(Int, Int)
-} derive(Debug, Eq)
+  PartitionNotDraining(Int32)
+  PendingEvents(Int32, Int32)
+}
 
 ///|
 /// Coordinator-visible state for one Job partition. Offsets are source
 /// offsets, while phase describes the lifecycle of the corresponding lease.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobPartition {
-  partition : Int
+  partition : Int32
   worker_id : String
-  epoch : Int
+  epoch : Int32
   start_offset : Int64
   mut next_offset : Int64
   mut persisted_offset : Int64
   mut applied_offset : Int64
   mut phase : JobPartitionPhase
   mut failure_reason : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// One durable replacement decision for a failed Job partition.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobReassignment {
-  partition : Int
+  partition : Int32
   worker_id : String
-  epoch : Int
+  epoch : Int32
   start_offset : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn JobReassignment::new(
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   start_offset : Int64,
 ) -> JobReassignment {
   { partition, worker_id, epoch, start_offset, }
 }
 
 ///|
-pub fn JobReassignment::partition(self : JobReassignment) -> Int {
+pub fn JobReassignment::partition(self : JobReassignment) -> Int32 {
   self.partition
 }
 
@@ -92,7 +97,7 @@ pub fn JobReassignment::worker_id(self : JobReassignment) -> String {
 }
 
 ///|
-pub fn JobReassignment::epoch(self : JobReassignment) -> Int {
+pub fn JobReassignment::epoch(self : JobReassignment) -> Int32 {
   self.epoch
 }
 
@@ -102,7 +107,7 @@ pub fn JobReassignment::start_offset(self : JobReassignment) -> Int64 {
 }
 
 ///|
-pub fn JobPartition::partition(self : JobPartition) -> Int {
+pub fn JobPartition::partition(self : JobPartition) -> Int32 {
   self.partition
 }
 
@@ -112,7 +117,7 @@ pub fn JobPartition::worker_id(self : JobPartition) -> String {
 }
 
 ///|
-pub fn JobPartition::epoch(self : JobPartition) -> Int {
+pub fn JobPartition::epoch(self : JobPartition) -> Int32 {
   self.epoch
 }
 
@@ -164,20 +169,21 @@ fn JobPartition::copy(self : JobPartition) -> JobPartition {
 ///|
 /// Durable data view of a Job lifecycle. The static topology is repeated here
 /// so a store can restore a Job without relying on an external plan registry.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobSnapshot {
-  version : Int
+  version : Int32
   job_id : String
   operator_id : String
-  partition_count : Int
+  partition_count : Int32
   workers : Array[String]
   routes : Array[@plan.ExchangeRoute]
   phase : JobPhase
   partitions : Array[JobPartition]
   failure_reason : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-pub fn JobSnapshot::version(self : JobSnapshot) -> Int {
+pub fn JobSnapshot::version(self : JobSnapshot) -> Int32 {
   self.version
 }
 
@@ -192,7 +198,7 @@ pub fn JobSnapshot::operator_id(self : JobSnapshot) -> String {
 }
 
 ///|
-pub fn JobSnapshot::partition_count(self : JobSnapshot) -> Int {
+pub fn JobSnapshot::partition_count(self : JobSnapshot) -> Int32 {
   self.partition_count
 }
 
@@ -229,7 +235,7 @@ pub fn JobSnapshot::failure_reason(self : JobSnapshot) -> String? {
 pub struct JobState {
   mut spec : @plan.JobSpec
   mut phase : JobPhase
-  partitions : Map[Int, JobPartition]
+  partitions : Map[Int32, JobPartition]
   mut failure_reason : String?
 }
 
@@ -260,7 +266,7 @@ pub fn JobState::allow_worker(
 
 ///|
 pub fn JobState::new(spec : @plan.JobSpec) -> JobState {
-  let partitions : Map[Int, JobPartition] = Map([])
+  let partitions : Map[Int32, JobPartition] = Map([])
   for partition in 0..<spec.partition_count() {
     partitions[partition] = JobPartition::{
       partition,
@@ -293,7 +299,7 @@ pub fn JobState::operator_id(self : JobState) -> String {
 }
 
 ///|
-pub fn JobState::partition_count(self : JobState) -> Int {
+pub fn JobState::partition_count(self : JobState) -> Int32 {
   self.spec.partition_count()
 }
 
@@ -315,7 +321,7 @@ pub fn JobState::partitions(self : JobState) -> Array[JobPartition] {
 }
 
 ///|
-pub fn JobState::partition(self : JobState, partition : Int) -> JobPartition? {
+pub fn JobState::partition(self : JobState, partition : Int32) -> JobPartition? {
   self.partitions.get(partition)
 }
 
@@ -390,9 +396,9 @@ pub fn JobState::from_snapshot(
     error => raise JobError::Plan(error)
   }
   let state = JobState::new(spec)
-  let seen : Set[Int] = Set([])
+  let seen : Set[Int32] = Set([])
   for value in snapshot.partitions {
-    if !seen.add_and_check(value.partition) {
+    if !seen.insert_and_check(value.partition) {
       raise JobError::AssignmentConflict(value.partition)
     }
     validate_snapshot_partition(spec, value)
@@ -448,7 +454,7 @@ pub fn JobState::from_snapshot(
 ///|
 fn JobState::checked_partition(
   self : JobState,
-  partition : Int,
+  partition : Int32,
 ) -> JobPartition raise JobError {
   match self.partitions.get(partition) {
     Some(value) => value
@@ -460,7 +466,7 @@ fn JobState::checked_partition(
 fn check_identity(
   current : JobPartition,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
 ) -> Unit raise JobError {
   if current.worker_id != worker_id {
     raise JobError::WorkerMismatch(expected=current.worker_id, actual=worker_id)
@@ -475,9 +481,9 @@ fn check_identity(
 /// idempotent; changing an existing lease requires an explicit reassign path.
 pub fn JobState::assign(
   self : JobState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   start_offset : Int64,
 ) -> JobPartition raise JobError {
   if self.phase != JobPhase::Created {
@@ -553,9 +559,9 @@ pub fn JobState::start(self : JobState) -> Unit raise JobError {
 /// Record a source reservation before its batch enters the network.
 pub fn JobState::record_batch_sent(
   self : JobState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   first_offset : Int64,
   event_count : Int64,
 ) -> Int64 raise JobError {
@@ -589,9 +595,9 @@ pub fn JobState::record_batch_sent(
 /// Record monotone worker progress, bounded by the source cursor already sent.
 pub fn JobState::record_progress(
   self : JobState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   persisted_offset : Int64,
   applied_offset : Int64,
 ) -> Unit raise JobError {
@@ -662,9 +668,9 @@ pub fn JobState::drain(self : JobState) -> Unit raise JobError {
 /// fence its Worker and install a higher-epoch replacement with `reassign`.
 pub fn JobState::fail_partition(
   self : JobState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   reason : String,
 ) -> Unit raise JobError {
   if self.phase != JobPhase::Running && self.phase != JobPhase::Draining {
@@ -692,9 +698,9 @@ pub fn JobState::fail_partition(
 /// current Running/Draining phase.
 pub fn JobState::reassign(
   self : JobState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
   start_offset : Int64,
 ) -> JobPartition raise JobError {
   if self.phase != JobPhase::Running && self.phase != JobPhase::Draining {
@@ -745,9 +751,9 @@ pub fn JobState::reassign(
 /// epoch; a migration bundle subsequently restores its durable cursors/state.
 pub fn JobState::move_partition(
   self : JobState,
-  partition : Int,
+  partition : Int32,
   source_worker_id : String,
-  source_epoch : Int,
+  source_epoch : Int32,
   replacement_worker_id : String,
 ) -> JobPartition raise JobError {
   let current = self.checked_partition(partition)
@@ -781,10 +787,10 @@ pub fn JobState::reassign_many(
   reassignments : ArrayView[JobReassignment],
 ) -> Array[JobPartition] raise JobError {
   let preview = JobState::from_snapshot(self.snapshot())
-  let seen : Set[Int] = Set([])
+  let seen : Set[Int32] = Set([])
   let result : Array[JobPartition] = []
   for item in reassignments {
-    if !seen.add_and_check(item.partition) {
+    if !seen.insert_and_check(item.partition) {
       raise JobError::AssignmentConflict(item.partition)
     }
     result.push(
@@ -822,9 +828,9 @@ pub fn JobState::recover_many(
     )
   }
   let preview = JobState::from_snapshot(self.snapshot())
-  let seen : Set[Int] = Set([])
+  let seen : Set[Int32] = Set([])
   for item in reassignments {
-    if !seen.add_and_check(item.partition) {
+    if !seen.insert_and_check(item.partition) {
       raise JobError::AssignmentConflict(item.partition)
     }
     let current = preview.checked_partition(item.partition)
@@ -877,10 +883,10 @@ pub fn JobState::recover_many(
 /// Mark one partition stopped after its pending causal work has drained.
 pub fn JobState::stop_partition(
   self : JobState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
-  pending_events : Int,
+  epoch : Int32,
+  pending_events : Int32,
 ) -> Unit raise JobError {
   if self.phase != JobPhase::Running && self.phase != JobPhase::Draining {
     raise JobError::InvalidTransition(
@@ -957,3 +963,75 @@ pub fn JobState::cancel(self : JobState) -> Unit raise JobError {
     }
   }
 }
+
+///|
+pub extend JobPhase with Debug::{to_repr}
+
+///|
+pub extend JobPhase with Eq::{not_equal, equal}
+
+///|
+pub extend JobPhase with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend JobPhase with ToJson::{to_json}
+
+///|
+pub extend JobPhase with FromJson::{from_json}
+
+///|
+pub extend JobPartitionPhase with Debug::{to_repr}
+
+///|
+pub extend JobPartitionPhase with Eq::{not_equal, equal}
+
+///|
+pub extend JobPartitionPhase with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend JobPartitionPhase with ToJson::{to_json}
+
+///|
+pub extend JobPartitionPhase with FromJson::{from_json}
+
+///|
+pub extend JobError with Debug::{to_repr}
+
+///|
+pub extend JobError with Eq::{not_equal, equal}
+
+///|
+pub extend JobPartition with Debug::{to_repr}
+
+///|
+pub extend JobPartition with Eq::{not_equal, equal}
+
+///|
+pub extend JobPartition with ToJson::{to_json}
+
+///|
+pub extend JobPartition with FromJson::{from_json}
+
+///|
+pub extend JobReassignment with Debug::{to_repr}
+
+///|
+pub extend JobReassignment with Eq::{not_equal, equal}
+
+///|
+pub extend JobReassignment with ToJson::{to_json}
+
+///|
+pub extend JobReassignment with FromJson::{from_json}
+
+///|
+pub extend JobSnapshot with Debug::{to_repr}
+
+///|
+pub extend JobSnapshot with Eq::{not_equal, equal}
+
+///|
+pub extend JobSnapshot with ToJson::{to_json}
+
+///|
+pub extend JobSnapshot with FromJson::{from_json}

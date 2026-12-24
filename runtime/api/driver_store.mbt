@@ -2,8 +2,9 @@
 /// One durable Driver command. Input events are retained here until the
 /// Coordinator has lowered them into its SourceLog; this makes a Driver retry
 /// independent from the network connection that carried the first attempt.
+#derive(Debug, Eq, ToJson, FromJson)
 struct DriverJournalEntry {
-  version : Int
+  version : Int32
   kind : String
   submission : JobSubmission?
   events : Array[Event]
@@ -14,11 +15,11 @@ struct DriverJournalEntry {
   update_submission : JobSubmission?
   rescale_workers : Array[String]?
   rescale_resume : Bool?
-  parallelism : Int?
-  rescale_parallelism : Int?
+  parallelism : Int32?
+  rescale_parallelism : Int32?
   graph_update : JobSubmission?
   authority : DriverAuthoritySnapshot?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Async durable state for one submitted Job. It is intentionally separate
@@ -38,13 +39,13 @@ pub struct DriverStore {
   mut paused : Bool
   mut rescale_workers : Array[String]?
   mut rescale_resume : Bool
-  mut parallelism : Int
-  mut rescale_parallelism : Int?
+  mut parallelism : Int32
+  mut rescale_parallelism : Int32?
   mut graph_update : JobSubmission?
   inputs : Array[Event]
   mut event_index : Map[@causal.EventId, Event]
   mut retired : Array[@causal.EventRange]
-  maximum_events : Int
+  maximum_events : Int32
   write_lock : @async_runtime.Mutex
 }
 
@@ -381,9 +382,9 @@ fn DriverStore::install_entry(
 ///|
 pub async fn DriverStore::open(
   path : String,
-  registry? : OperatorRegistry = OperatorRegistry::builtins(),
+  registry~ : OperatorRegistry = OperatorRegistry::builtins(),
   maximum_bytes? : Int64,
-  maximum_events? : Int = 100000,
+  maximum_events~ : Int32 = 100000,
 ) -> DriverStore raise ApiError {
   if path.is_empty() {
     raise ApiError::Cluster("Driver store path is empty")
@@ -506,9 +507,7 @@ pub async fn DriverStore::submit(
   self : DriverStore,
   submission : JobSubmission,
 ) -> JobRunStatus raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver store", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   let submission = driver_owned(submission)
@@ -573,9 +572,7 @@ pub async fn DriverStore::update(
   self : DriverStore,
   submission : JobSubmission,
 ) -> JobRunStatus raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver update", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   let new_job = self.validate_update(submission)
   let entry = DriverJournalEntry::{
@@ -600,9 +597,7 @@ pub async fn DriverStore::input(
   self : DriverStore,
   events : ArrayView[Event],
 ) -> JobRunStatus raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver store", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   let owned = driver_owned(events.to_owned())
@@ -624,9 +619,7 @@ pub async fn DriverStore::input(
 pub async fn DriverStore::drain(
   self : DriverStore,
 ) -> JobRunStatus raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver store", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if self.phase == JobRunPhase::Succeeded || self.phase == JobRunPhase::Draining {
@@ -652,9 +645,7 @@ pub async fn DriverStore::drain(
 pub async fn DriverStore::pause(
   self : DriverStore,
 ) -> JobRunStatus raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver pause", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if self.phase != JobRunPhase::Running {
@@ -683,9 +674,7 @@ pub async fn DriverStore::pause(
 pub async fn DriverStore::resume(
   self : DriverStore,
 ) -> JobRunStatus raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver resume", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if self.phase != JobRunPhase::Running {
@@ -713,9 +702,7 @@ pub async fn DriverStore::resume(
 pub async fn DriverStore::cancel(
   self : DriverStore,
 ) -> JobRunStatus raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver store", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if self.phase == JobRunPhase::Cancelled {
@@ -745,9 +732,7 @@ pub async fn DriverStore::cancel(
 async fn DriverStore::succeed(
   self : DriverStore,
 ) -> JobRunStatus raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if self.phase == JobRunPhase::Succeeded {
@@ -781,9 +766,7 @@ async fn DriverStore::fail(
   self : DriverStore,
   reason : String,
 ) -> JobRunStatus raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   if reason.is_empty() {
@@ -812,9 +795,7 @@ pub async fn DriverStore::compact(
   self : DriverStore,
   retired? : Array[@causal.EventRange],
 ) -> Unit raise ApiError {
-  self.write_lock.acquire() catch {
-    error => raise driver_error("lock Driver store", error)
-  }
+  self.write_lock.acquire()
   defer self.write_lock.release()
   self.check_open()
   guard self.submission is Some(submission) else { return }
@@ -988,3 +969,15 @@ pub async fn DriverStore::handle(
     error => Err(@debug.to_string(error))
   }
 }
+
+///|
+pub extend DriverJournalEntry with Debug::{to_repr}
+
+///|
+pub extend DriverJournalEntry with Eq::{not_equal, equal}
+
+///|
+pub extend DriverJournalEntry with ToJson::{to_json}
+
+///|
+pub extend DriverJournalEntry with FromJson::{from_json}

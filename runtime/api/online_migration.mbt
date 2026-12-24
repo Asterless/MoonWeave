@@ -34,9 +34,7 @@ async fn capture_online_migration(
       )
     catch {
       ApiError::Cluster(reason) if reason.contains("Busy(") && attempt < 999 =>
-        @async_runtime.sleep(10) catch {
-          error => raise driver_error("wait for Worker quiescence", error)
-        }
+        @async_runtime.sleep(10)
       error => raise error
     } noraise {
       _ => return
@@ -50,7 +48,7 @@ async fn resume_online_migration(
   job_store : @runtime.JobStore,
   job : CompiledJob,
   config : CoordinatorNodeConfig,
-  assignments : Map[Int, @control.PartitionAssignment],
+  assignments : Map[Int32, @control.PartitionAssignment],
   log : NodeMigrationLog,
   intent : NodeMigrationIntent,
   confirm_authority? : async () -> Unit raise ApiError,

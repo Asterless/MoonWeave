@@ -2,7 +2,7 @@
 async test "driver coordinator binds both endpoints before a submission" {
   let directory = @fs.tmpdir(prefix="moonweave-driver-coordinator")
   let store_path = directory + "/driver.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(store_path) catch {
       _ => ()
     }
@@ -12,7 +12,7 @@ async test "driver coordinator binds both endpoints before a submission" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   @async_runtime.with_timeout(30000, () => {
     let store = DriverStore::open(store_path)
     let data_config = CoordinatorNodeConfig::new(

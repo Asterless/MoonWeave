@@ -1,18 +1,20 @@
 ///|
 /// Errors raised while loading or atomically replacing a worker checkpoint.
+#derive(Debug, Eq)
 pub(all) suberror CheckpointError {
   EmptyPath
   InvalidField
   Malformed
   Io(String)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Durable worker progress manifest. It describes a verified WAL prefix and
 /// logical input/application offsets; it is not a replacement for the WAL.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Checkpoint {
-  partition : Int
-  epoch : Int
+  partition : Int32
+  epoch : Int32
   wal_offset : Int64
   delta_wal_offset : Int64
   persisted_offset : Int64
@@ -21,17 +23,17 @@ pub(all) struct Checkpoint {
   state_schema : String
   operator_state : Json?
   watermark : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Checkpoint::new(
-  partition : Int,
-  epoch : Int,
+  partition : Int32,
+  epoch : Int32,
   wal_offset : Int64,
   persisted_offset : Int64,
   applied_offset : Int64,
   frontier_digest : String,
-  delta_wal_offset? : Int64 = 0L,
+  delta_wal_offset~ : Int64 = 0L,
   state_schema~ : String,
   operator_state? : Json,
   watermark? : Int64,
@@ -63,12 +65,12 @@ pub fn Checkpoint::new(
 }
 
 ///|
-pub fn Checkpoint::partition(self : Checkpoint) -> Int {
+pub fn Checkpoint::partition(self : Checkpoint) -> Int32 {
   self.partition
 }
 
 ///|
-pub fn Checkpoint::epoch(self : Checkpoint) -> Int {
+pub fn Checkpoint::epoch(self : Checkpoint) -> Int32 {
   self.epoch
 }
 
@@ -189,3 +191,21 @@ pub async fn Checkpoint::save(
   }
   lock.close()
 }
+
+///|
+pub extend CheckpointError with Debug::{to_repr}
+
+///|
+pub extend CheckpointError with Eq::{not_equal, equal}
+
+///|
+pub extend Checkpoint with Debug::{to_repr}
+
+///|
+pub extend Checkpoint with Eq::{not_equal, equal}
+
+///|
+pub extend Checkpoint with ToJson::{to_json}
+
+///|
+pub extend Checkpoint with FromJson::{from_json}

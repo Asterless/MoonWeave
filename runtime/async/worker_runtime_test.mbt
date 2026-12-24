@@ -58,7 +58,7 @@ async fn with_worker_recovery_paths(f : async (String, String) -> Unit) -> Unit 
   let directory = @fs.tmpdir(prefix="moonweave-worker")
   let wal_path = directory + "/events.wal"
   let checkpoint_path = directory + "/worker.json"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -77,7 +77,7 @@ async fn with_worker_recovery_paths(f : async (String, String) -> Unit) -> Unit 
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   f(wal_path, checkpoint_path)
 }
 
@@ -127,6 +127,8 @@ async test "worker recovers WAL and suppresses a resent batch" {
         coordinator.accept_frame(persisted)
         let applied = read_frame(connection)
         coordinator.accept_frame(applied)
+        let applied_credit = read_frame(connection)
+        coordinator.accept_frame(applied_credit)
         let drain = outbound.build(@protocol.FrameKind::Drain, "{}")
         write_frame(connection, drain)
       }
@@ -179,6 +181,8 @@ async test "worker recovers WAL and suppresses a resent batch" {
         coordinator.accept_frame(duplicate_ack)
         let duplicate_progress = read_frame(connection)
         coordinator.accept_frame(duplicate_progress)
+        let duplicate_credit = read_frame(connection)
+        coordinator.accept_frame(duplicate_credit)
         assert_eq(coordinator.last_persisted_offset(), 0L)
         assert_eq(coordinator.last_applied_offset(), 0L)
         let drain = outbound.build(@protocol.FrameKind::Drain, "{}")
@@ -544,7 +548,7 @@ async test "worker rejects causal identity conflict before WAL append" {
 async test "worker emits heartbeats while the connection is idle" {
   let directory = @fs.tmpdir(prefix="moonweave-heartbeat")
   let wal_path = directory + "/worker.wal"
-  defer {
+  defer @async_runtime.protect_from_cancel(() => {
     @fs.remove(wal_path) catch {
       _ => ()
     }
@@ -554,7 +558,7 @@ async test "worker emits heartbeats while the connection is idle" {
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let server = @socket.TcpServer(
     @socket.Addr::parse("127.0.0.1:0"),
     reuse_addr=true,

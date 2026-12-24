@@ -2,6 +2,7 @@
 let assignment_query_capability = "moonweave:assignment-query:v1"
 
 ///|
+#derive(ToJson, FromJson)
 struct WorkerAllocation {
   job_id : String
   phase : JobRunPhase
@@ -9,9 +10,9 @@ struct WorkerAllocation {
   submission : JobSubmission
   control_endpoint : NodeEndpoint
   targets : Array[(GraphEdge, JobSubmission)]
-  parallelism : Int
+  parallelism : Int32
   migration : WorkerMigrationRequest?
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn CoordinatorService::worker_withdrawn(
@@ -118,7 +119,7 @@ async fn CoordinatorService::reply_worker_allocation(
 async fn CompiledJob::worker_allocation(
   self : CompiledJob,
   config : WorkerNodeConfig,
-  seed : Int,
+  seed : Int32,
   report? : WorkerMigrationReport,
 ) -> WorkerAllocation {
   let connection = connect_worker_coordinator(config, seed)
@@ -177,9 +178,9 @@ async fn CompiledJob::worker_allocation(
     allocation.parallelism > self.partition_count() {
     raise ApiError::InvalidWorkerAssignment("invalid allocation parallelism")
   }
-  let seen : Set[Int] = Set([])
+  let seen : Set[Int32] = Set([])
   for assignment in allocation.assignments {
-    if !seen.add_and_check(assignment.partition()) ||
+    if !seen.insert_and_check(assignment.partition()) ||
       assignment.partition() < 0 ||
       assignment.partition() >= self.partition_count() ||
       assignment.epoch() < 0 ||
@@ -273,16 +274,16 @@ async fn CompiledJob::run_worker_service_registered(
   }
   ensure_live_storage(config.storage_dir)
   (@async_runtime.with_task_group <| group => {
-    let lanes : Map[Int, @runtime.ExecutionLane] = Map([])
+    let lanes : Map[Int32, @runtime.ExecutionLane] = Map([])
     let tasks : Map[
-      Int,
+      Int32,
       (
         @protocol.AssignmentSpec,
         String,
         @async_runtime.Task[Result[WorkerNodeSummary, String]],
       ),
     ] = Map([])
-    let finished : Set[(Int, Int)] = Set([])
+    let finished : Set[(Int32, Int32)] = Set([])
     let mut completed_tasks = 0
     let mut failed_tasks = 0
     let mut replayed_batches = 0
@@ -328,7 +329,7 @@ async fn CompiledJob::run_worker_service_registered(
       for partition, (assignment, _, task) in tasks.copy() {
         match task.try_wait() {
           Some(Ok(summary)) => {
-            finished.add((partition, assignment.epoch()))
+            finished.insert((partition, assignment.epoch()))
             tasks.remove(partition)
             completed_tasks += 1
             replayed_batches += summary.replayed_batches()
@@ -406,3 +407,9 @@ async fn CompiledJob::run_worker_service_registered(
     error => raise driver_error("Worker service", error)
   }
 }
+
+///|
+pub extend WorkerAllocation with ToJson::{to_json}
+
+///|
+pub extend WorkerAllocation with FromJson::{from_json}

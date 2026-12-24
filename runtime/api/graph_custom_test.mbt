@@ -1,7 +1,8 @@
 ///|
+#cfg(not(platform="windows"))
 async test "graph static callbacks retain causal metadata and isolate multi-output identities" {
   let root = @fs.tmpdir(prefix="moonweave-graph-custom")
-  defer @fs.rmdir(root, recursive=true)
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
   let implementation = @task.CustomOperator::new(
     "expand",
     1,
@@ -19,7 +20,7 @@ async test "graph static callbacks retain causal metadata and isolate multi-outp
       guard record.payload() is Object(fields) else {
         raise @task.TaskError::Custom("object required")
       }
-      let expected : Int = @json.from_json(fields["parents"]) catch {
+      let expected : Int32 = @json.from_json(fields["parents"]) catch {
         _ => raise @task.TaskError::Custom("parents required")
       }
       if record.parents().length() != expected {

@@ -1,13 +1,14 @@
 ///|
 /// Semantic identity of a built-in operator. This pure Task contract is
 /// independent of a particular MoonBit backend.
+#derive(Debug, Eq, Compare, ToJson, FromJson)
 pub(all) enum OperatorKind {
   KeyedSum
   Reachability
   SecurityChain
   Custom(
     String,
-    Int,
+    Int32,
     String,
     String,
     String,
@@ -15,9 +16,9 @@ pub(all) enum OperatorKind {
     String,
     String,
     Bool,
-    Bool
+    Bool,
   )
-} derive(Debug, Eq, Compare, ToJson, FromJson)
+}
 
 ///|
 pub fn OperatorKind::id(self : OperatorKind) -> String {
@@ -30,7 +31,7 @@ pub fn OperatorKind::id(self : OperatorKind) -> String {
 }
 
 ///|
-pub fn OperatorKind::version(self : OperatorKind) -> Int {
+pub fn OperatorKind::version(self : OperatorKind) -> Int32 {
   match self {
     KeyedSum | Reachability | SecurityChain => 1
     Custom(_, version, _, _, _, _, _, _, _, _) => version
@@ -114,7 +115,7 @@ pub fn OperatorKind::deterministic(self : OperatorKind) -> Bool {
 /// Construct the serializable identity for a compile-time custom operator.
 pub fn OperatorKind::custom(
   id : String,
-  version : Int,
+  version : Int32,
   code_digest : String,
   state_schema : String,
   input_schema : String,
@@ -205,3 +206,18 @@ pub fn OperatorKind::validate_payload(
     Custom(_, _, _, _, _, _, _, _, _, _) => ()
   }
 }
+
+///|
+pub extend OperatorKind with Debug::{to_repr}
+
+///|
+pub extend OperatorKind with Eq::{not_equal, equal}
+
+///|
+pub extend OperatorKind with Compare::{lt, le, ge, compare, gt}
+
+///|
+pub extend OperatorKind with ToJson::{to_json}
+
+///|
+pub extend OperatorKind with FromJson::{from_json}

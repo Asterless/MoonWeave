@@ -1,5 +1,5 @@
 ///|
-fn output_consumer_checkpoint_path(prefix : String, epoch : Int) -> String {
+fn output_consumer_checkpoint_path(prefix : String, epoch : Int32) -> String {
   prefix + "-e" + epoch.to_string() + ".wal"
 }
 
@@ -18,13 +18,13 @@ pub async fn run_worker_task(
   task : @task.Task,
   output_handler : (@task.TaskOutput) -> Unit raise,
   checkpoint_path? : String,
-  maximum_frame_bytes? : Int = 4 * 1024 * 1024,
-  initial_credit_events? : Int64 = 128L,
-  initial_credit_bytes? : Int64 = 4L * 1024L * 1024L,
-  heartbeat_interval_ms? : Int = 0,
+  maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
+  initial_credit_events~ : Int64 = 128L,
+  initial_credit_bytes~ : Int64 = 4L * 1024L * 1024L,
+  heartbeat_interval_ms~ : Int32 = 0,
   delta_wal_path? : String,
   output_log_path? : String,
-  dynamic_assignment? : Bool = false,
+  dynamic_assignment~ : Bool = false,
   auth_token? : String,
   job_id? : String,
   output_delivery? : async (TaskOutputRecord) -> Unit,

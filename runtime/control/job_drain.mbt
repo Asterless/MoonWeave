@@ -3,9 +3,9 @@
 /// be running or awaiting an explicit failed-lease replacement.
 pub fn JobState::drain_partition(
   self : JobState,
-  partition : Int,
+  partition : Int32,
   worker_id : String,
-  epoch : Int,
+  epoch : Int32,
 ) -> Unit raise JobError {
   if self.phase != JobPhase::Running && self.phase != JobPhase::Draining {
     raise JobError::InvalidTransition(

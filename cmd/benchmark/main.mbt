@@ -1,5 +1,5 @@
 ///|
-fn event_count(args : Array[String]) -> Int {
+fn event_count(args : Array[String]) -> Int32 {
   let mut index = 0
   while index + 1 < args.length() {
     if args[index] == "--events" {

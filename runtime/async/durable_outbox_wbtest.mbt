@@ -2,7 +2,7 @@
 async test "outbox retains lock discipline on a WAL failure and during compaction" {
   let directory = @fs.tmpdir(prefix="moonweave-outbox-lock")
   let path = directory + "/outbox.wal"
-  defer {
+  defer @async.protect_from_cancel(() => {
     @fs.remove(path) catch {
       _ => ()
     }
@@ -15,7 +15,7 @@ async test "outbox retains lock discipline on a WAL failure and during compactio
     @fs.rmdir(directory) catch {
       _ => ()
     }
-  }
+  })
   let delta = @protocol.DeltaBatch::new("io-failure", 0, 0, 1, 0, [
     @protocol.EventRecord::new(
       @causal.EventId::new("source", 0),
