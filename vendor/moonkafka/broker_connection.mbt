@@ -22,7 +22,7 @@ pub(all) enum BrokerStream {
 /// TLS settings for a broker connection. `server_name` drives SNI and
 /// certificate verification; `ca_pem_file` overrides the system trust
 /// roots with a custom CA bundle.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct TlsClientOptions {
   server_name : String
   verify_certificates : Bool
@@ -346,6 +346,3 @@ async fn BrokerConnection::read_frame(self : BrokerConnection) -> Bytes {
     e => raise TransportError::ConnectionClosed("broker closed mid-frame: \{e}")
   }
 }
-
-///|
-pub extend TlsClientOptions with Debug::{to_repr}

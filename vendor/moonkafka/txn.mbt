@@ -19,7 +19,7 @@
 
 ///|
 /// One partition's outcome from AddPartitionsToTxn / TxnOffsetCommit.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct TxnPartitionResult {
   topic : String
   partition : Int32
@@ -29,7 +29,7 @@ pub struct TxnPartitionResult {
 ///|
 /// EndTxn v5 outcome: the broker error code plus the (possibly bumped)
 /// producer identity the coordinator returns (v5, KIP-890 part 2).
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct EndTxnResult {
   error_code : Int32
   producer_id : Int64
@@ -38,7 +38,7 @@ pub struct EndTxnResult {
 
 ///|
 /// One offset destined for TxnOffsetCommit within a transaction.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct TxnOffset {
   partition : Int32
   offset : Int64
@@ -357,12 +357,3 @@ fn txn_retriable_code(code : Int32) -> Bool {
 fn txn_fenced_code(code : Int32) -> Bool {
   code == 47 || code == 90
 }
-
-///|
-pub extend TxnPartitionResult with Debug::{to_repr}
-
-///|
-pub extend EndTxnResult with Debug::{to_repr}
-
-///|
-pub extend TxnOffset with Debug::{to_repr}

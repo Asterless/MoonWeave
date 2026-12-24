@@ -199,7 +199,7 @@ const API_VERSIONS_VERSION : Int32 = 3
 ///|
 /// One row of the driver's version matrix: the contiguous range of
 /// versions whose codecs are implemented for one API.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ApiRange {
   key : Int32
   name : String
@@ -637,6 +637,3 @@ pub fn BrokerConnection::api_version(
       )
   }
 }
-
-///|
-pub extend ApiRange with Debug::{to_repr}

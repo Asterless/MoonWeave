@@ -12,7 +12,7 @@
 
 ///|
 /// One active producer for a partition, as DescribeProducers reports it.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminActiveProducer {
   producer_id : Int64
   producer_epoch : Int32
@@ -29,7 +29,7 @@ pub struct AdminActiveProducer {
 
 ///|
 /// One partition's DescribeProducers result (error codes as values).
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminDescribeProducerPartition {
   partition_index : Int32
   error_code : Int32
@@ -39,7 +39,7 @@ pub struct AdminDescribeProducerPartition {
 
 ///|
 /// One topic's DescribeProducers result.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminDescribeProducersTopic {
   name : String
   partitions : Array[AdminDescribeProducerPartition]
@@ -168,7 +168,7 @@ pub async fn Admin::describe_producers(
 ///|
 /// One topic and its partitions inside an in-flight transaction, as
 /// DescribeTransactions reports it.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminTransactionTopic {
   topic : String
   partitions : Array[Int32]
@@ -177,7 +177,7 @@ pub struct AdminTransactionTopic {
 ///|
 /// One transactional id's DescribeTransactions result (error codes as
 /// values). `topics` is empty once the transaction is no longer active.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminDescribeTransaction {
   error_code : Int32
   transactional_id : String
@@ -303,7 +303,7 @@ pub async fn Admin::describe_transactions(
 
 ///|
 /// One transactional id listed by ListTransactions.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminListedTransaction {
   transactional_id : String
   producer_id : Int64
@@ -317,7 +317,7 @@ pub struct AdminListedTransaction {
 /// error covers the whole listing, and `transactions` is empty when it is
 /// non-zero. `unknown_state_filters` echoes any request filters the
 /// coordinator did not recognize.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminListTransactionsResult {
   error_code : Int32
   unknown_state_filters : Array[String]
@@ -476,24 +476,3 @@ async fn Admin::list_transactions_once(
     transactions: order.map(fn(id) { by_id[id] }),
   }
 }
-
-///|
-pub extend AdminActiveProducer with Debug::{to_repr}
-
-///|
-pub extend AdminDescribeProducerPartition with Debug::{to_repr}
-
-///|
-pub extend AdminDescribeProducersTopic with Debug::{to_repr}
-
-///|
-pub extend AdminTransactionTopic with Debug::{to_repr}
-
-///|
-pub extend AdminDescribeTransaction with Debug::{to_repr}
-
-///|
-pub extend AdminListedTransaction with Debug::{to_repr}
-
-///|
-pub extend AdminListTransactionsResult with Debug::{to_repr}

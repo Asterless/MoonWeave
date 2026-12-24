@@ -7,7 +7,7 @@
 // unconditionally.
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ProduceRecordError {
   batch_index : Int32
   message : String?
@@ -131,6 +131,3 @@ pub fn decode_produce_response(
   d.skip_tag_buffer()
   (results, throttle)
 }
-
-///|
-pub extend ProduceRecordError with Debug::{to_repr}

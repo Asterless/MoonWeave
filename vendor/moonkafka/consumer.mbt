@@ -2,7 +2,7 @@
 // without consumer group coordination. Offsets are tracked in memory.
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) enum StartFrom {
   Earliest
   Latest
@@ -158,7 +158,7 @@ pub async fn Consumer::connect_with_config(
     subscribed_names: None,
     subscribed_regex: None,
     assignment: [],
-    heartbeat_interval_ms: config.heartbeat_interval_ms,
+    heartbeat_interval_ms: 0,
     session_timeout_ms: config.session_timeout_ms,
     member_active: false,
     member_spawned: false,
@@ -178,7 +178,7 @@ pub async fn Consumer::connect_with_config(
     partitions: [],
     closed: false,
   }
-  ignore(consumer.refresh_metadata())
+  consumer.refresh_metadata()
   consumer.reset_offsets()
   if consumer.autocommit_enabled() {
     // The autocommit loop tears the cluster down on exit, so close()
@@ -217,12 +217,11 @@ fn Consumer::autocommit_enabled(self : Consumer) -> Bool {
 /// the refresh.
 async fn Consumer::recover(self : Consumer) -> Unit {
   self.cluster.reconnect()
-  ignore(self.refresh_metadata())
+  self.refresh_metadata()
 }
 
 ///|
-async fn Consumer::refresh_metadata(self : Consumer) -> Bool {
-  let old_count = self.partitions.length()
+async fn Consumer::refresh_metadata(self : Consumer) -> Unit {
   let topic_meta = self.cluster.wait_for_topic(
     self.topic,
     timeout_ms=self.request_timeout_ms,
@@ -245,7 +244,6 @@ async fn Consumer::refresh_metadata(self : Consumer) -> Bool {
   // Leader connections come from the cluster client's pool on demand;
   // fetch sessions die with every refresh.
   self.fetch_sessions.clear()
-  old_count != self.partitions.length()
 }
 
 ///|
@@ -276,22 +274,6 @@ async fn Consumer::reset_offsets(self : Consumer) -> Unit {
 }
 
 ///|
-/// Poll the assigned partitions once. Returns up to `max_poll_records`
-/// decoded records (possibly empty; the broker long-polls up to
-/// `max_wait_ms` per fetch). Paused partitions are skipped.
-///
-/// Fetches run concurrently per leader through incremental fetch
-/// sessions: the first request carries every partition, later ones only
-/// partitions whose position changed since the broker last heard (session
-/// eviction and INVALID_FETCH_SESSION_EPOCH restart with a full request).
-/// Recovery: transport failures refresh metadata; OFFSET_OUT_OF_RANGE
-/// follows the auto-reset policy; UNKNOWN/FENCED_LEADER_EPOCH validate
-/// the position against the leader's epoch end offset (KIP-320) and
-/// rewind on truncation. READ_COMMITTED consumers filter aborted
-/// transactions; read positions always advance past whole batches, so
-/// markers and aborted ranges are never re-fetched.
-
-///|
 /// One record together with the Kafka partition it came from. The legacy
 /// `poll()` surface returns only records; this partition-preserving surface
 /// is required by stream runtimes that consume more than one partition.
@@ -312,6 +294,22 @@ pub fn PartitionedRecord::record(self : PartitionedRecord) -> Record {
 }
 
 ///|
+
+///|
+/// Poll the assigned partitions once. Returns up to `max_poll_records`
+/// decoded records (possibly empty; the broker long-polls up to
+/// `max_wait_ms` per fetch). Paused partitions are skipped.
+///
+/// Fetches run concurrently per leader through incremental fetch
+/// sessions: the first request carries every partition, later ones only
+/// partitions whose position changed since the broker last heard (session
+/// eviction and INVALID_FETCH_SESSION_EPOCH restart with a full request).
+/// Recovery: transport failures refresh metadata; OFFSET_OUT_OF_RANGE
+/// follows the auto-reset policy; UNKNOWN/FENCED_LEADER_EPOCH validate
+/// the position against the leader's epoch end offset (KIP-320) and
+/// rewind on truncation. READ_COMMITTED consumers filter aborted
+/// transactions; read positions always advance past whole batches, so
+/// markers and aborted ranges are never re-fetched.
 pub async fn Consumer::poll_partitioned(
   self : Consumer,
   max_wait_ms~ : Int32 = 500,
@@ -697,7 +695,7 @@ pub fn Consumer::pause(self : Consumer, partitions? : Array[Int32]) -> Unit {
 
 ///|
 /// Resume fetching from the given partitions (default: all).
-pub fn Consumer::resume(self : Consumer, partitions? : Array[Int32]) -> Unit {
+pub fn Consumer::unpause(self : Consumer, partitions? : Array[Int32]) -> Unit {
   for p in self.partitions {
     if self.pause_wanted(partitions, p.info.index) {
       p.paused = false
@@ -719,7 +717,7 @@ pub fn Consumer::paused(self : Consumer) -> Array[Int32] {
 
 ///|
 fn Consumer::pause_wanted(
-  self : Consumer,
+  _self : Consumer,
   partitions : Array[Int32]?,
   index : Int32,
 ) -> Bool {
@@ -735,9 +733,3 @@ fn Consumer::pause_wanted(
     }
   }
 }
-
-///|
-pub extend StartFrom with Debug::{to_repr}
-
-///|
-pub extend PartitionedRecord with Debug::{to_repr}

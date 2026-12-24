@@ -50,14 +50,14 @@ pub fn encode_share_acknowledge_request(
 
 ///|
 /// One topic's acknowledgement outcome.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareAcknowledgeTopicResult {
   topic_id : Uuid
   partitions : Array[ShareAcknowledgePartitionResult]
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareAcknowledgePartitionResult {
   partition : Int32
   error_code : Int32
@@ -67,7 +67,7 @@ pub struct ShareAcknowledgePartitionResult {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareAcknowledgeResult {
   error_code : Int32
   error_message : String?
@@ -144,12 +144,3 @@ pub async fn BrokerConnection::share_acknowledge(
   self.note_throttle(throttle)
   result
 }
-
-///|
-pub extend ShareAcknowledgeTopicResult with Debug::{to_repr}
-
-///|
-pub extend ShareAcknowledgePartitionResult with Debug::{to_repr}
-
-///|
-pub extend ShareAcknowledgeResult with Debug::{to_repr}

@@ -7,7 +7,7 @@
 ///|
 /// One protocol entry of a JoinGroup request: the assignor name and its
 /// serialized ConsumerProtocolSubscription.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct JoinGroupProtocol {
   name : String
   metadata : Bytes
@@ -15,7 +15,7 @@ pub(all) struct JoinGroupProtocol {
 
 ///|
 /// One member's entry in a JoinGroup response.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct JoinGroupMember {
   member_id : String
   group_instance_id : String?
@@ -23,7 +23,7 @@ pub struct JoinGroupMember {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct JoinGroupResult {
   error_code : Int32
   generation_id : Int32
@@ -127,14 +127,14 @@ pub async fn BrokerConnection::join_group(
 
 ///|
 /// One member's assignment in a SyncGroup request (the leader sends all).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct SyncGroupAssignment {
   member_id : String
   assignment : Bytes
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct SyncGroupResult {
   error_code : Int32
   protocol_name : String
@@ -274,7 +274,7 @@ pub async fn BrokerConnection::group_heartbeat(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct LeaveGroupMemberResult {
   member_id : String
   error_code : Int32
@@ -339,21 +339,3 @@ pub async fn BrokerConnection::leave_group(
   self.note_throttle(throttle)
   error_code
 }
-
-///|
-pub extend JoinGroupProtocol with Debug::{to_repr}
-
-///|
-pub extend JoinGroupMember with Debug::{to_repr}
-
-///|
-pub extend JoinGroupResult with Debug::{to_repr}
-
-///|
-pub extend SyncGroupAssignment with Debug::{to_repr}
-
-///|
-pub extend SyncGroupResult with Debug::{to_repr}
-
-///|
-pub extend LeaveGroupMemberResult with Debug::{to_repr}

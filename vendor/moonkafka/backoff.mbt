@@ -24,7 +24,7 @@ pub fn backoff_ms(base_ms : Int32, max_ms : Int32, attempt : Int32) -> Int32 {
 ///|
 /// Stateful backoff schedule: next_ms() grows exponentially per call and
 /// applies ±20% wall-clock jitter so retried clients do not synchronize.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct Backoff {
   base_ms : Int32
   max_ms : Int32
@@ -69,7 +69,7 @@ pub fn Backoff::reset(self : Backoff) -> Unit {
 
 ///|
 /// A point in time measured against the @async wall clock.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct Deadline {
   at_ms : Int64
 }
@@ -89,9 +89,3 @@ pub fn Deadline::expired(self : Deadline) -> Bool {
 pub fn Deadline::remaining_ms(self : Deadline) -> Int64 {
   self.at_ms - @async.now()
 }
-
-///|
-pub extend Backoff with Debug::{to_repr}
-
-///|
-pub extend Deadline with Debug::{to_repr}

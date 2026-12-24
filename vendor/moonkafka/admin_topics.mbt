@@ -10,7 +10,7 @@
 /// One topic to create: either num_partitions/replication_factor (use
 /// -1 for broker defaults) or explicit replica assignments, plus
 /// config overrides.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct CreatableTopic {
   name : String
   num_partitions : Int32
@@ -20,7 +20,7 @@ pub(all) struct CreatableTopic {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct CreateTopicsResult {
   name : String
   topic_id : Uuid
@@ -81,7 +81,7 @@ pub fn decode_create_topics_response(
     let topic_id = Uuid::from_bytes(d.read_bytes(16))
     let error_code = d.read_i16()
     let error_message = d.read_compact_nullable_string()
-    // TopicConfigErrorCode is tag 0, not an inline field (Kafka v5+).
+    ignore(d.read_i16()) // topic config error code (v5+)
     ignore(d.read_i32()) // num partitions (v5+)
     ignore(d.read_i16()) // replication factor (v5+)
     let configs = d.read_compact_len() // nullable configs (v5+)
@@ -120,7 +120,7 @@ pub async fn BrokerConnection::create_topics(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct DeleteTopicsResult {
   name : String?
   topic_id : Uuid
@@ -196,7 +196,7 @@ pub async fn BrokerConnection::delete_topics(
 ///|
 /// One topic to grow: the new partition count, optionally with replica
 /// assignments for the new partitions (new-assignments-first order).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct CreatePartitionsSpec {
   name : String
   count : Int32
@@ -206,7 +206,7 @@ pub(all) struct CreatePartitionsSpec {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct CreatePartitionsResult {
   name : String
   error_code : Int32
@@ -286,7 +286,7 @@ pub async fn BrokerConnection::create_partitions(
 
 ///|
 /// One deleted-records result: the new low watermark, or the error.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct DeleteRecordsResult {
   topic : String
   partition : Int32
@@ -364,7 +364,7 @@ pub async fn BrokerConnection::delete_records(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct OffsetDeleteResult {
   /// The group-level error, or 0.
   error_code : Int32
@@ -372,7 +372,7 @@ pub struct OffsetDeleteResult {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct OffsetDeletePartitionResult {
   topic : String
   partition : Int32
@@ -563,27 +563,3 @@ pub async fn Admin::offset_delete(
     },
   )
 }
-
-///|
-pub extend CreatableTopic with Debug::{to_repr}
-
-///|
-pub extend CreateTopicsResult with Debug::{to_repr}
-
-///|
-pub extend DeleteTopicsResult with Debug::{to_repr}
-
-///|
-pub extend CreatePartitionsSpec with Debug::{to_repr}
-
-///|
-pub extend CreatePartitionsResult with Debug::{to_repr}
-
-///|
-pub extend DeleteRecordsResult with Debug::{to_repr}
-
-///|
-pub extend OffsetDeleteResult with Debug::{to_repr}
-
-///|
-pub extend OffsetDeletePartitionResult with Debug::{to_repr}

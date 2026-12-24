@@ -29,7 +29,7 @@ pub const FETCH_FULL_EPOCH : Int32 = 0
 
 ///|
 /// One partition to fetch, as the request carries it.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct FetchPartitionReq {
   index : Int32
   leader_epoch : Int32
@@ -40,7 +40,7 @@ pub(all) struct FetchPartitionReq {
 ///|
 /// One topic to fetch: both identifiers so any implemented version can
 /// encode (v12 uses the name, v13+ the id).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct FetchTopicReq {
   name : String
   topic_id : Uuid
@@ -49,7 +49,7 @@ pub(all) struct FetchTopicReq {
 
 ///|
 /// One topic's partitions to remove from an established session.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct FetchTopicForgotten {
   name : String
   topic_id : Uuid
@@ -59,7 +59,7 @@ pub(all) struct FetchTopicForgotten {
 ///|
 /// The session portion of a fetch request: what to put in the
 /// session_id/session_epoch fields and which partitions to (re)send.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct FetchSessionReq {
   session_id : Int32
   session_epoch : Int32
@@ -71,7 +71,7 @@ pub(all) struct FetchSessionReq {
 /// Client-side state of one fetch session (one per leader connection).
 /// `sent` mirrors what the broker last heard per partition, so the next
 /// incremental request can carry only the changed ones.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct FetchSession {
   mut session_id : Int32
   mut next_epoch : Int32
@@ -383,18 +383,3 @@ pub fn decode_fetch_response(
   d.skip_tag_buffer()
   ({ top_error_code, session_id, topics, }, throttle)
 }
-
-///|
-pub extend FetchPartitionReq with Debug::{to_repr}
-
-///|
-pub extend FetchTopicReq with Debug::{to_repr}
-
-///|
-pub extend FetchTopicForgotten with Debug::{to_repr}
-
-///|
-pub extend FetchSessionReq with Debug::{to_repr}
-
-///|
-pub extend FetchSession with Debug::{to_repr}

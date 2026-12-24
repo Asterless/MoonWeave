@@ -12,7 +12,7 @@
 
 ///|
 /// One topic's partitions in a heartbeat assignment (topic-id addressed).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct HeartbeatTopicPartitions {
   topic_id : Uuid
   partitions : Array[Int32]
@@ -21,8 +21,8 @@ pub(all) struct HeartbeatTopicPartitions {
 ///|
 /// Encode a ConsumerGroupHeartbeat request body. Optional fields the
 /// member leaves unchanged send None (the server keeps its state); the
-/// owned-partition list is sent as null (unchanged), so the server
-/// drives assignment.
+/// owned-partition list is empty on the epoch-0 join and null (unchanged)
+/// afterwards, so the server drives assignment.
 pub fn encode_consumer_group_heartbeat_request(
   version : Int32,
   group_id : String,
@@ -60,24 +60,35 @@ pub fn encode_consumer_group_heartbeat_request(
     body.write_compact_nullable_string(subscribed_topic_regex)
   }
   body.write_compact_nullable_string(server_assignor)
-  // Owned topic partitions: a nullable struct — null ("unchanged") is a
-  // single -1 byte, not an array length.
-  body.write_i8(-1)
+  // Owned topic partitions: a nullable array of structs, so a compact
+  // length — not a struct presence byte. A member joining at epoch 0 owns
+  // nothing yet, and the coordinator rejects null outright there
+  // ("TopicPartitions must be empty when (re-)joining"), so the join sends
+  // an empty list; every other epoch sends null, meaning "unchanged".
+  if member_epoch == 0 {
+    body.write_compact_len(0)
+  } else {
+    body.write_compact_len(-1)
+  }
   body.write_tag_buffer()
   body.to_bytes()
 }
 
 ///|
 /// One member heartbeat outcome: identity/epoch reconciliation, the
-/// server's heartbeat interval, and the (possibly empty) assignment.
-#derive(Debug)
+/// server's heartbeat interval, and the assignment. The assignment is
+/// None when the coordinator sent none, which means the member keeps the
+/// one it has (KIP-893 made the field a nullable struct so the coordinator
+/// need not re-send an unchanged assignment every heartbeat); Some([]) is
+/// an explicit revocation of everything.
+#derive(@debug.Debug)
 pub struct ConsumerGroupHeartbeatResult {
   error_code : Int32
   error_message : String?
   member_id : String
   member_epoch : Int32
   heartbeat_interval_ms : Int32
-  assignment : Array[HeartbeatTopicPartitions]
+  assignment : Array[HeartbeatTopicPartitions]?
 }
 
 ///|
@@ -115,7 +126,11 @@ pub fn decode_consumer_group_heartbeat_response(
       member_id,
       member_epoch,
       heartbeat_interval_ms,
-      assignment,
+      assignment: if has_assignment >= 0 {
+        Some(assignment)
+      } else {
+        None
+      },
     },
     throttle,
   )
@@ -155,9 +170,3 @@ pub async fn BrokerConnection::consumer_group_heartbeat(
   self.note_throttle(throttle)
   result
 }
-
-///|
-pub extend HeartbeatTopicPartitions with Debug::{to_repr}
-
-///|
-pub extend ConsumerGroupHeartbeatResult with Debug::{to_repr}

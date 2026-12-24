@@ -13,7 +13,7 @@
 // expose their own counters.
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct TelemetrySubscription {
   error_code : Int32
   client_instance_id : Uuid
@@ -167,6 +167,3 @@ pub fn render_metrics(snapshot : Array[(String, Int64)]) -> Bytes {
   }
   e.to_bytes()
 }
-
-///|
-pub extend TelemetrySubscription with Debug::{to_repr}

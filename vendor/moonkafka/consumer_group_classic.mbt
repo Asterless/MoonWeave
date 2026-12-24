@@ -96,17 +96,12 @@ fn decode_subscription_metadata(
 ) -> (Array[String], Array[(String, Array[Int32])]) raise {
   let d = @buf.Decoder::new(metadata)
   let version = d.read_i16()
-  guard version == CONSUMER_PROTOCOL_SUBSCRIPTION_VERSION else {
+  guard 0 <= version && version <= CONSUMER_PROTOCOL_MAX_VERSION else {
     raise ProtocolError::ProtocolError(
       "unsupported ConsumerProtocolSubscription version \{version}",
     )
   }
   let n = d.read_i32()
-  if n < 0 {
-    raise ProtocolError::ProtocolError(
-      "negative ConsumerProtocolSubscription topic count",
-    )
-  }
   let topics : Array[String] = []
   for _ in 0..<n {
     let len = d.read_i16()
@@ -114,11 +109,6 @@ fn decode_subscription_metadata(
   }
   let mut owned : Array[(String, Array[Int32])] = []
   let user_len = d.read_i32()
-  if user_len < -1 {
-    raise ProtocolError::ProtocolError(
-      "invalid ConsumerProtocolSubscription userData length",
-    )
-  }
   if user_len > 0 {
     owned = decode_consumer_protocol_assignment(d.read_bytes(user_len))
   }
@@ -133,10 +123,6 @@ async fn Consumer::classic_loop(self : Consumer) -> Unit {
     base_ms=self.retry_backoff_ms,
     max_ms=self.retry_backoff_max_ms,
   )
-  // Classic coordinators do not push topic partition-count changes. Poll
-  // metadata periodically while heartbeating and turn a count change into a
-  // regular rejoin so newly added partitions participate in assignment.
-  let mut metadata_ticks = 0
   for ;; {
     if self.closed || !self.member_active {
       break
@@ -167,7 +153,7 @@ async fn Consumer::classic_loop(self : Consumer) -> Unit {
             leave_now = true
             break
           }
-          let code = Ok(
+          let code : Result[Int32, Error] = try
             self
             .group_coordinator_conn()
             .group_heartbeat(
@@ -176,22 +162,13 @@ async fn Consumer::classic_loop(self : Consumer) -> Unit {
               self.member_id,
               group_instance_id=self.group_instance_id,
               timeout_ms=self.request_timeout_ms,
-            ),
-          ) catch {
+            )
+            |> Ok
+          catch {
             e => Err(e)
           }
           match code {
-            Ok(0) => {
-              metadata_ticks += 1
-              if metadata_ticks >= 2 {
-                metadata_ticks = 0
-                let changed = self.refresh_metadata() catch { _ => false }
-                if changed {
-                  break
-                }
-              }
-              continue
-            }
+            Ok(0) => continue
             Ok(27) => break // rebalance in progress: rejoin
             Ok(22) | Ok(25) => {
               // Illegal generation / unknown member: start over.
@@ -255,26 +232,20 @@ async fn Consumer::classic_join_round(self : Consumer) -> ClassicRound {
     protocols=self.classic_protocols(),
     timeout_ms=self.request_timeout_ms,
   )
-  // A broker may allocate the member id before returning a retriable
-  // coordinator/rebalance error. Keep that identity for the next attempt;
-  // repeatedly joining with an empty id would create phantom members and can
-  // prevent a group from ever reaching a complete generation.
-  if !join.member_id.is_empty() &&
-    (
-      join.error_code == 14 ||
-      join.error_code == 15 ||
-      join.error_code == 27 ||
-      join.error_code == 79
-    ) {
-    self.member_id = join.member_id
-  }
   match join.error_code {
     0 => ()
-    79 =>
-      // Kafka 4.x may require the broker-assigned member id on the first
-      // JoinGroup attempt. Preserve it and retry instead of treating the
-      // normal handshake step as a fatal membership error.
+    // KIP-394: the first join carries an empty member id, and the coordinator
+    // answers with the id it assigned for us instead of adding a member. Adopt
+    // it and rejoin; only an answer with no id at all is paced, since rejoining
+    // on it would spin.
+    79 => {
+      if join.member_id.is_empty() {
+        @async.sleep(self.retry_backoff_ms)
+        return ClassicRejoin
+      }
+      self.member_id = join.member_id
       return ClassicRejoin
+    }
     25 => {
       // The coordinator forgot us: join fresh.
       self.member_id = ""
@@ -308,12 +279,10 @@ async fn Consumer::classic_join_round(self : Consumer) -> ClassicRound {
     let members : Array[Assignee] = []
     let owned : Map[String, Array[(String, Int32)]] = Map([])
     let topics : Array[String] = []
-    for member in join.members {
-      let (subscribed, member_owned) = decode_subscription_metadata(
-        member.metadata,
-      )
-      members.push({ member_id: member.member_id, topics: subscribed, })
-      owned[member.member_id] = flatten_pairs(member_owned)
+    for m in join.members {
+      let (subscribed, member_owned) = decode_subscription_metadata(m.metadata)
+      members.push({ member_id: m.member_id, topics: subscribed, })
+      owned[m.member_id] = flatten_pairs(member_owned)
       for topic in subscribed {
         let mut known = false
         for t in topics {
@@ -340,9 +309,9 @@ async fn Consumer::classic_join_round(self : Consumer) -> ClassicRound {
     // The cooperative two-round: revocations first, additions next.
     let mut revocations = false
     if cooperative {
-      for member in members {
-        let owned_pairs = owned.get(member.member_id).unwrap_or([])
-        let target_pairs = target.get(member.member_id).unwrap_or([])
+      for m in members {
+        let owned_pairs = owned.get(m.member_id).unwrap_or([])
+        let target_pairs = target.get(m.member_id).unwrap_or([])
         for pair in owned_pairs {
           if !any_pair(target_pairs, pair.0, pair.1) {
             revocations = true
@@ -352,9 +321,9 @@ async fn Consumer::classic_join_round(self : Consumer) -> ClassicRound {
     }
     if cooperative && revocations {
       // Round 1: keep-sets only.
-      for member in members {
-        let owned_pairs = owned.get(member.member_id).unwrap_or([])
-        let target_pairs = target.get(member.member_id).unwrap_or([])
+      for m in members {
+        let owned_pairs = owned.get(m.member_id).unwrap_or([])
+        let target_pairs = target.get(m.member_id).unwrap_or([])
         let keep : Array[(String, Int32)] = []
         for pair in owned_pairs {
           if any_pair(target_pairs, pair.0, pair.1) {
@@ -362,7 +331,7 @@ async fn Consumer::classic_join_round(self : Consumer) -> ClassicRound {
           }
         }
         assignments.push({
-          member_id: member.member_id,
+          member_id: m.member_id,
           assignment: encode_consumer_protocol_assignment(
             group_pairs_by_topic(keep),
           ),
@@ -370,11 +339,11 @@ async fn Consumer::classic_join_round(self : Consumer) -> ClassicRound {
       }
     } else {
       // Eager round (or cooperative with nothing to revoke): full target.
-      for member in members {
+      for m in members {
         assignments.push({
-          member_id: member.member_id,
+          member_id: m.member_id,
           assignment: encode_consumer_protocol_assignment(
-            group_pairs_by_topic(target.get(member.member_id).unwrap_or([])),
+            group_pairs_by_topic(target.get(m.member_id).unwrap_or([])),
           ),
         })
       }

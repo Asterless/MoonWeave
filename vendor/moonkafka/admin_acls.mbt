@@ -115,7 +115,7 @@ pub const ACL_PERMISSION_ALLOW : Int32 = 3
 
 ///|
 /// One ACL binding: who may do what with which resource from where.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct AclBinding {
   resource_type : Int32
   resource_name : String
@@ -128,7 +128,7 @@ pub(all) struct AclBinding {
 
 ///|
 /// One ACL to create.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct AclCreation {
   resource_type : Int32
   resource_name : String
@@ -142,7 +142,7 @@ pub(all) struct AclCreation {
 ///|
 /// Filter describing which ACLs to list or delete: a None field matches
 /// anything; ANY/MATCH enum values widen the match.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct AclFilter {
   resource_type : Int32
   resource_name : String?
@@ -200,7 +200,7 @@ fn decode_acl_binding(d : @buf.Decoder) -> AclBinding raise {
 
 ///|
 /// One ACL creation result.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct CreateAclsResult {
   error_code : Int32
   error_message : String?
@@ -255,7 +255,7 @@ pub async fn BrokerConnection::create_acls(
 
 ///|
 /// One ACL of a described resource.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct AclDescription {
   principal : String
   host : String
@@ -264,7 +264,7 @@ pub(all) struct AclDescription {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct DescribedAclResource {
   resource_type : Int32
   resource_name : String
@@ -273,7 +273,7 @@ pub struct DescribedAclResource {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct DescribeAclsResult {
   error_code : Int32
   error_message : String?
@@ -339,7 +339,7 @@ pub async fn BrokerConnection::describe_acls(
 
 ///|
 /// One ACL a delete filter matched, with its own deletion error.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct DeletedAcl {
   error_code : Int32
   error_message : String?
@@ -347,7 +347,7 @@ pub struct DeletedAcl {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct DeleteAclsFilterResult {
   error_code : Int32
   error_message : String?
@@ -481,30 +481,3 @@ pub async fn Admin::delete_acls(
     },
   )
 }
-
-///|
-pub extend AclBinding with Debug::{to_repr}
-
-///|
-pub extend AclCreation with Debug::{to_repr}
-
-///|
-pub extend AclFilter with Debug::{to_repr}
-
-///|
-pub extend CreateAclsResult with Debug::{to_repr}
-
-///|
-pub extend AclDescription with Debug::{to_repr}
-
-///|
-pub extend DescribedAclResource with Debug::{to_repr}
-
-///|
-pub extend DescribeAclsResult with Debug::{to_repr}
-
-///|
-pub extend DeletedAcl with Debug::{to_repr}
-
-///|
-pub extend DeleteAclsFilterResult with Debug::{to_repr}

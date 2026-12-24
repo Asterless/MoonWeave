@@ -7,7 +7,7 @@
 
 ///|
 /// One partition's epoch end offset.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct EpochEndOffset {
   partition : Int32
   error_code : Int32
@@ -87,6 +87,3 @@ pub async fn BrokerConnection::offset_for_leader_epoch(
   self.note_throttle(throttle)
   results
 }
-
-///|
-pub extend EpochEndOffset with Debug::{to_repr}

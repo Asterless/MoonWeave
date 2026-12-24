@@ -605,7 +605,6 @@ pub(all) struct AbortedTx {
   producer_id : Int64
   first_offset : Int64
 }
-pub fn AbortedTx::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct AclBinding {
@@ -617,7 +616,6 @@ pub(all) struct AclBinding {
   operation : Int32
   permission_type : Int32
 }
-pub fn AclBinding::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct AclCreation {
@@ -629,7 +627,6 @@ pub(all) struct AclCreation {
   operation : Int32
   permission_type : Int32
 }
-pub fn AclCreation::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct AclDescription {
@@ -638,7 +635,6 @@ pub(all) struct AclDescription {
   operation : Int32
   permission_type : Int32
 }
-pub fn AclDescription::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct AclFilter {
@@ -650,7 +646,6 @@ pub(all) struct AclFilter {
   operation : Int32
   permission_type : Int32
 }
-pub fn AclFilter::to_repr(Self) -> @debug.Repr
 
 pub struct Admin {
   request_timeout_ms : Int32
@@ -666,8 +661,8 @@ pub async fn Admin::alter_partition_reassignments(Self, Array[ReassignableTopic]
 pub async fn Admin::alter_share_group_offsets(Self, String, Array[ShareOffsetAlterTopic]) -> ShareOffsetAlterResult
 pub async fn Admin::alter_user_scram(Self, Array[ScramCredentialDeletion], Array[ScramCredentialUpsertion]) -> Array[AlterUserScramResult]
 pub fn Admin::close(Self) -> Unit
-pub async fn Admin::connect(group~ : @async.TaskGroup[Unit], host~ : String, port~ : Int32) -> Self
-pub async fn Admin::connect_with_config(group~ : @async.TaskGroup[Unit], AdminConfig) -> Self
+pub async fn Admin::connect(host~ : String, port~ : Int32) -> Self
+pub async fn Admin::connect_with_config(AdminConfig) -> Self
 pub async fn Admin::create_acls(Self, Array[AclCreation]) -> Array[CreateAclsResult]
 pub async fn Admin::create_partitions(Self, Array[CreatePartitionsSpec], validate_only? : Bool) -> Array[CreatePartitionsResult]
 pub async fn Admin::create_topics(Self, Array[CreatableTopic], validate_only? : Bool) -> Array[CreateTopicsResult]
@@ -708,7 +703,6 @@ pub struct AdminActiveProducer {
   coordinator_epoch : Int32
   current_txn_start_offset : Int64
 }
-pub fn AdminActiveProducer::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminAssignedTopicPartitions {
@@ -716,7 +710,6 @@ pub struct AdminAssignedTopicPartitions {
   topic_name : String
   partitions : Array[Int32]
 }
-pub fn AdminAssignedTopicPartitions::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct AdminClusterBroker {
@@ -726,7 +719,6 @@ pub(all) struct AdminClusterBroker {
   rack : String?
   is_fenced : Bool
 }
-pub fn AdminClusterBroker::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminClusterDescription {
@@ -738,7 +730,6 @@ pub struct AdminClusterDescription {
   brokers : Array[AdminClusterBroker]
   cluster_authorized_operations : Int32
 }
-pub fn AdminClusterDescription::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminConfig {
@@ -746,7 +737,6 @@ pub struct AdminConfig {
   admin_retries : Int32
 }
 pub fn AdminConfig::new(Array[String], request_timeout_ms? : Int32, security_protocol? : SecurityProtocol, sasl? : SaslConfig?, tls? : TlsClientOptions?, metadata_max_age_ms? : Int32, admin_retries? : Int32) -> Self raise
-pub fn AdminConfig::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct AdminConfigEntry {
@@ -759,7 +749,6 @@ pub(all) struct AdminConfigEntry {
   config_type : Int32
   documentation : String?
 }
-pub fn AdminConfigEntry::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminConfigsResult {
@@ -769,7 +758,6 @@ pub struct AdminConfigsResult {
   resource_name : String
   configs : Array[AdminConfigEntry]
 }
-pub fn AdminConfigsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminConsumerGroupDescription {
@@ -783,7 +771,6 @@ pub struct AdminConsumerGroupDescription {
   members : Array[AdminConsumerGroupMember]
   authorized_operations : Int32?
 }
-pub fn AdminConsumerGroupDescription::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminConsumerGroupMember {
@@ -799,14 +786,12 @@ pub struct AdminConsumerGroupMember {
   target_assignment : Array[AdminAssignedTopicPartitions]
   member_type : Int32
 }
-pub fn AdminConsumerGroupMember::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminDeletedGroup {
   group_id : String
   error_code : Int32
 }
-pub fn AdminDeletedGroup::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminDescribeProducerPartition {
@@ -815,14 +800,12 @@ pub struct AdminDescribeProducerPartition {
   error_message : String?
   active_producers : Array[AdminActiveProducer]
 }
-pub fn AdminDescribeProducerPartition::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminDescribeProducersTopic {
   name : String
   partitions : Array[AdminDescribeProducerPartition]
 }
-pub fn AdminDescribeProducersTopic::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminDescribeTransaction {
@@ -835,14 +818,12 @@ pub struct AdminDescribeTransaction {
   producer_epoch : Int32
   topics : Array[AdminTransactionTopic]
 }
-pub fn AdminDescribeTransaction::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminElectionResult {
   error_code : Int32
   results : Array[ElectLeadersTopicResult]
 }
-pub fn AdminElectionResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminGroupDescription {
@@ -856,7 +837,6 @@ pub struct AdminGroupDescription {
   authorized_operations : Int32?
 }
 pub fn AdminGroupDescription::is_not_found(Self) -> Bool
-pub fn AdminGroupDescription::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminGroupMember {
@@ -869,14 +849,12 @@ pub struct AdminGroupMember {
 }
 pub fn AdminGroupMember::assigned_partitions(Self) -> Array[(String, Array[Int32])]
 pub fn AdminGroupMember::subscribed_topics(Self) -> Array[String]
-pub fn AdminGroupMember::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminListGroupsResult {
   error_code : Int32
   groups : Array[AdminListedGroup]
 }
-pub fn AdminListGroupsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminListTransactionsResult {
@@ -884,7 +862,6 @@ pub struct AdminListTransactionsResult {
   unknown_state_filters : Array[String]
   transactions : Array[AdminListedTransaction]
 }
-pub fn AdminListTransactionsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminListedGroup {
@@ -893,7 +870,6 @@ pub struct AdminListedGroup {
   group_state : String
   group_type : String
 }
-pub fn AdminListedGroup::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminListedTransaction {
@@ -901,14 +877,12 @@ pub struct AdminListedTransaction {
   producer_id : Int64
   transaction_state : String
 }
-pub fn AdminListedTransaction::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminLogDirs {
   error_code : Int32
   results : Array[LogDirResult]
 }
-pub fn AdminLogDirs::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminOngoingReassignments {
@@ -916,7 +890,6 @@ pub struct AdminOngoingReassignments {
   error_message : String?
   topics : Array[(String, Array[OngoingPartitionReassignment])]
 }
-pub fn AdminOngoingReassignments::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminQuorumDescription {
@@ -925,7 +898,6 @@ pub struct AdminQuorumDescription {
   topics : Array[QuorumTopicState]
   nodes : Array[QuorumNode]
 }
-pub fn AdminQuorumDescription::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminReassignmentResult {
@@ -933,7 +905,6 @@ pub struct AdminReassignmentResult {
   error_message : String?
   responses : Array[(String, Array[ReassignablePartitionResponse])]
 }
-pub fn AdminReassignmentResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminTopicDescription {
@@ -942,21 +913,18 @@ pub struct AdminTopicDescription {
   topic_id : Uuid
   partitions : Array[PartitionInfo]
 }
-pub fn AdminTopicDescription::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminTransactionTopic {
   topic : String
   partitions : Array[Int32]
 }
-pub fn AdminTransactionTopic::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AdminUpdateFeaturesResult {
   error_code : Int32
   error_message : String?
 }
-pub fn AdminUpdateFeaturesResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AlterClientQuotasResult {
@@ -964,7 +932,6 @@ pub struct AlterClientQuotasResult {
   error_message : String?
   entity : Array[QuotaEntity]
 }
-pub fn AlterClientQuotasResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AlterConfigsResult {
@@ -973,7 +940,6 @@ pub struct AlterConfigsResult {
   resource_type : Int32
   resource_name : String
 }
-pub fn AlterConfigsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct AlterUserScramResult {
@@ -981,7 +947,6 @@ pub struct AlterUserScramResult {
   error_code : Int32
   error_message : String?
 }
-pub fn AlterUserScramResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct AlterableConfig {
@@ -989,7 +954,6 @@ pub(all) struct AlterableConfig {
   operation : Int32
   value : String?
 }
-pub fn AlterableConfig::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct AlterableConfigResource {
@@ -997,7 +961,6 @@ pub(all) struct AlterableConfigResource {
   resource_name : String
   configs : Array[AlterableConfig]
 }
-pub fn AlterableConfigResource::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ApiRange {
@@ -1006,14 +969,12 @@ pub(all) struct ApiRange {
   min : Int32
   max : Int32
 }
-pub fn ApiRange::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct Assignee {
   member_id : String
   topics : Array[String]
 }
-pub fn Assignee::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Assignor {
@@ -1022,10 +983,7 @@ pub(all) enum Assignor {
   StickyAssignor
   CooperativeStickyAssignor
 }
-pub fn Assignor::equal(Self, Self) -> Bool
 pub fn Assignor::name(Self) -> String
-pub fn Assignor::not_equal(Self, Self) -> Bool
-pub fn Assignor::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) enum AutoOffsetReset {
@@ -1033,7 +991,6 @@ pub(all) enum AutoOffsetReset {
   ResetLatest
   ResetNone
 }
-pub fn AutoOffsetReset::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct Backoff {
@@ -1044,7 +1001,6 @@ pub struct Backoff {
 pub fn Backoff::new(base_ms? : Int32, max_ms? : Int32) -> Self raise
 pub fn Backoff::next_ms(Self) -> Int32
 pub fn Backoff::reset(Self) -> Unit
-pub fn Backoff::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct BootstrapServers {
@@ -1053,7 +1009,6 @@ pub struct BootstrapServers {
 }
 pub fn BootstrapServers::new(Array[HostPort]) -> Self raise
 pub fn BootstrapServers::next(Self) -> HostPort
-pub fn BootstrapServers::to_repr(Self) -> @debug.Repr
 
 pub struct BrokerConnection {
   tcp : @socket.Tcp
@@ -1163,14 +1118,12 @@ pub(all) struct ClientQuotaAlteration {
   entity : Array[QuotaEntity]
   ops : Array[ClientQuotaOp]
 }
-pub fn ClientQuotaAlteration::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ClientQuotaFilter {
   components : Array[ClientQuotaFilterComponent]
   strict : Bool
 }
-pub fn ClientQuotaFilter::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ClientQuotaFilterComponent {
@@ -1178,7 +1131,6 @@ pub(all) struct ClientQuotaFilterComponent {
   match_type : Int32
   matches : String?
 }
-pub fn ClientQuotaFilterComponent::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ClientQuotaOp {
@@ -1186,21 +1138,18 @@ pub(all) struct ClientQuotaOp {
   value : Double
   remove : Bool
 }
-pub fn ClientQuotaOp::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ClientQuotaValue {
   key : String
   value : Double
 }
-pub fn ClientQuotaValue::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ClientQuotasEntry {
   entity : Array[QuotaEntity]
   values : Array[ClientQuotaValue]
 }
-pub fn ClientQuotasEntry::to_repr(Self) -> @debug.Repr
 
 pub struct ClusterClient {
   bootstrap : BootstrapServers
@@ -1244,7 +1193,6 @@ pub(all) struct CommitTopic {
   topic_id : Uuid
   partitions : Array[(Int32, Int64, Int32)]
 }
-pub fn CommitTopic::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct CommittedOffset {
@@ -1254,7 +1202,6 @@ pub(all) struct CommittedOffset {
   leader_epoch : Int32
   error_code : Int32
 }
-pub fn CommittedOffset::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct CommonConfig {
@@ -1272,7 +1219,6 @@ pub struct CommonConfig {
 }
 pub fn CommonConfig::bootstrap_addresses(Self) -> Array[HostPort] raise ProtocolError
 pub fn CommonConfig::new(Array[String], request_timeout_ms? : Int32, security_protocol? : SecurityProtocol, sasl? : SaslConfig?, tls? : TlsClientOptions?, metadata_max_age_ms? : Int32) -> Self raise
-pub fn CommonConfig::to_repr(Self) -> @debug.Repr
 pub fn CommonConfig::validate(Self) -> Unit raise ProtocolError
 
 #derive(@debug.Debug)
@@ -1281,14 +1227,12 @@ pub(all) struct ConfigResourceKey {
   resource_name : String
   config_keys : Array[String]?
 }
-pub fn ConfigResourceKey::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ConfigResourceListing {
   resource_name : String
   resource_type : Int32
 }
-pub fn ConfigResourceListing::to_repr(Self) -> @debug.Repr
 
 pub struct Consumer {
   topic : String
@@ -1332,7 +1276,6 @@ pub fn Consumer::paused(Self) -> Array[Int32]
 pub async fn Consumer::poll(Self, max_wait_ms? : Int32, max_bytes? : Int32) -> Array[Record]
 pub async fn Consumer::poll_partitioned(Self, max_wait_ms? : Int32, max_bytes? : Int32) -> Array[PartitionedRecord]
 pub fn Consumer::position(Self, Int32) -> Int64?
-pub fn Consumer::resume(Self, partitions? : Array[Int32]) -> Unit
 pub fn Consumer::seek(Self, Int32, Int64) -> Unit raise
 pub async fn Consumer::seek_by_timestamp(Self, Int32, Int64) -> Unit
 pub async fn Consumer::seek_to_beginning(Self, partitions? : Array[Int32]?) -> Unit
@@ -1341,6 +1284,7 @@ pub fn Consumer::subscribe(Self, Array[String], listener? : RebalanceListener?) 
 pub fn Consumer::subscribe_classic(Self, Array[String], assignors? : Array[Assignor], listener? : RebalanceListener?) -> Unit raise
 pub async fn Consumer::subscribe_regex(Self, String, listener? : RebalanceListener?) -> Unit
 pub fn Consumer::unassign(Self) -> Unit
+pub fn Consumer::unpause(Self, partitions? : Array[Int32]) -> Unit
 pub async fn Consumer::unsubscribe(Self) -> Unit
 
 #derive(@debug.Debug)
@@ -1362,7 +1306,6 @@ pub struct ConsumerConfig {
   group_protocol : GroupProtocol
 }
 pub fn ConsumerConfig::new(Array[String], String, start_from? : StartFrom, request_timeout_ms? : Int32, security_protocol? : SecurityProtocol, sasl? : SaslConfig?, tls? : TlsClientOptions?, metadata_max_age_ms? : Int32, group_id? : String?, enable_auto_commit? : Bool, auto_commit_interval_ms? : Int32, auto_offset_reset? : AutoOffsetReset?, max_poll_records? : Int32, max_partition_fetch_bytes? : Int32, enable_read_committed? : Bool, group_instance_id? : String?, heartbeat_interval_ms? : Int32, session_timeout_ms? : Int32, max_poll_interval_ms? : Int32, group_protocol? : GroupProtocol) -> Self raise
-pub fn ConsumerConfig::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ConsumerGroupHeartbeatResult {
@@ -1371,9 +1314,8 @@ pub struct ConsumerGroupHeartbeatResult {
   member_id : String
   member_epoch : Int32
   heartbeat_interval_ms : Int32
-  assignment : Array[HeartbeatTopicPartitions]
+  assignment : Array[HeartbeatTopicPartitions]?
 }
-pub fn ConsumerGroupHeartbeatResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct CoordinatorInfo {
@@ -1384,7 +1326,6 @@ pub struct CoordinatorInfo {
   error_code : Int32
   error_message : String?
 }
-pub fn CoordinatorInfo::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum CoordinatorType {
@@ -1392,9 +1333,6 @@ pub(all) enum CoordinatorType {
   Transaction
   Share
 }
-pub fn CoordinatorType::equal(Self, Self) -> Bool
-pub fn CoordinatorType::not_equal(Self, Self) -> Bool
-pub fn CoordinatorType::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct CreatableTopic {
@@ -1404,14 +1342,12 @@ pub(all) struct CreatableTopic {
   assignments : Array[(Int32, Array[Int32])]
   configs : Array[(String, String?)]
 }
-pub fn CreatableTopic::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct CreateAclsResult {
   error_code : Int32
   error_message : String?
 }
-pub fn CreateAclsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct CreatePartitionsResult {
@@ -1419,7 +1355,6 @@ pub struct CreatePartitionsResult {
   error_code : Int32
   error_message : String?
 }
-pub fn CreatePartitionsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct CreatePartitionsSpec {
@@ -1427,7 +1362,6 @@ pub(all) struct CreatePartitionsSpec {
   count : Int32
   assignments : Array[Array[Int32]]?
 }
-pub fn CreatePartitionsSpec::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct CreateTopicsResult {
@@ -1436,7 +1370,6 @@ pub struct CreateTopicsResult {
   error_code : Int32
   error_message : String?
 }
-pub fn CreateTopicsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct Deadline {
@@ -1445,7 +1378,6 @@ pub struct Deadline {
 pub fn Deadline::after_ms(Int64) -> Self
 pub fn Deadline::expired(Self) -> Bool
 pub fn Deadline::remaining_ms(Self) -> Int64
-pub fn Deadline::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct DecodedBatch {
@@ -1458,7 +1390,6 @@ pub(all) struct DecodedBatch {
   is_transactional : Bool
   truncated : Bool
 }
-pub fn DecodedBatch::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct DeleteAclsFilterResult {
@@ -1466,7 +1397,6 @@ pub struct DeleteAclsFilterResult {
   error_message : String?
   matching_acls : Array[DeletedAcl]
 }
-pub fn DeleteAclsFilterResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct DeleteRecordsResult {
@@ -1475,7 +1405,6 @@ pub struct DeleteRecordsResult {
   low_watermark : Int64
   error_code : Int32
 }
-pub fn DeleteRecordsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct DeleteTopicsResult {
@@ -1484,7 +1413,6 @@ pub struct DeleteTopicsResult {
   error_code : Int32
   error_message : String?
 }
-pub fn DeleteTopicsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct DeletedAcl {
@@ -1492,7 +1420,6 @@ pub struct DeletedAcl {
   error_message : String?
   binding : AclBinding
 }
-pub fn DeletedAcl::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct DescribeAclsResult {
@@ -1500,7 +1427,6 @@ pub struct DescribeAclsResult {
   error_message : String?
   resources : Array[DescribedAclResource]
 }
-pub fn DescribeAclsResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct DescribeClientQuotasResult {
@@ -1508,7 +1434,6 @@ pub struct DescribeClientQuotasResult {
   error_message : String?
   entries : Array[ClientQuotasEntry]
 }
-pub fn DescribeClientQuotasResult::to_repr(Self) -> @debug.Repr
 
 pub struct DescribeTopicPartitions {
   topics : Array[TopicMetadata]
@@ -1521,7 +1446,6 @@ pub struct DescribeUserScramResult {
   error_message : String?
   results : Array[DescribedScramCredentials]
 }
-pub fn DescribeUserScramResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct DescribedAclResource {
@@ -1530,7 +1454,6 @@ pub struct DescribedAclResource {
   pattern_type : Int32
   acls : Array[AclDescription]
 }
-pub fn DescribedAclResource::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct DescribedScramCredentials {
@@ -1539,7 +1462,6 @@ pub struct DescribedScramCredentials {
   error_message : String?
   credential_infos : Array[ScramCredentialInfo]
 }
-pub fn DescribedScramCredentials::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ElectLeadersPartitionResult {
@@ -1547,14 +1469,12 @@ pub struct ElectLeadersPartitionResult {
   error_code : Int32
   error_message : String?
 }
-pub fn ElectLeadersPartitionResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ElectLeadersTopicResult {
   topic : String
   partitions : Array[ElectLeadersPartitionResult]
 }
-pub fn ElectLeadersTopicResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct EndTxnResult {
@@ -1562,7 +1482,6 @@ pub struct EndTxnResult {
   producer_id : Int64
   producer_epoch : Int32
 }
-pub fn EndTxnResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct EpochEndOffset {
@@ -1571,7 +1490,6 @@ pub struct EpochEndOffset {
   leader_epoch : Int32
   end_offset : Int64
 }
-pub fn EpochEndOffset::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct FeatureUpdate {
@@ -1579,7 +1497,6 @@ pub(all) struct FeatureUpdate {
   max_version_level : Int32
   upgrade_type : Int32
 }
-pub fn FeatureUpdate::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct FetchOffsetTopic {
@@ -1587,7 +1504,6 @@ pub(all) struct FetchOffsetTopic {
   topic_id : Uuid
   partitions : Array[Int32]
 }
-pub fn FetchOffsetTopic::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct FetchPartitionReq {
@@ -1596,7 +1512,6 @@ pub(all) struct FetchPartitionReq {
   fetch_offset : Int64
   max_bytes : Int32
 }
-pub fn FetchPartitionReq::to_repr(Self) -> @debug.Repr
 
 pub struct FetchPartitionResult {
   partition : Int32
@@ -1627,7 +1542,6 @@ pub fn FetchSession::handle_response(Self, Int32, Int32) -> Unit
 pub fn FetchSession::invalidate(Self) -> Unit
 pub fn FetchSession::new() -> Self
 pub fn FetchSession::prepare(Self, String, Uuid, Map[Int32, (Int64, Int32)], Int32) -> FetchSessionReq
-pub fn FetchSession::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct FetchSessionReq {
@@ -1636,7 +1550,6 @@ pub(all) struct FetchSessionReq {
   partitions : Array[FetchPartitionReq]
   forgotten : Array[FetchTopicForgotten]
 }
-pub fn FetchSessionReq::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct FetchTopicForgotten {
@@ -1644,7 +1557,6 @@ pub(all) struct FetchTopicForgotten {
   topic_id : Uuid
   partitions : Array[Int32]
 }
-pub fn FetchTopicForgotten::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct FetchTopicReq {
@@ -1652,7 +1564,6 @@ pub(all) struct FetchTopicReq {
   topic_id : Uuid
   partitions : Array[FetchPartitionReq]
 }
-pub fn FetchTopicReq::to_repr(Self) -> @debug.Repr
 
 pub struct FetchTopicResult {
   name : String
@@ -1666,7 +1577,6 @@ pub(all) struct GroupMetadata {
   member_id : String
   generation_id : Int32
 }
-pub fn GroupMetadata::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum GroupProtocol {
@@ -1675,33 +1585,19 @@ pub(all) enum GroupProtocol {
   PreferConsumer
   PreferClassic
 }
-pub fn GroupProtocol::equal(Self, Self) -> Bool
-pub fn GroupProtocol::not_equal(Self, Self) -> Bool
-pub fn GroupProtocol::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct HeartbeatTopicPartitions {
   topic_id : Uuid
   partitions : Array[Int32]
 }
-pub fn HeartbeatTopicPartitions::to_repr(Self) -> @debug.Repr
 
 #derive(Compare, Eq, Hash, @debug.Debug)
 pub(all) struct HostPort {
   host : String
   port : Int32
 }
-pub fn HostPort::compare(Self, Self) -> Int32
-pub fn HostPort::equal(Self, Self) -> Bool
-pub fn HostPort::ge(Self, Self) -> Bool
-pub fn HostPort::gt(Self, Self) -> Bool
-pub fn HostPort::hash(Self) -> Int32
-pub fn HostPort::hash_combine(Self, Hasher) -> Unit
-pub fn HostPort::le(Self, Self) -> Bool
-pub fn HostPort::lt(Self, Self) -> Bool
-pub fn HostPort::not_equal(Self, Self) -> Bool
 pub fn HostPort::parse(String) -> Self raise ProtocolError
-pub fn HostPort::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct InitProducerIdResult {
@@ -1709,7 +1605,6 @@ pub struct InitProducerIdResult {
   producer_epoch : Int32
   error_code : Int32
 }
-pub fn InitProducerIdResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct JoinGroupMember {
@@ -1717,14 +1612,12 @@ pub struct JoinGroupMember {
   group_instance_id : String?
   metadata : Bytes
 }
-pub fn JoinGroupMember::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct JoinGroupProtocol {
   name : String
   metadata : Bytes
 }
-pub fn JoinGroupProtocol::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct JoinGroupResult {
@@ -1735,21 +1628,18 @@ pub struct JoinGroupResult {
   member_id : String
   members : Array[JoinGroupMember]
 }
-pub fn JoinGroupResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct LeaveGroupMemberResult {
   member_id : String
   error_code : Int32
 }
-pub fn LeaveGroupMemberResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ListConfigResourcesResult {
   error_code : Int32
   resources : Array[ConfigResourceListing]
 }
-pub fn ListConfigResourcesResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct LogDirPartition {
@@ -1758,7 +1648,6 @@ pub(all) struct LogDirPartition {
   offset_lag : Int64
   is_future : Bool
 }
-pub fn LogDirPartition::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct LogDirResult {
@@ -1769,14 +1658,12 @@ pub struct LogDirResult {
   usable_bytes : Int64
   is_cordoned : Bool
 }
-pub fn LogDirResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct LogDirTopic {
   name : String
   partitions : Array[LogDirPartition]
 }
-pub fn LogDirTopic::to_repr(Self) -> @debug.Repr
 
 pub struct Metadata {
   brokers : Map[Int32, BrokerInfo]
@@ -1789,7 +1676,6 @@ pub struct OffsetCommitPartitionResult {
   partition : Int32
   error_code : Int32
 }
-pub fn OffsetCommitPartitionResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct OffsetDeletePartitionResult {
@@ -1797,14 +1683,12 @@ pub struct OffsetDeletePartitionResult {
   partition : Int32
   error_code : Int32
 }
-pub fn OffsetDeletePartitionResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct OffsetDeleteResult {
   error_code : Int32
   partitions : Array[OffsetDeletePartitionResult]
 }
-pub fn OffsetDeleteResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct OffsetFetchGroupResult {
@@ -1812,7 +1696,6 @@ pub struct OffsetFetchGroupResult {
   error_code : Int32
   partitions : Array[CommittedOffset]
 }
-pub fn OffsetFetchGroupResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct OngoingPartitionReassignment {
@@ -1821,7 +1704,6 @@ pub struct OngoingPartitionReassignment {
   adding_replicas : Array[Int32]
   removing_replicas : Array[Int32]
 }
-pub fn OngoingPartitionReassignment::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct PartitionInfo {
@@ -1829,7 +1711,6 @@ pub struct PartitionInfo {
   leader : Int32
   leader_epoch : Int32
 }
-pub fn PartitionInfo::to_repr(Self) -> @debug.Repr
 
 type PartitionState
 
@@ -1840,7 +1721,6 @@ pub(all) struct PartitionedRecord {
 }
 pub fn PartitionedRecord::partition(Self) -> Int32
 pub fn PartitionedRecord::record(Self) -> Record
-pub fn PartitionedRecord::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Partitioner {
@@ -1848,9 +1728,6 @@ pub(all) enum Partitioner {
   Murmur2RoundRobin
   RoundRobin
 }
-pub fn Partitioner::equal(Self, Self) -> Bool
-pub fn Partitioner::not_equal(Self, Self) -> Bool
-pub fn Partitioner::to_repr(Self) -> @debug.Repr
 
 pub struct ProducePartitionResult {
   partition : Int32
@@ -1867,7 +1744,6 @@ pub(all) struct ProduceRecordError {
   batch_index : Int32
   message : String?
 }
-pub fn ProduceRecordError::to_repr(Self) -> @debug.Repr
 
 pub struct Producer {
   topic : String
@@ -1914,7 +1790,6 @@ pub struct ProducerConfig {
   transaction_timeout_ms : Int32
 }
 pub fn ProducerConfig::new(Array[String], String, acks? : Int32, request_timeout_ms? : Int32, security_protocol? : SecurityProtocol, sasl? : SaslConfig?, tls? : TlsClientOptions?, partitioner? : Partitioner, batch_size? : Int32, linger_ms? : Int32, buffer_memory? : Int32, metadata_max_age_ms? : Int32, max_in_flight? : Int32, delivery_timeout_ms? : Int32, enable_idempotence? : Bool?, transactional_id? : String?, transaction_timeout_ms? : Int32) -> Self raise
-pub fn ProducerConfig::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ProducerMetrics {
@@ -1927,14 +1802,12 @@ pub struct ProducerMetrics {
   batches_failed : Int32
   throttle_time_ms : Int64
 }
-pub fn ProducerMetrics::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct QuorumNode {
   node_id : Int32
   listeners : Array[(String, String, Int32)]
 }
-pub fn QuorumNode::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct QuorumPartitionState {
@@ -1947,7 +1820,6 @@ pub struct QuorumPartitionState {
   current_voters : Array[QuorumReplicaState]
   observers : Array[QuorumReplicaState]
 }
-pub fn QuorumPartitionState::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct QuorumReplicaState {
@@ -1957,28 +1829,24 @@ pub(all) struct QuorumReplicaState {
   last_fetch_timestamp : Int64
   last_caught_up_timestamp : Int64
 }
-pub fn QuorumReplicaState::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct QuorumTopicState {
   topic_name : String
   partitions : Array[QuorumPartitionState]
 }
-pub fn QuorumTopicState::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct QuotaEntity {
   entity_type : String
   entity_name : String?
 }
-pub fn QuotaEntity::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ReassignablePartition {
   partition_index : Int32
   replicas : Array[Int32]?
 }
-pub fn ReassignablePartition::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ReassignablePartitionResponse {
@@ -1986,14 +1854,12 @@ pub struct ReassignablePartitionResponse {
   error_code : Int32
   error_message : String?
 }
-pub fn ReassignablePartitionResponse::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ReassignableTopic {
   name : String
   partitions : Array[ReassignablePartition]
 }
-pub fn ReassignableTopic::to_repr(Self) -> @debug.Repr
 
 pub struct RebalanceListener {
   on_assign : (Array[(String, Int32)]) -> Unit
@@ -2011,7 +1877,6 @@ pub(all) struct Record {
   headers : Array[(Bytes, Bytes)]
 }
 pub fn Record::key_utf8(Self) -> String?
-pub fn Record::to_repr(Self) -> @debug.Repr
 pub fn Record::value_utf8(Self) -> String?
 
 #derive(@debug.Debug)
@@ -2036,7 +1901,6 @@ pub fn RecordBatchBuilder::new(base_offset? : Int64) -> Self
 pub fn RecordBatchBuilder::set_idempotence(Self, Int64, Int32, Int32) -> Unit
 pub fn RecordBatchBuilder::set_transactional(Self) -> Unit
 pub fn RecordBatchBuilder::to_bytes(Self) -> Bytes
-pub fn RecordBatchBuilder::to_repr(Self) -> @debug.Repr
 
 pub(all) struct SaslAuthenticateResult {
   error_code : Int32
@@ -2051,7 +1915,6 @@ pub(all) struct SaslConfig {
   password : String
   oauth_token_provider : (() -> String raise)?
 }
-pub fn SaslConfig::to_repr(Self) -> @debug.Repr
 pub impl @debug.Debug for SaslConfig
 
 pub(all) struct SaslHandshakeResult {
@@ -2066,21 +1929,18 @@ pub(all) enum SaslMechanism {
   ScramSha512
   OAuthBearer
 }
-pub fn SaslMechanism::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ScramCredentialDeletion {
   name : String
   mechanism : Int32
 }
-pub fn ScramCredentialDeletion::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ScramCredentialInfo {
   mechanism : Int32
   iterations : Int32
 }
-pub fn ScramCredentialInfo::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ScramCredentialUpsertion {
@@ -2091,7 +1951,6 @@ pub(all) struct ScramCredentialUpsertion {
   salted_password : Bytes
 }
 pub fn ScramCredentialUpsertion::from_password(String, Int32, Bytes, iterations? : Int32) -> Self raise
-pub fn ScramCredentialUpsertion::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ScramServerFirst {
@@ -2100,7 +1959,6 @@ pub(all) struct ScramServerFirst {
   iterations : Int32
 }
 pub fn ScramServerFirst::parse(String) -> Self raise
-pub fn ScramServerFirst::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) enum SecurityProtocol {
@@ -2109,14 +1967,13 @@ pub(all) enum SecurityProtocol {
   SaslPlaintext
   SaslSsl
 }
-pub fn SecurityProtocol::to_repr(Self) -> @debug.Repr
 
 pub struct SendHandle {
   // private fields
 }
-pub async fn SendHandle::await(Self) -> Int64
 pub fn SendHandle::cancel(Self) -> Unit
 pub fn SendHandle::on_complete(Self, async (SendResult) -> Unit) -> Unit
+pub async fn SendHandle::wait(Self) -> Int64
 
 pub(all) struct SendRecord {
   key : Bytes?
@@ -2132,14 +1989,12 @@ pub(all) enum SendResult {
   Sent(Int64)
   Failed(String)
 }
-pub fn SendResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct SettableConfig {
   name : String
   value : String?
 }
-pub fn SettableConfig::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct SettableConfigResource {
@@ -2147,7 +2002,6 @@ pub(all) struct SettableConfigResource {
   resource_name : String
   configs : Array[SettableConfig]
 }
-pub fn SettableConfigResource::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareAckBatch {
@@ -2155,18 +2009,14 @@ pub(all) struct ShareAckBatch {
   last_offset : Int64
   acknowledge_types : Array[Int32]
 }
-pub fn ShareAckBatch::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
-pub enum ShareAckType {
+pub(all) enum ShareAckType {
   ShareAccept
   ShareRelease
   ShareReject
   ShareRenew
 }
-pub fn ShareAckType::equal(Self, Self) -> Bool
-pub fn ShareAckType::not_equal(Self, Self) -> Bool
-pub fn ShareAckType::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareAcknowledgePartitionResult {
@@ -2176,7 +2026,6 @@ pub struct ShareAcknowledgePartitionResult {
   leader_id : Int32
   leader_epoch : Int32
 }
-pub fn ShareAcknowledgePartitionResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareAcknowledgeResult {
@@ -2185,14 +2034,12 @@ pub struct ShareAcknowledgeResult {
   acquisition_lock_timeout_ms : Int32
   topics : Array[ShareAcknowledgeTopicResult]
 }
-pub fn ShareAcknowledgeResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareAcknowledgeTopicResult {
   topic_id : Uuid
   partitions : Array[ShareAcknowledgePartitionResult]
 }
-pub fn ShareAcknowledgeTopicResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareAcquiredRange {
@@ -2200,7 +2047,6 @@ pub(all) struct ShareAcquiredRange {
   last_offset : Int64
   delivery_count : Int32
 }
-pub fn ShareAcquiredRange::to_repr(Self) -> @debug.Repr
 
 pub struct ShareConsumer {
   topic : String
@@ -2225,7 +2071,7 @@ pub async fn ShareConsumer::connect_with_config(group~ : @async.TaskGroup[Unit],
 pub fn ShareConsumer::member_identity(Self) -> String
 pub fn ShareConsumer::membership_error(Self) -> String?
 pub async fn ShareConsumer::poll(Self, max_wait_ms? : Int32, max_records? : Int32) -> Array[ShareRecord]
-pub fn ShareConsumer::subscribe(Self) -> Unit raise
+pub fn ShareConsumer::subscribe(Self) -> Unit
 
 #derive(@debug.Debug)
 pub struct ShareConsumerConfig {
@@ -2238,14 +2084,12 @@ pub struct ShareConsumerConfig {
   request_timeout_ms : Int32
 }
 pub fn ShareConsumerConfig::new(Array[String], String, String, start_from? : StartFrom, request_timeout_ms? : Int32, security_protocol? : SecurityProtocol, sasl? : SaslConfig?, tls? : TlsClientOptions?, metadata_max_age_ms? : Int32, max_queue_size? : Int32, delivery_count_limit? : Int32) -> Self raise
-pub fn ShareConsumerConfig::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareFetchPartition {
   partition : Int32
   acknowledgment_batches : Array[ShareAckBatch]
 }
-pub fn ShareFetchPartition::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareFetchPartitionResult {
@@ -2261,7 +2105,6 @@ pub struct ShareFetchPartitionResult {
   records_complete : Bool
   acquired : Array[ShareAcquiredRange]
 }
-pub fn ShareFetchPartitionResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareFetchResult {
@@ -2270,28 +2113,24 @@ pub struct ShareFetchResult {
   acquisition_lock_timeout_ms : Int32
   topics : Array[ShareFetchTopicResult]
 }
-pub fn ShareFetchResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareFetchTopic {
   topic_id : Uuid
   partitions : Array[ShareFetchPartition]
 }
-pub fn ShareFetchTopic::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareFetchTopicResult {
   topic_id : Uuid
   partitions : Array[ShareFetchPartitionResult]
 }
-pub fn ShareFetchTopicResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareForgottenTopic {
   topic_id : Uuid
   partitions : Array[Int32]
 }
-pub fn ShareForgottenTopic::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareGroupHeartbeatResult {
@@ -2300,23 +2139,20 @@ pub struct ShareGroupHeartbeatResult {
   member_id : String
   member_epoch : Int32
   heartbeat_interval_ms : Int32
-  assignment : Array[ShareHeartbeatTopicPartitions]
+  assignment : Array[ShareHeartbeatTopicPartitions]?
 }
-pub fn ShareGroupHeartbeatResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareHeartbeatTopicPartitions {
   topic_id : Uuid
   partitions : Array[Int32]
 }
-pub fn ShareHeartbeatTopicPartitions::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetAlterPartition {
   partition : Int32
   start_offset : Int64
 }
-pub fn ShareOffsetAlterPartition::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetAlterPartitionResult {
@@ -2324,7 +2160,6 @@ pub(all) struct ShareOffsetAlterPartitionResult {
   error_code : Int32
   error_message : String?
 }
-pub fn ShareOffsetAlterPartitionResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareOffsetAlterResult {
@@ -2332,14 +2167,12 @@ pub struct ShareOffsetAlterResult {
   error_message : String?
   topics : Array[ShareOffsetAlterTopicResult]
 }
-pub fn ShareOffsetAlterResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetAlterTopic {
   name : String
   partitions : Array[ShareOffsetAlterPartition]
 }
-pub fn ShareOffsetAlterTopic::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetAlterTopicResult {
@@ -2347,7 +2180,6 @@ pub(all) struct ShareOffsetAlterTopicResult {
   topic_id : Uuid
   partitions : Array[ShareOffsetAlterPartitionResult]
 }
-pub fn ShareOffsetAlterTopicResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareOffsetDeleteResult {
@@ -2355,7 +2187,6 @@ pub struct ShareOffsetDeleteResult {
   error_message : String?
   topics : Array[ShareOffsetDeleteTopicResult]
 }
-pub fn ShareOffsetDeleteResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetDeleteTopicResult {
@@ -2364,14 +2195,12 @@ pub(all) struct ShareOffsetDeleteTopicResult {
   error_code : Int32
   error_message : String?
 }
-pub fn ShareOffsetDeleteTopicResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribeGroup {
   group_id : String
   topics : Array[ShareOffsetDescribeTopic]?
 }
-pub fn ShareOffsetDescribeGroup::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribeGroupResult {
@@ -2380,7 +2209,6 @@ pub(all) struct ShareOffsetDescribeGroupResult {
   error_code : Int32
   error_message : String?
 }
-pub fn ShareOffsetDescribeGroupResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribePartition {
@@ -2391,14 +2219,12 @@ pub(all) struct ShareOffsetDescribePartition {
   error_code : Int32
   error_message : String?
 }
-pub fn ShareOffsetDescribePartition::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribeTopic {
   name : String
   partitions : Array[Int32]
 }
-pub fn ShareOffsetDescribeTopic::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribeTopicResult {
@@ -2406,7 +2232,6 @@ pub(all) struct ShareOffsetDescribeTopicResult {
   topic_id : Uuid
   partitions : Array[ShareOffsetDescribePartition]
 }
-pub fn ShareOffsetDescribeTopicResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareRecord {
@@ -2417,28 +2242,24 @@ pub struct ShareRecord {
   value : Bytes?
   headers : Array[(Bytes, Bytes)]
 }
-pub fn ShareRecord::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct ShareSession {
   mut epoch : Int32
 }
 pub fn ShareSession::new() -> Self
-pub fn ShareSession::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) enum StartFrom {
   Earliest
   Latest
 }
-pub fn StartFrom::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct SyncGroupAssignment {
   member_id : String
   assignment : Bytes
 }
-pub fn SyncGroupAssignment::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct SyncGroupResult {
@@ -2446,7 +2267,6 @@ pub struct SyncGroupResult {
   protocol_name : String
   assignment : Bytes
 }
-pub fn SyncGroupResult::to_repr(Self) -> @debug.Repr
 
 pub struct TelemetryClient {
   cluster : ClusterClient
@@ -2457,7 +2277,7 @@ pub struct TelemetryClient {
 }
 pub fn TelemetryClient::close(Self) -> Unit
 pub async fn TelemetryClient::connect_with_config(group~ : @async.TaskGroup[Unit], TelemetryClientConfig) -> Self
-pub async fn TelemetryClient::run(Self) -> Unit
+pub fn TelemetryClient::run(Self) -> Unit
 
 pub struct TelemetryClientConfig {
   common : CommonConfig
@@ -2478,7 +2298,6 @@ pub struct TelemetrySubscription {
   delta_temporality : Bool
   requested_metrics : Array[String]
 }
-pub fn TelemetrySubscription::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct TlsClientOptions {
@@ -2487,7 +2306,6 @@ pub(all) struct TlsClientOptions {
   ca_pem_file : String?
 }
 pub fn TlsClientOptions::new(String, verify_certificates? : Bool, ca_pem_file? : String?) -> Self
-pub fn TlsClientOptions::to_repr(Self) -> @debug.Repr
 
 pub struct TopicMetadata {
   name : String
@@ -2502,14 +2320,12 @@ pub(all) struct TopicPartitionCursor {
   topic_name : String
   partition_index : Int32
 }
-pub fn TopicPartitionCursor::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct TxnOffset {
   partition : Int32
   offset : Int64
 }
-pub fn TxnOffset::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct TxnPartitionResult {
@@ -2517,33 +2333,21 @@ pub struct TxnPartitionResult {
   partition : Int32
   error_code : Int32
 }
-pub fn TxnPartitionResult::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct UnregisterBrokerResult {
   error_code : Int32
   error_message : String?
 }
-pub fn UnregisterBrokerResult::to_repr(Self) -> @debug.Repr
 
 #derive(Compare, Eq, Hash, @debug.Debug)
 pub struct Uuid {
   bytes : Bytes
 }
-pub fn Uuid::compare(Self, Self) -> Int32
-pub fn Uuid::equal(Self, Self) -> Bool
 pub fn Uuid::from_bytes(Bytes) -> Self raise @buf.DecodeError
-pub fn Uuid::ge(Self, Self) -> Bool
-pub fn Uuid::gt(Self, Self) -> Bool
-pub fn Uuid::hash(Self) -> Int32
-pub fn Uuid::hash_combine(Self, Hasher) -> Unit
-pub fn Uuid::le(Self, Self) -> Bool
-pub fn Uuid::lt(Self, Self) -> Bool
-pub fn Uuid::not_equal(Self, Self) -> Bool
 pub fn Uuid::output(Self, &Logger) -> Unit
 pub fn Uuid::parse(String) -> Self raise @buf.DecodeError
 pub fn Uuid::to_bytes(Self) -> Bytes
-pub fn Uuid::to_repr(Self) -> @debug.Repr
 pub fn Uuid::to_string(Self) -> String
 pub fn Uuid::zero() -> Self
 pub impl Show for Uuid

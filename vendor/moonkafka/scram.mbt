@@ -222,7 +222,7 @@ pub fn ScramServerFirst::parse(msg : String) -> ScramServerFirst raise {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ScramServerFirst {
   nonce : String
   salt : Bytes
@@ -303,6 +303,3 @@ fn scram_nonce(client_id : String) -> String {
   let material = "\{client_id}:\{@async.now()}"
   @crypto.bytes_to_hex_string(@crypto.sha256(@utf8.encode(material)))
 }
-
-///|
-pub extend ScramServerFirst with Debug::{to_repr}

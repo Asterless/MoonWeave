@@ -5,7 +5,7 @@
 /// The consumer group's identity as this member sees it: None for a
 /// group-less consumer; an empty member id and generation -1 before the
 /// first join.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct GroupMetadata {
   group_id : String
   member_id : String
@@ -115,6 +115,3 @@ pub fn Consumer::group_metadata(self : Consumer) -> GroupMetadata? {
     None => None
   }
 }
-
-///|
-pub extend GroupMetadata with Debug::{to_repr}

@@ -3,7 +3,7 @@
 // ids. Canonical string form is Java's: 22-char unpadded URL-safe Base64.
 
 ///|
-#derive(Eq, Compare, Hash, Debug)
+#derive(Eq, Compare, Hash, @debug.Debug)
 pub struct Uuid {
   bytes : Bytes
 }
@@ -52,6 +52,11 @@ pub impl Show for Uuid with fn output(self, logger) {
   sb.write_string(b64url_chars[(acc << 4) & 0x3F])
   logger <+ "\{sb.to_string()}"
 }
+
+///|
+/// Keep `uuid.to_string()` working by dot syntax; the implicit promotion of
+/// `impl Show for Uuid` is deprecated.
+pub extend Uuid with Show::{to_string, output}
 
 ///|
 let b64url_chars : Array[String] = [
@@ -104,18 +109,3 @@ pub fn Uuid::parse(s : String) -> Uuid raise @buf.DecodeError {
   out.push(((acc >> 4) & 0xFF).to_byte())
   { bytes: Bytes::from_array(out), }
 }
-
-///|
-pub extend Uuid with Eq::{not_equal, equal}
-
-///|
-pub extend Uuid with Compare::{lt, le, ge, compare, gt}
-
-///|
-pub extend Uuid with Hash::{hash, hash_combine}
-
-///|
-pub extend Uuid with Debug::{to_repr}
-
-///|
-pub extend Uuid with Show::{to_string, output}

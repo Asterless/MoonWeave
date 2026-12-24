@@ -7,7 +7,7 @@
 ///|
 /// What kind of coordinator to look up. Group and Transaction cover the
 /// consumer-group and transaction flows; Share arrives with KIP-932.
-#derive(Debug, Eq)
+#derive(@debug.Debug, Eq)
 pub(all) enum CoordinatorType {
   Group
   Transaction
@@ -26,7 +26,7 @@ fn CoordinatorType::code(self : CoordinatorType) -> Int32 {
 ///|
 /// One coordinator lookup result; error_code names per-key failures
 /// (COORDINATOR_NOT_AVAILABLE, GROUP_AUTHORIZATION_FAILED, ...).
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct CoordinatorInfo {
   key : String
   node_id : Int32
@@ -94,12 +94,3 @@ pub async fn BrokerConnection::find_coordinator(
   self.note_throttle(throttle)
   coordinators
 }
-
-///|
-pub extend CoordinatorType with Debug::{to_repr}
-
-///|
-pub extend CoordinatorType with Eq::{not_equal, equal}
-
-///|
-pub extend CoordinatorInfo with Debug::{to_repr}

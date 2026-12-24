@@ -65,7 +65,7 @@ pub const FEATURE_UNSAFE_DOWNGRADE : Int32 = 3
 
 ///|
 /// One cluster broker of a DescribeCluster result.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct AdminClusterBroker {
   node_id : Int32
   host : String
@@ -76,7 +76,7 @@ pub(all) struct AdminClusterBroker {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminClusterDescription {
   error_code : Int32
   error_message : String?
@@ -176,7 +176,7 @@ pub async fn BrokerConnection::describe_cluster(
 ///|
 /// One config resource to describe: type + name, with an optional key
 /// filter (None lists every key).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ConfigResourceKey {
   resource_type : Int32
   resource_name : String
@@ -185,7 +185,7 @@ pub(all) struct ConfigResourceKey {
 
 ///|
 /// One described config entry with its source and synonyms.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct AdminConfigEntry {
   name : String
   value : String?
@@ -199,7 +199,7 @@ pub(all) struct AdminConfigEntry {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminConfigsResult {
   error_code : Int32
   error_message : String?
@@ -311,7 +311,7 @@ pub async fn BrokerConnection::describe_configs(
 
 ///|
 /// One incremental config update: an operation applied to one key.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct AlterableConfig {
   name : String
   operation : Int32
@@ -321,7 +321,7 @@ pub(all) struct AlterableConfig {
 
 ///|
 /// One resource's incremental updates.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct AlterableConfigResource {
   resource_type : Int32
   resource_name : String
@@ -329,7 +329,7 @@ pub(all) struct AlterableConfigResource {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AlterConfigsResult {
   error_code : Int32
   error_message : String?
@@ -402,7 +402,7 @@ pub async fn BrokerConnection::incremental_alter_configs(
 
 ///|
 /// One legacy (full-replace) config override.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct SettableConfig {
   name : String
   value : String?
@@ -411,7 +411,7 @@ pub(all) struct SettableConfig {
 ///|
 /// One resource's full config replacement (AlterConfigs semantics: the
 /// given list replaces the resource's overridable configs).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct SettableConfigResource {
   resource_type : Int32
   resource_name : String
@@ -471,14 +471,14 @@ pub async fn BrokerConnection::alter_configs(
 
 ///|
 /// One config resource the broker lists: name plus type (v1+; 0 below).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ConfigResourceListing {
   resource_name : String
   resource_type : Int32
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ListConfigResourcesResult {
   error_code : Int32
   resources : Array[ConfigResourceListing]
@@ -542,7 +542,7 @@ pub async fn BrokerConnection::list_config_resources(
 
 ///|
 /// One partition of a log-dir result.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct LogDirPartition {
   partition_index : Int32
   partition_size : Int64
@@ -551,14 +551,14 @@ pub(all) struct LogDirPartition {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct LogDirTopic {
   name : String
   partitions : Array[LogDirPartition]
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct LogDirResult {
   error_code : Int32
   log_dir : String
@@ -572,7 +572,7 @@ pub struct LogDirResult {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminLogDirs {
   /// Top-level error (v3+; 0 at v2).
   error_code : Int32
@@ -678,7 +678,7 @@ pub async fn BrokerConnection::describe_log_dirs(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ElectLeadersPartitionResult {
   partition : Int32
   error_code : Int32
@@ -686,14 +686,14 @@ pub struct ElectLeadersPartitionResult {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ElectLeadersTopicResult {
   topic : String
   partitions : Array[ElectLeadersPartitionResult]
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminElectionResult {
   /// Top-level error code (v1+).
   error_code : Int32
@@ -778,21 +778,21 @@ pub async fn BrokerConnection::elect_leaders(
 ///|
 /// One partition to reassign: replica broker ids, or None to cancel a
 /// pending reassignment.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ReassignablePartition {
   partition_index : Int32
   replicas : Array[Int32]?
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ReassignableTopic {
   name : String
   partitions : Array[ReassignablePartition]
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ReassignablePartitionResponse {
   partition_index : Int32
   error_code : Int32
@@ -800,7 +800,7 @@ pub struct ReassignablePartitionResponse {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminReassignmentResult {
   error_code : Int32
   error_message : String?
@@ -904,7 +904,7 @@ pub async fn BrokerConnection::alter_partition_reassignments(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct OngoingPartitionReassignment {
   partition_index : Int32
   replicas : Array[Int32]
@@ -913,7 +913,7 @@ pub struct OngoingPartitionReassignment {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminOngoingReassignments {
   error_code : Int32
   error_message : String?
@@ -1012,7 +1012,7 @@ pub async fn BrokerConnection::list_partition_reassignments(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct UnregisterBrokerResult {
   error_code : Int32
   error_message : String?
@@ -1058,7 +1058,7 @@ pub async fn BrokerConnection::unregister_broker(
 
 ///|
 /// One quorum voter's / observer's progress.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct QuorumReplicaState {
   replica_id : Int32
   /// v2+.
@@ -1070,7 +1070,7 @@ pub(all) struct QuorumReplicaState {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct QuorumPartitionState {
   partition_index : Int32
   error_code : Int32
@@ -1083,14 +1083,14 @@ pub struct QuorumPartitionState {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct QuorumTopicState {
   topic_name : String
   partitions : Array[QuorumPartitionState]
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct QuorumNode {
   node_id : Int32
   /// (name, host, port) listeners of this controller.
@@ -1098,7 +1098,7 @@ pub struct QuorumNode {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminQuorumDescription {
   error_code : Int32
   error_message : String?
@@ -1229,7 +1229,7 @@ pub async fn BrokerConnection::describe_quorum(
 
 ///|
 /// One finalized feature level update.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct FeatureUpdate {
   feature : String
   /// The new maximum version level; < 1 deletes the finalized feature.
@@ -1240,7 +1240,7 @@ pub(all) struct FeatureUpdate {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminUpdateFeaturesResult {
   error_code : Int32
   error_message : String?
@@ -1600,102 +1600,3 @@ pub async fn Admin::update_features(
     },
   )
 }
-
-///|
-pub extend AdminClusterBroker with Debug::{to_repr}
-
-///|
-pub extend AdminClusterDescription with Debug::{to_repr}
-
-///|
-pub extend ConfigResourceKey with Debug::{to_repr}
-
-///|
-pub extend AdminConfigEntry with Debug::{to_repr}
-
-///|
-pub extend AdminConfigsResult with Debug::{to_repr}
-
-///|
-pub extend AlterableConfig with Debug::{to_repr}
-
-///|
-pub extend AlterableConfigResource with Debug::{to_repr}
-
-///|
-pub extend AlterConfigsResult with Debug::{to_repr}
-
-///|
-pub extend SettableConfig with Debug::{to_repr}
-
-///|
-pub extend SettableConfigResource with Debug::{to_repr}
-
-///|
-pub extend ConfigResourceListing with Debug::{to_repr}
-
-///|
-pub extend ListConfigResourcesResult with Debug::{to_repr}
-
-///|
-pub extend LogDirPartition with Debug::{to_repr}
-
-///|
-pub extend LogDirTopic with Debug::{to_repr}
-
-///|
-pub extend LogDirResult with Debug::{to_repr}
-
-///|
-pub extend AdminLogDirs with Debug::{to_repr}
-
-///|
-pub extend ElectLeadersPartitionResult with Debug::{to_repr}
-
-///|
-pub extend ElectLeadersTopicResult with Debug::{to_repr}
-
-///|
-pub extend AdminElectionResult with Debug::{to_repr}
-
-///|
-pub extend ReassignablePartition with Debug::{to_repr}
-
-///|
-pub extend ReassignableTopic with Debug::{to_repr}
-
-///|
-pub extend ReassignablePartitionResponse with Debug::{to_repr}
-
-///|
-pub extend AdminReassignmentResult with Debug::{to_repr}
-
-///|
-pub extend OngoingPartitionReassignment with Debug::{to_repr}
-
-///|
-pub extend AdminOngoingReassignments with Debug::{to_repr}
-
-///|
-pub extend UnregisterBrokerResult with Debug::{to_repr}
-
-///|
-pub extend QuorumReplicaState with Debug::{to_repr}
-
-///|
-pub extend QuorumPartitionState with Debug::{to_repr}
-
-///|
-pub extend QuorumTopicState with Debug::{to_repr}
-
-///|
-pub extend QuorumNode with Debug::{to_repr}
-
-///|
-pub extend AdminQuorumDescription with Debug::{to_repr}
-
-///|
-pub extend FeatureUpdate with Debug::{to_repr}
-
-///|
-pub extend AdminUpdateFeaturesResult with Debug::{to_repr}

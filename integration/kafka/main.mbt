@@ -16,7 +16,6 @@ async fn create_topic_partitions(
 ) -> Unit {
   println("Connecting admin for " + topic)
   let admin = @moonkafka.Admin::connect_with_config(
-    group~,
     @moonkafka.AdminConfig::new([brokers]),
   )
   defer admin.close()
@@ -65,7 +64,6 @@ async fn wait_for_partition_count(
   expected : Int32,
 ) -> Unit {
   let admin = @moonkafka.Admin::connect_with_config(
-    group~,
     @moonkafka.AdminConfig::new([brokers]),
   )
   defer admin.close()
@@ -223,7 +221,6 @@ async fn check_group_expand(
 ) -> Unit {
   let topic = "rebalance-topic"
   let admin = @moonkafka.Admin::connect_with_config(
-    group~,
     @moonkafka.AdminConfig::new([brokers]),
   )
   defer admin.close()
@@ -309,7 +306,7 @@ async fn check_source(
     for index, handle in handles {
       // Kafka offsets are scoped to a partition, so each of the three
       // partitions receives offsets 0 and 1 rather than the global index.
-      assert_eq(handle.await(), (index / 3).to_int64())
+      assert_eq(handle.wait(), (index / 3).to_int64())
     }
     println("Produced six records across three partitions")
   }

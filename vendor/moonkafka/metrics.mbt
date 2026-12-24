@@ -5,7 +5,7 @@
 
 ///|
 /// Snapshot of the producer's counters at read time.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ProducerMetrics {
   /// Records sitting in the accumulator's queues right now.
   records_queued : Int32
@@ -29,6 +29,3 @@ pub struct ProducerMetrics {
 pub async fn Producer::metrics(self : Producer) -> ProducerMetrics {
   self.accumulator.metrics(self.cluster.total_throttle_ms())
 }
-
-///|
-pub extend ProducerMetrics with Debug::{to_repr}

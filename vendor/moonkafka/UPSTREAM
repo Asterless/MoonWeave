@@ -1,11 +1,15 @@
 Source: https://github.com/daqing/moonkafka
-Commit: 986994bb7bc48850e3d44e3a4c532a4c3f45ae32
+Version: 0.3.5 (registry release)
 License: MIT (see LICENSE)
 
-The registry's 0.2.0 release has an invalid Kafka request-header encoding.
-This pinned source includes the upstream header fix; moon.work resolves the
-dependency here so clean builds do not depend on patched registry caches.
-
-Local fixes verified against Apache Kafka 4.0.0:
-- CreateTopics v7 TopicConfigErrorCode is tagged, not an inline field.
-- Ignore records before the requested fetch offset before applying the poll cap.
+The vendored source is synced from the registry 0.3.5 release. Local patches
+retained on top of upstream:
+- consumer.mbt: keep PartitionedRecord and Consumer::poll_partitioned for
+  multi-partition stream consumers, including requested-offset filtering
+  before max_poll_records and guards at the maximum representable offset.
+- broker_connection.mbt: adapt to moonbitlang/async 0.22 cancellation
+  semantics (removed the deprecated is_cancellation_error checks).
+- fake_broker_test.mbt: build the test TLS listener with a Windows-compatible
+  server_from_pair helper.
+- compression: link zlib via an MSVC library pragma and compile zstddeclib.c
+  only through stub.c.

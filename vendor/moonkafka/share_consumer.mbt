@@ -22,8 +22,8 @@
 ///|
 /// The acknowledgement a member makes over an offset range.
 /// 0 Gap, 1 Accept, 2 Release, 3 Reject, 4 Renew.
-#derive(Debug, Eq)
-pub enum ShareAckType {
+#derive(@debug.Debug, Eq)
+pub(all) enum ShareAckType {
   ShareAccept
   ShareRelease
   ShareReject
@@ -43,7 +43,7 @@ fn ShareAckType::code(self : ShareAckType) -> Int32 {
 ///|
 /// One record delivered to this share consumer, with the partition it
 /// came from so the caller can acknowledge it later.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareRecord {
   partition : Int32
   offset : Int64
@@ -55,7 +55,7 @@ pub struct ShareRecord {
 
 ///|
 /// Share consumer settings on top of the shared transport config.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareConsumerConfig {
   common : CommonConfig
   topic : String
@@ -116,7 +116,7 @@ pub fn ShareConsumerConfig::new(
 /// One per-leader share session: epoch (0 opens, >0 continues, -1
 /// closes) and the partitions the broker has in the session. Rebuilt
 /// (from epoch 0) whenever the broker reports a session error.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareSession {
   mut epoch : Int32
 }
@@ -162,7 +162,6 @@ pub struct ShareConsumer {
   priv mut member_epoch : Int32
   priv mut member_active : Bool
   priv mut member_spawned : Bool
-  priv mut member_left : Bool
   priv mut member_error : String?
   priv mut heartbeat_interval_ms : Int32
   priv mut share_coordinator : Int32?
@@ -217,7 +216,6 @@ pub async fn ShareConsumer::connect_with_config(
     member_epoch: 0,
     member_active: false,
     member_spawned: false,
-    member_left: false,
     member_error: None,
     heartbeat_interval_ms: 0,
     share_coordinator: None,
@@ -242,7 +240,7 @@ async fn ShareConsumer::refresh_metadata(self : ShareConsumer) -> Unit {
 
 ///|
 /// Subscribe to the share group and start the membership loop.
-pub fn ShareConsumer::subscribe(self : ShareConsumer) -> Unit raise {
+pub fn ShareConsumer::subscribe(self : ShareConsumer) -> Unit {
   if self.member_active {
     return
   }
@@ -273,7 +271,7 @@ async fn ShareConsumer::coordinator_conn(
         max_ms=self.retry_backoff_max_ms,
       )
       let mut found = -1
-      for attempt in 0..<=self.retries {
+      for _ in 0..<=self.retries {
         let infos = self.cluster.coordinator([self.group_id], Share)
         match infos.get(self.group_id) {
           Some(info) => if info.error_code == 0 { found = info.node_id }
@@ -309,7 +307,7 @@ async fn ShareConsumer::member_loop(self : ShareConsumer) -> Unit {
     if self.closed || !self.member_active {
       break
     }
-    let heartbeat = Ok(
+    let heartbeat : Result[ShareGroupHeartbeatResult, Error] = try
       self
       .coordinator_conn()
       .share_group_heartbeat(
@@ -318,8 +316,9 @@ async fn ShareConsumer::member_loop(self : ShareConsumer) -> Unit {
         self.member_epoch,
         subscribed_topic_names=Some([self.topic]),
         timeout_ms=self.request_timeout_ms,
-      ),
-    ) catch {
+      )
+      |> Ok
+    catch {
       e => Err(e)
     }
     let result : ShareGroupHeartbeatResult = match heartbeat {
@@ -358,17 +357,20 @@ async fn ShareConsumer::member_loop(self : ShareConsumer) -> Unit {
     if result.heartbeat_interval_ms > 0 {
       self.heartbeat_interval_ms = result.heartbeat_interval_ms
     }
-    let pairs : Array[(String, Int32)] = []
-    for entry in result.assignment {
-      match self.cluster.topic_name(entry.topic_id) {
-        Some(name) =>
-          for partition in entry.partitions {
-            pairs.push((name, partition))
-          }
-        None => ()
+    // No assignment in the response means no change; keep the current one.
+    if result.assignment is Some(entries) {
+      let pairs : Array[(String, Int32)] = []
+      for entry in entries {
+        match self.cluster.topic_name(entry.topic_id) {
+          Some(name) =>
+            for partition in entry.partitions {
+              pairs.push((name, partition))
+            }
+          None => ()
+        }
       }
+      self.assignment = pairs
     }
-    self.assignment = pairs
     // Rebuild share sessions when the assignment changes, so the
     // session's partition set follows the assignment.
     self.share_sessions = Map([])
@@ -401,7 +403,6 @@ async fn ShareConsumer::leave_group(self : ShareConsumer) -> Unit {
   }
   self.assignment = []
   self.member_epoch = 0
-  self.member_left = true
 }
 
 ///|
@@ -738,18 +739,3 @@ fn compress_batches(entries : Array[(Int64, Int32)]) -> Array[ShareAckBatch] {
   }
   out
 }
-
-///|
-pub extend ShareAckType with Debug::{to_repr}
-
-///|
-pub extend ShareAckType with Eq::{not_equal, equal}
-
-///|
-pub extend ShareRecord with Debug::{to_repr}
-
-///|
-pub extend ShareConsumerConfig with Debug::{to_repr}
-
-///|
-pub extend ShareSession with Debug::{to_repr}

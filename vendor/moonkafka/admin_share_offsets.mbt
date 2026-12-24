@@ -7,7 +7,7 @@
 ///|
 /// One topic wanted in a DescribeShareGroupOffsets request: its name and
 /// the partitions to describe (empty = all).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribeTopic {
   name : String
   partitions : Array[Int32]
@@ -16,7 +16,7 @@ pub(all) struct ShareOffsetDescribeTopic {
 ///|
 /// One group in a DescribeShareGroupOffsets request; None topics means
 /// all topic-partitions.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribeGroup {
   group_id : String
   topics : Array[ShareOffsetDescribeTopic]?
@@ -53,7 +53,7 @@ pub fn encode_describe_share_group_offsets_request(
 
 ///|
 /// One described partition's share start offset.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribePartition {
   partition : Int32
   start_offset : Int64
@@ -64,7 +64,7 @@ pub(all) struct ShareOffsetDescribePartition {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribeTopicResult {
   name : String
   topic_id : Uuid
@@ -72,7 +72,7 @@ pub(all) struct ShareOffsetDescribeTopicResult {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetDescribeGroupResult {
   group_id : String
   topics : Array[ShareOffsetDescribeTopicResult]
@@ -155,7 +155,7 @@ pub async fn BrokerConnection::describe_share_group_offsets(
 
 ///|
 /// One partition's start offset to alter.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetAlterPartition {
   partition : Int32
   start_offset : Int64
@@ -163,7 +163,7 @@ pub(all) struct ShareOffsetAlterPartition {
 
 ///|
 /// One topic to alter share offsets for.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetAlterTopic {
   name : String
   partitions : Array[ShareOffsetAlterPartition]
@@ -193,7 +193,7 @@ pub fn encode_alter_share_group_offsets_request(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetAlterPartitionResult {
   partition : Int32
   error_code : Int32
@@ -201,7 +201,7 @@ pub(all) struct ShareOffsetAlterPartitionResult {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetAlterTopicResult {
   name : String
   topic_id : Uuid
@@ -209,7 +209,7 @@ pub(all) struct ShareOffsetAlterTopicResult {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareOffsetAlterResult {
   error_code : Int32
   error_message : String?
@@ -286,7 +286,7 @@ pub fn encode_delete_share_group_offsets_request(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareOffsetDeleteTopicResult {
   name : String
   topic_id : Uuid
@@ -295,7 +295,7 @@ pub(all) struct ShareOffsetDeleteTopicResult {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareOffsetDeleteResult {
   error_code : Int32
   error_message : String?
@@ -421,39 +421,3 @@ pub async fn Admin::delete_share_group_offsets(
     },
   )
 }
-
-///|
-pub extend ShareOffsetDescribeTopic with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetDescribeGroup with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetDescribePartition with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetDescribeTopicResult with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetDescribeGroupResult with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetAlterPartition with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetAlterTopic with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetAlterPartitionResult with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetAlterTopicResult with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetAlterResult with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetDeleteTopicResult with Debug::{to_repr}
-
-///|
-pub extend ShareOffsetDeleteResult with Debug::{to_repr}

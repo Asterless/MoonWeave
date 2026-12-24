@@ -5,7 +5,7 @@
 ///|
 /// Transport security. SASL layers authenticate right after connecting;
 /// only plaintext is wired up so far.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) enum SecurityProtocol {
   Plaintext
   Ssl
@@ -16,7 +16,7 @@ pub(all) enum SecurityProtocol {
 ///|
 /// SASL mechanism. OAUTHBEARER token callbacks arrive with the Phase 1 SASL
 /// work; PLAIN and SCRAM use username/password.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) enum SaslMechanism {
   Plain
   ScramSha256
@@ -37,7 +37,7 @@ pub(all) struct SaslConfig {
 ///|
 /// Manual Debug: the token-provider function field cannot be derived, and
 /// credentials are never rendered.
-pub impl Debug for SaslConfig with fn to_repr(self : SaslConfig) -> Repr {
+pub impl @debug.Debug for SaslConfig with fn to_repr(self : SaslConfig) -> Repr {
   Repr::literal(
     "SaslConfig(mechanism: \{sasl_mechanism_name(self.mechanism)}, username: \{self.username})",
   )
@@ -45,7 +45,7 @@ pub impl Debug for SaslConfig with fn to_repr(self : SaslConfig) -> Repr {
 
 ///|
 /// One "host:port" (or "[ipv6]:port") entry of the bootstrap list.
-#derive(Eq, Compare, Hash, Debug)
+#derive(Eq, Compare, Hash, @debug.Debug)
 pub(all) struct HostPort {
   host : String
   port : Int32
@@ -160,7 +160,7 @@ fn parse_port(
 
 ///|
 /// Settings shared by every client surface.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct CommonConfig {
   bootstrap_servers : Array[String]
   client_id : String
@@ -271,7 +271,7 @@ pub fn CommonConfig::bootstrap_addresses(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ProducerConfig {
   common : CommonConfig
   topic : String
@@ -422,7 +422,7 @@ pub fn ProducerConfig::new(
 /// JoinGroup/SyncGroup compat path; the fallback orders try the
 /// preferred protocol first and degrade to the other when the broker
 /// does not advertise it.
-#derive(Debug, Eq)
+#derive(@debug.Debug, Eq)
 pub(all) enum GroupProtocol {
   /// KIP-848 only: subscribe fails against brokers without it.
   ConsumerProtocol
@@ -438,7 +438,7 @@ pub(all) enum GroupProtocol {
 /// Where to move the read position when a fetch reports
 /// OFFSET_OUT_OF_RANGE (Java's auto.offset.reset). ResetNone surfaces
 /// the error to the caller instead of silently repositioning.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) enum AutoOffsetReset {
   ResetEarliest
   ResetLatest
@@ -446,7 +446,7 @@ pub(all) enum AutoOffsetReset {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ConsumerConfig {
   common : CommonConfig
   topic : String
@@ -579,42 +579,3 @@ pub fn ConsumerConfig::new(
     group_protocol,
   }
 }
-
-///|
-pub extend SecurityProtocol with Debug::{to_repr}
-
-///|
-pub extend SaslMechanism with Debug::{to_repr}
-
-///|
-pub extend SaslConfig with Debug::{to_repr}
-
-///|
-pub extend HostPort with Eq::{not_equal, equal}
-
-///|
-pub extend HostPort with Compare::{lt, le, ge, compare, gt}
-
-///|
-pub extend HostPort with Hash::{hash, hash_combine}
-
-///|
-pub extend HostPort with Debug::{to_repr}
-
-///|
-pub extend CommonConfig with Debug::{to_repr}
-
-///|
-pub extend ProducerConfig with Debug::{to_repr}
-
-///|
-pub extend GroupProtocol with Debug::{to_repr}
-
-///|
-pub extend GroupProtocol with Eq::{not_equal, equal}
-
-///|
-pub extend AutoOffsetReset with Debug::{to_repr}
-
-///|
-pub extend ConsumerConfig with Debug::{to_repr}

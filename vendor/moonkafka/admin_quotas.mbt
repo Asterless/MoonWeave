@@ -42,7 +42,7 @@ pub const SCRAM_MECHANISM_SHA_512 : Int32 = 2
 ///|
 /// A quota entity: type plus name (null = the default entity, e.g. the
 /// cluster-wide default quota).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct QuotaEntity {
   entity_type : String
   entity_name : String?
@@ -52,7 +52,7 @@ pub(all) struct QuotaEntity {
 /// One filter component: which entity type to match and how (exact
 /// name, defaulted name, or any specified name; ANY matches the null
 /// default entity too).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ClientQuotaFilterComponent {
   entity_type : String
   match_type : Int32
@@ -64,7 +64,7 @@ pub(all) struct ClientQuotaFilterComponent {
 /// Which quota entities DescribeClientQuotas returns: every component
 /// must match (AND); `strict` excludes entities that carry entity types
 /// beyond the filtered ones.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ClientQuotaFilter {
   components : Array[ClientQuotaFilterComponent]
   strict : Bool
@@ -73,7 +73,7 @@ pub(all) struct ClientQuotaFilter {
 ///|
 /// One quota config value of a described entity (producer_byte_rate,
 /// consumer_byte_rate, request_percentage, ...).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ClientQuotaValue {
   key : String
   value : Double
@@ -81,14 +81,14 @@ pub(all) struct ClientQuotaValue {
 
 ///|
 /// The quotas configured on one entity.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ClientQuotasEntry {
   entity : Array[QuotaEntity]
   values : Array[ClientQuotaValue]
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct DescribeClientQuotasResult {
   error_code : Int32
   error_message : String?
@@ -97,7 +97,7 @@ pub struct DescribeClientQuotasResult {
 
 ///|
 /// One config key to set or remove on an entity.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ClientQuotaOp {
   key : String
   /// The value to set; ignored when `remove` is true.
@@ -107,14 +107,14 @@ pub(all) struct ClientQuotaOp {
 
 ///|
 /// Alter the quota config of one entity.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ClientQuotaAlteration {
   entity : Array[QuotaEntity]
   ops : Array[ClientQuotaOp]
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AlterClientQuotasResult {
   error_code : Int32
   error_message : String?
@@ -123,7 +123,7 @@ pub struct AlterClientQuotasResult {
 
 ///|
 /// Mechanism and iteration count of a stored SCRAM credential.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ScramCredentialInfo {
   mechanism : Int32
   iterations : Int32
@@ -131,7 +131,7 @@ pub struct ScramCredentialInfo {
 
 ///|
 /// One user's SCRAM credentials as stored on the broker.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct DescribedScramCredentials {
   user : String
   error_code : Int32
@@ -140,7 +140,7 @@ pub struct DescribedScramCredentials {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct DescribeUserScramResult {
   error_code : Int32
   error_message : String?
@@ -149,7 +149,7 @@ pub struct DescribeUserScramResult {
 
 ///|
 /// Delete one SCRAM credential of a user (one deletion per mechanism).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ScramCredentialDeletion {
   name : String
   mechanism : Int32
@@ -160,7 +160,7 @@ pub(all) struct ScramCredentialDeletion {
 /// follow the wire format (SaltedPassword = Hi(password, salt,
 /// iterations)); ScramCredentialUpsertion::from_password derives them
 /// from a plaintext password.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ScramCredentialUpsertion {
   name : String
   mechanism : Int32
@@ -194,7 +194,7 @@ pub fn ScramCredentialUpsertion::from_password(
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AlterUserScramResult {
   user : String
   error_code : Int32
@@ -692,48 +692,3 @@ pub async fn Admin::alter_user_scram(
     },
   )
 }
-
-///|
-pub extend QuotaEntity with Debug::{to_repr}
-
-///|
-pub extend ClientQuotaFilterComponent with Debug::{to_repr}
-
-///|
-pub extend ClientQuotaFilter with Debug::{to_repr}
-
-///|
-pub extend ClientQuotaValue with Debug::{to_repr}
-
-///|
-pub extend ClientQuotasEntry with Debug::{to_repr}
-
-///|
-pub extend DescribeClientQuotasResult with Debug::{to_repr}
-
-///|
-pub extend ClientQuotaOp with Debug::{to_repr}
-
-///|
-pub extend ClientQuotaAlteration with Debug::{to_repr}
-
-///|
-pub extend AlterClientQuotasResult with Debug::{to_repr}
-
-///|
-pub extend ScramCredentialInfo with Debug::{to_repr}
-
-///|
-pub extend DescribedScramCredentials with Debug::{to_repr}
-
-///|
-pub extend DescribeUserScramResult with Debug::{to_repr}
-
-///|
-pub extend ScramCredentialDeletion with Debug::{to_repr}
-
-///|
-pub extend ScramCredentialUpsertion with Debug::{to_repr}
-
-///|
-pub extend AlterUserScramResult with Debug::{to_repr}

@@ -4,7 +4,7 @@
 
 ///|
 /// Partition assignment strategy, selected in `ProducerConfig`.
-#derive(Debug, Eq)
+#derive(@debug.Debug, Eq)
 pub(all) enum Partitioner {
   /// Keyed records: murmur2(key) % n — Kafka-compatible placement. Unkeyed
   /// records: sticky batch partitioning, the Java client's default since
@@ -147,9 +147,3 @@ fn PartitionRouter::next_round_robin(
 fn PartitionRouter::on_batch_closed(self : PartitionRouter, n : Int32) -> Unit {
   self.sticky.on_new_batch(n)
 }
-
-///|
-pub extend Partitioner with Debug::{to_repr}
-
-///|
-pub extend Partitioner with Eq::{not_equal, equal}

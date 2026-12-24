@@ -12,7 +12,7 @@
 
 ///|
 /// One partition's commit outcome: (partition index, error code).
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct OffsetCommitPartitionResult {
   partition : Int32
   error_code : Int32
@@ -20,7 +20,7 @@ pub struct OffsetCommitPartitionResult {
 
 ///|
 /// One fetched committed offset.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct CommittedOffset {
   topic : String
   partition : Int32
@@ -32,7 +32,7 @@ pub(all) struct CommittedOffset {
 
 ///|
 /// One group's OffsetFetch result.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct OffsetFetchGroupResult {
   group_id : String
   error_code : Int32
@@ -43,7 +43,7 @@ pub struct OffsetFetchGroupResult {
 /// One topic's partitions to commit: (name, topic id, entries) where an
 /// entry is (partition, offset, committed leader epoch). The encoder
 /// picks name or id addressing from the negotiated version.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct CommitTopic {
   name : String
   topic_id : Uuid
@@ -153,7 +153,7 @@ pub async fn BrokerConnection::offset_commit(
 /// One topic's wanted partitions for an OffsetFetch: (name, topic id,
 /// partition indexes). The encoder picks name or id addressing from the
 /// negotiated version.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct FetchOffsetTopic {
   name : String
   topic_id : Uuid
@@ -203,9 +203,6 @@ pub fn encode_offset_fetch_request(
     }
     body.write_tag_buffer()
   }
-  // The group element is itself a flexible struct. Its tag buffer comes
-  // before the outer RequireStable field.
-  body.write_tag_buffer()
   body.write_bool(require_stable)
   body.write_tag_buffer()
   body.to_bytes()
@@ -286,18 +283,3 @@ pub async fn BrokerConnection::offset_fetch(
   self.note_throttle(throttle)
   results
 }
-
-///|
-pub extend OffsetCommitPartitionResult with Debug::{to_repr}
-
-///|
-pub extend CommittedOffset with Debug::{to_repr}
-
-///|
-pub extend OffsetFetchGroupResult with Debug::{to_repr}
-
-///|
-pub extend CommitTopic with Debug::{to_repr}
-
-///|
-pub extend FetchOffsetTopic with Debug::{to_repr}

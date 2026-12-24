@@ -202,16 +202,19 @@ fn Consumer::guard_group_subscription(self : Consumer) -> Unit raise {
 }
 
 ///|
-fn Consumer::start_membership(self : Consumer) -> Unit raise {
+fn Consumer::start_membership(self : Consumer) -> Unit {
   if self.member_active {
     // The loop picks the new subscription up on its next heartbeat.
     return
   }
-  // KIP-848 requires a client-generated identity. Classic JoinGroup uses an
-  // empty member id for the first request so the broker can allocate a
-  // collision-free id (important when multiple processes start together).
-  if self.member_id.is_empty() && self.member_kind is Kip848Member {
-    self.member_id = new_member_id()
+  match self.member_kind {
+    // KIP-394: the classic coordinator issues the member id, so the first
+    // join carries an empty one and the loop adopts the id it answers with.
+    ClassicMember => self.member_id = ""
+    Kip848Member =>
+      if self.member_id.is_empty() {
+        self.member_id = new_member_id()
+      }
   }
   self.member_active = true
   if !self.member_spawned {
@@ -284,7 +287,7 @@ async fn Consumer::member_loop(self : Consumer) -> Unit {
       let _ = self.cluster.refresh_metadata(None) catch { _ => () }
     }
     let names = self.expanded_subscription()
-    let heartbeat = Ok(
+    let heartbeat : Result[ConsumerGroupHeartbeatResult, Error] = try
       self
       .group_coordinator_conn()
       .consumer_group_heartbeat(
@@ -296,8 +299,9 @@ async fn Consumer::member_loop(self : Consumer) -> Unit {
         subscribed_topic_names=Some(names),
         subscribed_topic_regex=self.subscribed_regex,
         timeout_ms=self.request_timeout_ms,
-      ),
-    ) catch {
+      )
+      |> Ok
+    catch {
       e => Err(e)
     }
     let result : ConsumerGroupHeartbeatResult = match heartbeat {
@@ -342,17 +346,22 @@ async fn Consumer::member_loop(self : Consumer) -> Unit {
     if result.heartbeat_interval_ms > 0 {
       self.heartbeat_interval_ms = result.heartbeat_interval_ms
     }
-    let pairs : Array[(String, Int32)] = []
-    for entry in result.assignment {
-      match self.cluster.topic_name(entry.topic_id) {
-        Some(name) =>
-          for partition in entry.partitions {
-            pairs.push((name, partition))
-          }
-        None => ()
+    // A heartbeat with no assignment means the coordinator has nothing new
+    // to say, so the member keeps what it has; only an assignment the
+    // coordinator actually sent is applied.
+    if result.assignment is Some(entries) {
+      let pairs : Array[(String, Int32)] = []
+      for entry in entries {
+        match self.cluster.topic_name(entry.topic_id) {
+          Some(name) =>
+            for partition in entry.partitions {
+              pairs.push((name, partition))
+            }
+          None => ()
+        }
       }
+      self.set_assignment(pairs)
     }
-    self.set_assignment(pairs)
     // Sleep the server's interval in tick-sized steps so close()
     // lands promptly.
     let wait = Int32::max(1, self.heartbeat_interval_ms / SENDER_TICK_MS)

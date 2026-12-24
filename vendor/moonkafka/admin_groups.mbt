@@ -34,7 +34,7 @@ pub const AUTHORIZED_OPERATIONS_NONE : Int32 = -2147483648
 
 ///|
 /// One member of a described classic group.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminGroupMember {
   member_id : String
   /// The static-membership instance id (v4+), null for dynamic members.
@@ -81,7 +81,7 @@ pub fn AdminGroupMember::assigned_partitions(
 
 ///|
 /// One group's DescribeGroups result (error codes as values).
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminGroupDescription {
   error_code : Int32
   /// The broker's error message (v6, KIP-1043); null when there was none.
@@ -252,7 +252,7 @@ pub const GROUP_MEMBER_TYPE_CONSUMER : Int32 = 1
 
 ///|
 /// One topic's partitions inside a member's assignment.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminAssignedTopicPartitions {
   topic_id : Uuid
   topic_name : String
@@ -261,7 +261,7 @@ pub struct AdminAssignedTopicPartitions {
 
 ///|
 /// One member of a KIP-848 consumer group.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminConsumerGroupMember {
   member_id : String
   /// The static-membership instance id, null for dynamic members.
@@ -286,7 +286,7 @@ pub struct AdminConsumerGroupMember {
 
 ///|
 /// One group's ConsumerGroupDescribe result (error codes as values).
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminConsumerGroupDescription {
   error_code : Int32
   error_message : String?
@@ -473,7 +473,7 @@ pub async fn Admin::describe_consumer_groups(
 
 ///|
 /// One group a broker listed in a ListGroups v5 response.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminListedGroup {
   group_id : String
   /// The protocol type ("consumer", "connect", ...); empty when the
@@ -493,7 +493,7 @@ pub struct AdminListedGroup {
 /// One ListGroups result. Unlike DescribeGroups, the error is per-call: a
 /// single top-level error covers the whole listing, and `groups` is empty
 /// when it is non-zero.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminListGroupsResult {
   error_code : Int32
   groups : Array[AdminListedGroup]
@@ -615,7 +615,7 @@ async fn Admin::list_groups_once(
 
 ///|
 /// One group's DeleteGroups v2 result (error codes as values).
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct AdminDeletedGroup {
   group_id : String
   /// 0 on success; otherwise the per-group error, e.g. GROUP_ID_NOT_FOUND
@@ -698,27 +698,3 @@ pub async fn Admin::delete_groups(
     },
   )
 }
-
-///|
-pub extend AdminGroupMember with Debug::{to_repr}
-
-///|
-pub extend AdminGroupDescription with Debug::{to_repr}
-
-///|
-pub extend AdminAssignedTopicPartitions with Debug::{to_repr}
-
-///|
-pub extend AdminConsumerGroupMember with Debug::{to_repr}
-
-///|
-pub extend AdminConsumerGroupDescription with Debug::{to_repr}
-
-///|
-pub extend AdminListedGroup with Debug::{to_repr}
-
-///|
-pub extend AdminListGroupsResult with Debug::{to_repr}
-
-///|
-pub extend AdminDeletedGroup with Debug::{to_repr}

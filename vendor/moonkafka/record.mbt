@@ -18,7 +18,7 @@
 //   61  records...
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct Record {
   offset : Int64
   timestamp : Int64
@@ -46,7 +46,7 @@ const ATTR_CONTROL : Int32 = 0x20
 /// One decoded record batch with the metadata read_committed filtering
 /// and the idempotence machinery need: identity, flags, and whether the
 /// byte stream ended mid-batch (max_bytes split).
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct DecodedBatch {
   records : Array[Record]
   /// Absolute offset of the batch's last record (base + lastOffsetDelta);
@@ -62,7 +62,7 @@ pub(all) struct DecodedBatch {
 
 ///|
 /// One entry of a Fetch response's aborted-transactions list.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct AbortedTx {
   producer_id : Int64
   first_offset : Int64
@@ -312,7 +312,7 @@ fn decode_record(d : @buf.Decoder) -> Record raise @buf.DecodeError {
     headers.push((header_key, header_value.unwrap_or(b"")))
   }
   {
-    offset: offset_delta.to_int64(),
+    offset: Int64::from_int(offset_delta),
     timestamp: timestamp_delta,
     key,
     value,
@@ -349,7 +349,7 @@ pub fn encode_record_batch(records : Array[Record]) -> Bytes {
 ///|
 /// Incremental batch builder for the producer accumulator: appends
 /// records, tracks the encoded size, and finalizes with the CRC.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct RecordBatchBuilder {
   base_offset : Int64
   bodies : Array[Bytes]
@@ -583,15 +583,3 @@ fn read_nullable_varint_bytes(
     Some(d.read_bytes(len))
   }
 }
-
-///|
-pub extend Record with Debug::{to_repr}
-
-///|
-pub extend DecodedBatch with Debug::{to_repr}
-
-///|
-pub extend AbortedTx with Debug::{to_repr}
-
-///|
-pub extend RecordBatchBuilder with Debug::{to_repr}

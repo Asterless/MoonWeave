@@ -13,7 +13,7 @@ pub struct BrokerInfo {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct PartitionInfo {
   index : Int32
   leader : Int32
@@ -143,7 +143,7 @@ pub fn decode_metadata_response(
 ///|
 /// Cursor for paginated DescribeTopicPartitions responses: the topic and
 /// partition index the next request resumes from.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct TopicPartitionCursor {
   topic_name : String
   partition_index : Int32
@@ -239,9 +239,3 @@ pub fn decode_describe_topic_partitions_response(
   d.skip_tag_buffer()
   ({ topics, next_cursor, }, throttle)
 }
-
-///|
-pub extend PartitionInfo with Debug::{to_repr}
-
-///|
-pub extend TopicPartitionCursor with Debug::{to_repr}

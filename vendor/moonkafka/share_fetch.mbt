@@ -17,7 +17,7 @@
 ///|
 /// One offset range of records to acknowledge, with one delivery type
 /// per record offset: 0 Gap, 1 Accept, 2 Release, 3 Reject, 4 Renew.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareAckBatch {
   first_offset : Int64
   last_offset : Int64
@@ -27,7 +27,7 @@ pub(all) struct ShareAckBatch {
 ///|
 /// One partition's acknowledgment batches in a share-fetch or
 /// share-acknowledge request.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareFetchPartition {
   partition : Int32
   acknowledgment_batches : Array[ShareAckBatch]
@@ -36,7 +36,7 @@ pub(all) struct ShareFetchPartition {
 ///|
 /// One topic to share-fetch: topic-id addressed, so the cluster must
 /// resolve id=name from metadata before building the request.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareFetchTopic {
   topic_id : Uuid
   partitions : Array[ShareFetchPartition]
@@ -44,7 +44,7 @@ pub(all) struct ShareFetchTopic {
 
 ///|
 /// One topic's partitions to drop from the established share session.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareForgottenTopic {
   topic_id : Uuid
   partitions : Array[Int32]
@@ -130,7 +130,7 @@ fn write_ack_batches(
 ///|
 /// One share fetch response body. Records decode through the shared
 /// record-batch machinery; acquired ranges carry their delivery count.
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareFetchResult {
   error_code : Int32
   error_message : String?
@@ -139,14 +139,14 @@ pub struct ShareFetchResult {
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareFetchTopicResult {
   topic_id : Uuid
   partitions : Array[ShareFetchPartitionResult]
 }
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct ShareFetchPartitionResult {
   partition : Int32
   error_code : Int32
@@ -163,7 +163,7 @@ pub struct ShareFetchPartitionResult {
 
 ///|
 /// One acquired offset range in a share fetch response.
-#derive(Debug)
+#derive(@debug.Debug)
 pub(all) struct ShareAcquiredRange {
   first_offset : Int64
   last_offset : Int64
@@ -285,27 +285,3 @@ pub async fn BrokerConnection::share_fetch(
   self.note_throttle(throttle)
   result
 }
-
-///|
-pub extend ShareAckBatch with Debug::{to_repr}
-
-///|
-pub extend ShareFetchPartition with Debug::{to_repr}
-
-///|
-pub extend ShareFetchTopic with Debug::{to_repr}
-
-///|
-pub extend ShareForgottenTopic with Debug::{to_repr}
-
-///|
-pub extend ShareFetchResult with Debug::{to_repr}
-
-///|
-pub extend ShareFetchTopicResult with Debug::{to_repr}
-
-///|
-pub extend ShareFetchPartitionResult with Debug::{to_repr}
-
-///|
-pub extend ShareAcquiredRange with Debug::{to_repr}

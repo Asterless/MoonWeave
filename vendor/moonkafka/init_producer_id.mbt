@@ -6,7 +6,7 @@
 // v6 (2PC, KIP-939) is unstable and out of scope.
 
 ///|
-#derive(Debug)
+#derive(@debug.Debug)
 pub struct InitProducerIdResult {
   producer_id : Int64
   producer_epoch : Int32
@@ -56,34 +56,20 @@ pub async fn BrokerConnection::init_producer_id(
   timeout_ms~ : Int32 = 30000,
 ) -> InitProducerIdResult {
   let version = self.api_version(API_INIT_PRODUCER_ID)
-  // The broker may still be loading __transaction_state immediately after a
-  // fresh KRaft startup. InitProducerId is retriable in that window, including
-  // for a plain idempotent producer with no transactional id.
-  let backoff = Backoff::new()
-  for attempt in 0..<=10 {
-    let d = self.request(
-      API_INIT_PRODUCER_ID,
-      version,
-      encode_init_producer_id_request(
-        transactional_id, transaction_timeout_ms, producer_id, producer_epoch,
-      ),
-      timeout_ms~,
-    )
-    let (result, throttle) = decode_init_producer_id_response(d)
-    self.note_throttle(throttle)
-    if result.error_code == 0 {
-      return result
-    }
-    if error_retriable(result.error_code) && attempt < 10 {
-      @async.sleep(backoff.next_ms())
-      continue
-    }
+  let d = self.request(
+    API_INIT_PRODUCER_ID,
+    version,
+    encode_init_producer_id_request(
+      transactional_id, transaction_timeout_ms, producer_id, producer_epoch,
+    ),
+    timeout_ms~,
+  )
+  let (result, throttle) = decode_init_producer_id_response(d)
+  self.note_throttle(throttle)
+  if result.error_code != 0 {
     raise ProtocolError::ProtocolError(
-      "InitProducerId failed: \{error_name(result.error_code)} (code \{result.error_code})",
+      "InitProducerId failed: \{error_name(result.error_code)}",
     )
   }
-  raise ProtocolError::ProtocolError("InitProducerId retries exhausted")
+  result
 }
-
-///|
-pub extend InitProducerIdResult with Debug::{to_repr}
