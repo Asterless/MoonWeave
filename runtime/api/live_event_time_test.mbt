@@ -245,7 +245,7 @@ async test "two external file inputs advance independently and preserve join tim
       )
       @async_runtime.sleep(30)
       assert_true(handle.refresh().is_paused())
-      assert_false(handle.resume().is_paused())
+      assert_false(handle.resume_job().is_paused())
       let saved = wait_live_watermark(root + "/worker/worker-p0.json", 10L)
       let snapshot : @task.TaskSnapshot = @json.from_json(
         saved.operator_state().unwrap(),

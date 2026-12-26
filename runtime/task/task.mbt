@@ -1422,7 +1422,7 @@ fn Task::buffer_admitted_event_time(
 fn Task::flush_event_time(
   self : Task,
   target : Int64,
-) -> Array[TaskOutput] raise TaskError {
+) -> Array[TaskOutput] noraise {
   let config = match self.event_time_config {
     None => return []
     Some(value) => value
@@ -1565,7 +1565,7 @@ pub fn Task::validate_watermark(
 /// A pending causal descendant holds the event-time frontier until its parents
 /// arrive. Keep the requested frontier so processing its final parent resumes
 /// window completion without requiring another watermark from the source.
-fn Task::advance_event_time(self : Task) -> Array[TaskOutput] raise TaskError {
+fn Task::advance_event_time(self : Task) -> Array[TaskOutput] noraise {
   let watermark = self.watermark_requested
   if watermark < 0L {
     return []

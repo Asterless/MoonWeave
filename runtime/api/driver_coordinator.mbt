@@ -301,7 +301,7 @@ async fn DriverCoordinator::rescale_workers(
   }
   self.store.complete_rescale()
   if !self.store.is_paused() {
-    execution.source.resume() catch {
+    execution.source.resume_job() catch {
       error => raise live_execution_error("resume after rescale", error)
     }
   }
@@ -486,10 +486,10 @@ async fn DriverCoordinator::apply_command(
           "retry the interrupted rescale before resuming",
         )
       }
-      ignore(self.store.resume())
+      ignore(self.store.resume_job())
       match self.live_execution {
         Some(execution) =>
-          execution.source.resume() catch {
+          execution.source.resume_job() catch {
             error => raise live_execution_error("resume live source", error)
           }
         None => ()

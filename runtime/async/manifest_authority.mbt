@@ -2,7 +2,7 @@
 /// Capture all partition and consumer updates at one durable WAL boundary.
 pub async fn JobOutputManifest::authority_snapshot(
   self : JobOutputManifest,
-) -> JobOutputManifestSnapshot raise JobOutputManifestError {
+) -> JobOutputManifestSnapshot noraise {
   self.write_lock.acquire()
   defer self.write_lock.release()
   self.snapshot()

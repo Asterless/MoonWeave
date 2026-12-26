@@ -121,7 +121,7 @@ async test "graph barrier migrates every stage and applies a compatible update t
               Some(256),
             )
           }
-          assert_false(client.resume().is_paused())
+          assert_false(client.resume_job().is_paused())
         }
       }
       assert_eq(client.drain().phase(), Succeeded)

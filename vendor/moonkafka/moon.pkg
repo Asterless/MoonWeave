@@ -21,6 +21,8 @@ supported_targets = "+native"
 
 warnings = "-implicit_impl_as_method"
 
+pkgtype(kind: "library")
+
 options(
   link: { "native": { "cc-link-flags": "-lz" } },
 )

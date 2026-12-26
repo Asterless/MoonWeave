@@ -295,7 +295,7 @@ async fn ha_mkdir(path : String) -> Unit raise CoordinatorHaNodeError {
 }
 
 ///|
-async fn ha_sleep(milliseconds : Int32) -> Unit raise CoordinatorHaNodeError {
+async fn ha_sleep(milliseconds : Int32) -> Unit noraise {
   @async.sleep(milliseconds)
 }
 

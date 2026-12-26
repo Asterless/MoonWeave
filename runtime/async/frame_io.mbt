@@ -120,7 +120,7 @@ pub async fn[R : @io.Reader] read_optional_frame(
 async fn wait_for_peer_close(
   connection : @socket.Tcp,
   maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
-) -> Unit raise FrameIoError {
+) -> Unit noraise {
   for ;; {
     let next = read_optional_frame(connection, maximum_frame_bytes~) catch {
       _ => break

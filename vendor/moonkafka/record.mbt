@@ -312,7 +312,7 @@ fn decode_record(d : @buf.Decoder) -> Record raise @buf.DecodeError {
     headers.push((header_key, header_value.unwrap_or(b"")))
   }
   {
-    offset: Int64::from_int(offset_delta),
+    offset: offset_delta.to_int64(),
     timestamp: timestamp_delta,
     key,
     value,

@@ -815,7 +815,7 @@ pub struct ExecutionLane {
   mutex : @moonbitlang/async.Mutex
   mut admissions : Int64
 }
-pub async fn ExecutionLane::acquire(Self) -> ExecutionPermit raise FrameIoError
+pub async fn ExecutionLane::acquire(Self) -> ExecutionPermit noraise
 pub fn ExecutionLane::admissions(Self) -> Int64
 pub fn ExecutionLane::id(Self) -> Int32
 pub fn ExecutionLane::new(Int32) -> Self raise FrameIoError
@@ -952,7 +952,7 @@ pub struct JobOutputManifest {
   mut certificate : JobOutputCertificate?
   write_lock : @moonbitlang/async.Mutex
 }
-pub async fn JobOutputManifest::authority_snapshot(Self) -> JobOutputManifestSnapshot raise JobOutputManifestError
+pub async fn JobOutputManifest::authority_snapshot(Self) -> JobOutputManifestSnapshot noraise
 pub fn JobOutputManifest::certificate(Self) -> JobOutputCertificate?
 pub fn JobOutputManifest::close(Self) -> Unit
 pub async fn JobOutputManifest::compact_partition_for_retention(Self, Int32, TaskOutputLog) -> Unit raise JobOutputManifestError
@@ -1098,7 +1098,7 @@ pub async fn JobStore::checkpoint(Self) -> Unit raise JobStoreError
 pub async fn JobStore::checkpoint_and_compact(Self) -> Unit raise JobStoreError
 pub fn JobStore::checkpoint_path(Self) -> String
 pub fn JobStore::close(Self) -> Unit
-pub async fn JobStore::compact_completed(Self) -> Unit raise JobStoreError
+pub async fn JobStore::compact_completed(Self) -> Unit noraise
 pub async fn JobStore::drain(Self) -> Unit raise JobStoreError
 pub async fn JobStore::drain_partition(Self, Int32, String, Int32) -> Unit raise JobStoreError
 pub async fn JobStore::fail(Self, String) -> Unit raise JobStoreError
@@ -1468,7 +1468,7 @@ pub struct SourceBackedJob {
 }
 pub async fn SourceBackedJob::advance_graph_watermark(Self, String, Int64) -> Unit raise FrameIoError
 pub async fn SourceBackedJob::assign_source_partitions(Self, String, ArrayView[String]) -> Unit raise FrameIoError
-pub async fn SourceBackedJob::authority_snapshot(Self) -> LiveJobAuthoritySnapshot raise FrameIoError
+pub async fn SourceBackedJob::authority_snapshot(Self) -> LiveJobAuthoritySnapshot noraise
 pub async fn SourceBackedJob::cancel(Self) -> Unit raise FrameIoError
 pub fn SourceBackedJob::close(Self) -> Unit
 pub async fn SourceBackedJob::compact_completed_source(Self) -> Unit raise FrameIoError
@@ -1482,7 +1482,7 @@ pub async fn SourceBackedJob::open(String, @plan.JobSpec, CoordinatorStore, JobS
 pub async fn SourceBackedJob::pause(Self) -> Unit raise FrameIoError
 pub fn SourceBackedJob::plan(Self) -> @plan.JobSpec
 pub async fn SourceBackedJob::refresh_work_plans(Self) -> Unit raise FrameIoError
-pub async fn SourceBackedJob::resume(Self) -> Unit raise FrameIoError
+pub async fn SourceBackedJob::resume_job(Self) -> Unit raise FrameIoError
 pub fn SourceBackedJob::retired_inputs(Self) -> Array[@causal.EventRange]
 pub async fn SourceBackedJob::seal(Self) -> Unit raise FrameIoError
 pub fn SourceBackedJob::set_authority_barrier(Self, async () -> Unit raise FrameIoError) -> Unit

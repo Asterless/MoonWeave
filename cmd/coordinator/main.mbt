@@ -173,7 +173,7 @@ async fn main {
     "coordinator data=\{coordinator.data_endpoint().to_string()} driver=\{coordinator.control_endpoint().to_string()}",
   )
   let mut statuses : Array[@flow.JobRunStatus] = []
-  try
+  let result : Result[Unit, Error] = Ok(
     @async.with_task_group <| group => {
       let service = group.spawn() <| () => {
         @async.protect_from_cancel <| () => { coordinator.run() }
@@ -192,9 +192,13 @@ async fn main {
             service.wait()
           }
       }
-    }
-  catch {
-    error => {
+    },
+  ) catch {
+    error => Err(error)
+  }
+  match result {
+    Ok(_) => ()
+    Err(error) => {
       println("coordinator service failed: " + @debug.to_string(error))
       raise error
     }

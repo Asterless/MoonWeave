@@ -104,7 +104,7 @@ fn assignment_text(pairs : Array[(String, Int32)]) -> String {
 ///|
 async fn write_member_state(
   root : String,
-  member : String,
+  member_name : String,
   phase : String,
   consumer : @moonkafka.Consumer,
 ) -> Unit {
@@ -113,7 +113,7 @@ async fn write_member_state(
     None => "<none>"
   }
   @fs.write_file(
-    root + "/" + member + "." + phase,
+    root + "/" + member_name + "." + phase,
     "member=" +
     consumer.member_identity() +
     "\nassignment_count=" +
@@ -130,7 +130,7 @@ async fn write_member_state(
 async fn run_group_member(
   brokers : String,
   root : String,
-  member : String,
+  member_name : String,
 ) -> Unit {
   let topic = "rebalance-topic"
   let group_id = "rebalance-group"
@@ -160,7 +160,7 @@ async fn run_group_member(
         @async.sleep(50)
       }
     })
-    write_member_state(root, member, "initial", consumer)
+    write_member_state(root, member_name, "initial", consumer)
     let mut wrote_rebalance = false
     let mut wrote_expanded = false
     for ;; {
@@ -181,14 +181,14 @@ async fn run_group_member(
       if @fs.exists(root + "/check-rebalance") && !wrote_rebalance {
         let current = consumer.assignment()
         if !same_assignment(initial, current) || current.length() == 1 {
-          write_member_state(root, member, "rebalanced", consumer)
+          write_member_state(root, member_name, "rebalanced", consumer)
           wrote_rebalance = true
         }
       }
       if @fs.exists(root + "/check-expand") && !wrote_expanded {
         let current = consumer.assignment()
         if current.length() >= 2 {
-          write_member_state(root, member, "expanded", consumer)
+          write_member_state(root, member_name, "expanded", consumer)
           wrote_expanded = true
         }
       }
@@ -311,28 +311,24 @@ async fn check_source(
   defer source.close()
   if produce {
     let seen : Array[@api.Event] = []
-    @async.with_timeout(15000, () => {
-      while seen.length() < 6 {
-        let batch = source.poll(max_wait_ms=100) catch {
-          error => {
-            println("source poll error: \{@debug.to_string(error)}")
-            raise error
+    let consume_result : Result[Unit, Error] = Ok(
+      @async.with_timeout(15000, () => {
+        while seen.length() < 6 {
+          let batch = source.poll(max_wait_ms=100)
+          for event in batch.events() {
+            seen.push(event)
+          }
+          if !batch.events().is_empty() {
+            source.commit_offsets(batch.next_offsets())
           }
         }
-        for event in batch.events() {
-          seen.push(event)
-        }
-        if !batch.events().is_empty() {
-          source.commit_offsets(batch.next_offsets()) catch {
-            error => {
-              println("source commit error: \{@debug.to_string(error)}")
-              raise error
-            }
-          }
-        }
-      }
-    }) catch {
-      error => {
+      }),
+    ) catch {
+      error => Err(error)
+    }
+    match consume_result {
+      Ok(_) => ()
+      Err(error) => {
         println("source assignment=" + source.assignment().length().to_string())
         match source.membership_error() {
           Some(reason) => println("source membership error=" + reason)

@@ -157,7 +157,7 @@ async fn run_driver() -> Unit {
     "submit" => print_status(submitted, json~)
     "status" => print_status(client.status(), json~)
     "pause" => print_status(client.pause(), json~)
-    "resume" => print_status(client.resume(), json~)
+    "resume" => print_status(client.resume_job(), json~)
     "rescale" => {
       let workers_text = required_option(args, "--workers")
       let workers = workers_text
@@ -185,8 +185,12 @@ async fn run_driver() -> Unit {
 
 ///|
 async fn main {
-  run_driver() catch {
-    error => {
+  let result : Result[Unit, Error] = Ok(run_driver()) catch {
+    error => Err(error)
+  }
+  match result {
+    Ok(_) => ()
+    Err(error) => {
       @stdio.stderr.write(@debug.to_string(error) + "\n") catch {
         _ => ()
       }

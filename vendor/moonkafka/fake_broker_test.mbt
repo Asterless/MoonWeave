@@ -3870,6 +3870,7 @@ async fn fake_serve_conn(
 }
 
 ///|
+#warnings("-alert_internal")
 #cfg(not(platform="windows"))
 async fn fake_broker_tls_server(tcp : @socket.Tcp) -> @tls.Tls {
   @tls.Tls::server_from_pair(
@@ -3883,6 +3884,7 @@ async fn fake_broker_tls_server(tcp : @socket.Tcp) -> @tls.Tls {
 }
 
 ///|
+#warnings("-alert_internal")
 #cfg(platform="windows")
 async fn fake_broker_tls_server(tcp : @socket.Tcp) -> @tls.Tls {
   @tls.Tls::server_from_pair(tcp, tcp, pfx_file="test_keys/cert.pfx")

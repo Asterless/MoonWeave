@@ -139,7 +139,7 @@ async fn CompiledJob::perform_worker_migration(
       }) {
       raise ApiError::InvalidWorkerAssignment("foreign migration request")
     }
-    let local = {
+    let local_config = {
       ..config,
       partition: intent.partition,
       epoch: if installing {
@@ -157,7 +157,7 @@ async fn CompiledJob::perform_worker_migration(
     match request.bundle {
       None => {
         self.capture_worker_migration(
-          local,
+          local_config,
           intent.target_worker_id,
           intent.target_incarnation,
           intent.target_epoch,
@@ -179,7 +179,7 @@ async fn CompiledJob::perform_worker_migration(
           )
         }
         bundle.save(path)
-        self.install_worker_migration(local, path)
+        self.install_worker_migration(local_config, path)
         @fs.remove(path)
         Ok(None)
       }

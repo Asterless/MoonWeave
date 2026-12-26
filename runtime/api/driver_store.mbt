@@ -671,7 +671,7 @@ pub async fn DriverStore::pause(
 
 ///|
 /// Persist a resume intent. It is idempotent and replayable.
-pub async fn DriverStore::resume(
+pub async fn DriverStore::resume_job(
   self : DriverStore,
 ) -> JobRunStatus raise ApiError {
   self.write_lock.acquire()
@@ -958,7 +958,7 @@ pub async fn DriverStore::handle(
       JobCommand::Input(events) => Ok(self.input(events[:]))
       JobCommand::Status => Ok(self.status())
       JobCommand::Pause => Ok(self.pause())
-      JobCommand::Resume => Ok(self.resume())
+      JobCommand::Resume => Ok(self.resume_job())
       JobCommand::Rescale(_) =>
         Err("rescale must be handled by the Coordinator")
       JobCommand::Update(_) => Err("update must be handled by the Coordinator")

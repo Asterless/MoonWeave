@@ -55,10 +55,10 @@ pub async fn RemoteJobHandle::pause(
 }
 
 ///|
-pub async fn RemoteJobHandle::resume(
+pub async fn RemoteJobHandle::resume_job(
   self : RemoteJobHandle,
 ) -> JobRunStatus raise ApiError {
-  self.last_status = self.client.resume()
+  self.last_status = self.client.resume_job()
   self.last_status
 }
 

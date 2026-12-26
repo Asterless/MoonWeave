@@ -116,7 +116,8 @@ pub async fn SourceBackedJob::open(
       })
   }
   let watermark_store = match (input_ids, external_watermarks) {
-    (Some(input_ids), None) =>
+    (Some(input_ids), None) => {
+      errdefer source.close()
       Some(
         SourceWatermarkStore::open(
           source_path + ".watermark",
@@ -124,12 +125,8 @@ pub async fn SourceBackedJob::open(
           watermark_idle_timeout_ms,
           maximum_bytes,
         ),
-      ) catch {
-        error => {
-          source.close()
-          raise error
-        }
-      }
+      )
+    }
     _ => None
   }
   let external_watermark_store = match external_watermarks {
@@ -269,7 +266,7 @@ pub async fn SourceBackedJob::pause(
 
 ///|
 /// Resume a previously paused live source.
-pub async fn SourceBackedJob::resume(
+pub async fn SourceBackedJob::resume_job(
   self : SourceBackedJob,
 ) -> Unit raise FrameIoError {
   self.ingress_lock.acquire()

@@ -1,4 +1,6 @@
+// Test files and doc examples reference the package's own symbols unqualified.
+warnings = "-test_unqualified_package"
+
 import {
   "moonweave/moonweave/operator/reachability",
-  "moonbitlang/core/json",
 }

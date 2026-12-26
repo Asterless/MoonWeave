@@ -669,7 +669,7 @@ async fn release_supervisor_claim(
   claimed : Set[String],
   claim_lock : @async.Mutex,
   claim_id : String,
-) -> Unit raise FrameIoError {
+) -> Unit noraise {
   if claim_id.is_empty() {
     return
   }
@@ -706,7 +706,7 @@ async fn supervise_one_connection(
   drain_timeout_ms : Int32,
   identity : SupervisedAttemptIdentity,
   auth_token : String?,
-) -> SupervisedAttemptResult raise FrameIoError {
+) -> SupervisedAttemptResult noraise {
   let mut attempt = 1
   for ;; {
     let mut claimed_id = ""
@@ -785,20 +785,10 @@ async fn supervise_one_connection(
       Ok(summary) =>
         return { attempts: attempt, summary: Some(summary), failure: None, }
       Err(error) => {
-        let mut claim_release_error : String? = None
-        release_supervisor_claim(claimed, claim_lock, claimed_id) catch {
-          release_error =>
-            claim_release_error = Some(@debug.to_string(release_error))
-        }
-        let reason = match claim_release_error {
-          None => @debug.to_string(error)
-          Some(release_error) =>
-            @debug.to_string(error) + "; release claim: " + release_error
-        }
+        release_supervisor_claim(claimed, claim_lock, claimed_id)
+        let reason = @debug.to_string(error)
         let transient = error is FrameIoError::Io(_)
-        if claim_release_error is None &&
-          transient &&
-          attempt < retry_policy.max_attempts() {
+        if transient && attempt < retry_policy.max_attempts() {
           let delay = retry_policy.backoff_ms(attempt)
           if delay > 0 {
             @async.sleep(delay)

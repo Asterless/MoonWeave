@@ -608,7 +608,7 @@ pub fn JobCommand::pause() -> JobCommand {
 }
 
 ///|
-pub fn JobCommand::resume() -> JobCommand {
+pub fn JobCommand::resume_job() -> JobCommand {
   JobCommand::Resume
 }
 

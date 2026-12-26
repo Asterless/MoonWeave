@@ -40,7 +40,7 @@ async fn GraphExecution::resume_stages(
       self.stages[root.id].apply_command(Input([input.bind_input("main")])),
     )
   }
-  ignore(parent.store.resume())
+  ignore(parent.store.resume_job())
 }
 
 ///|

@@ -163,7 +163,7 @@ async test "paused compatible update resumes the same state and persists across 
       assert_true(changed.is_paused())
       assert_eq(changed.accepted_events(), 1L)
       assert_eq(changed.plan_digest(), new_job.plan_digest())
-      assert_false(client.resume().is_paused())
+      assert_false(client.resume_job().is_paused())
       assert_eq(client.input([second]).accepted_events(), 2L)
       assert_eq(client.drain().phase(), JobRunPhase::Succeeded)
       assert_true(runner.wait().status().phase() == JobRunPhase::Succeeded)

@@ -20,7 +20,7 @@ async test "Driver pause and resume are durable" {
   let restored = DriverStore::open(path)
   defer restored.close()
   assert_true(restored.is_paused())
-  ignore(restored.resume())
+  ignore(restored.resume_job())
   assert_false(restored.is_paused())
 }
 

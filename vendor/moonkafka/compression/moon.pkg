@@ -2,6 +2,8 @@ import {
   "daqing/moonkafka/buf",
 }
 
+pkgtype(kind: "library")
+
 options(
   "native-stub": [ "stub.c" ],
   targets: { "ffi.mbt": [ "native" ] },

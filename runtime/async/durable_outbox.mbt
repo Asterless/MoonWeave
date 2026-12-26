@@ -36,7 +36,7 @@ pub struct DurableExchangeOutbox {
 }
 
 ///|
-async fn durable_outbox_sleep() -> Unit raise DurableOutboxError {
+async fn durable_outbox_sleep() -> Unit noraise {
   @async.sleep(1)
 }
 

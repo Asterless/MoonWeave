@@ -804,7 +804,7 @@ async fn run_worker_impl(
     }
   }
   defer release()
-  let acquire : async () -> Unit raise FrameIoError = () => {
+  let acquire : async () -> Unit noraise = () => {
     if execution_lane is Some(lane) {
       permit = Some(lane.acquire())
     }

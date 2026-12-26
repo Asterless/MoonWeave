@@ -41,15 +41,6 @@ fn SourceSpec::has_kafka(self : SourceSpec) -> Bool {
 }
 
 ///|
-fn SourceSpec::has_external(self : SourceSpec) -> Bool {
-  match self {
-    Events => false
-    Inputs(inputs) => inputs.any(input => input.source.has_external())
-    _ => true
-  }
-}
-
-///|
 fn SourceSpec::json_lines_inputs(self : SourceSpec) -> Array[(String?, String)] {
   match self {
     JsonLines(path) => [(None, path)]

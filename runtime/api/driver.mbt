@@ -671,10 +671,10 @@ pub async fn DriverClient::pause(
 }
 
 ///|
-pub async fn DriverClient::resume(
+pub async fn DriverClient::resume_job(
   self : DriverClient,
 ) -> JobRunStatus raise ApiError {
-  self.command(JobCommand::resume())
+  self.command(JobCommand::resume_job())
 }
 
 ///|

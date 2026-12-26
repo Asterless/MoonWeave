@@ -4,7 +4,7 @@ test "security retirement preserves parent kinds and users across recovery" {
   for cycle in 0..<100 {
     let login = @causal.EventId::new("login", cycle.to_int64())
     let grant = @causal.EventId::new("grant", cycle.to_int64())
-    let export = @causal.EventId::new("export", cycle.to_int64())
+    let export_id = @causal.EventId::new("export", cycle.to_int64())
     ignore(
       engine.apply(
         @causal.Event::new(
@@ -37,7 +37,7 @@ test "security retirement preserves parent kinds and users across recovery" {
     engine = Engine::restore(engine.snapshot())
     let alerts = engine.apply(
       @causal.Event::new(
-        export,
+        export_id,
         [grant],
         "alice",
         SecurityEvent::new("alice", BulkExport),
@@ -45,7 +45,7 @@ test "security retirement preserves parent kinds and users across recovery" {
     )
     assert_eq(alerts.length(), if cycle == 0 { 1 } else { 0 })
     engine.compact(
-      @causal.CausalRetirement::from_ids("export-checkpoint", [export]),
+      @causal.CausalRetirement::from_ids("export-checkpoint", [export_id]),
     )
     assert_eq(engine.state_count(), 8)
   }

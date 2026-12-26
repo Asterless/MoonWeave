@@ -10,16 +10,9 @@ struct ExecutionAuthoritySnapshot {
 async fn SourceBackedExecution::authority_snapshot(
   self : SourceBackedExecution,
 ) -> ExecutionAuthoritySnapshot raise ApiError {
-  let live = self.source.authority_snapshot() catch {
-    error => raise driver_error("capture execution authority", error)
-  }
+  let live = self.source.authority_snapshot()
   let manifest = match self.output_manifest {
-    Some(manifest) =>
-      Some(
-        manifest.authority_snapshot() catch {
-          error => raise driver_error("capture output authority", error)
-        },
-      )
+    Some(manifest) => Some(manifest.authority_snapshot())
     None => None
   }
   let migrations = self.migration_authority()
@@ -29,7 +22,7 @@ async fn SourceBackedExecution::authority_snapshot(
 ///|
 async fn DriverCoordinator::stop_for_authority(
   self : DriverCoordinator,
-) -> Unit raise ApiError {
+) -> Unit noraise {
   if self.live_task is Some(task) {
     task.cancel()
     ignore(task.wait() catch { _ => Err("authority replacement") })

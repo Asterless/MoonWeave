@@ -8,6 +8,7 @@
 /// the broker-assigned offset (or -1 with acks=0). `cancel` stops the
 /// wait and makes `await` raise — the record itself still goes out, since
 /// batches are shared with other senders and records are not retracted.
+#warnings("-pub_struct_all_private")
 pub struct SendHandle {
   priv producer : Producer
   priv batch : ProducerBatch

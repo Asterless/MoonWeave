@@ -28,7 +28,7 @@ pub fn SourceBackedJob::set_authority_barrier(
 /// Capture ingress and control state under the same lock order as recovery.
 pub async fn SourceBackedJob::authority_snapshot(
   self : SourceBackedJob,
-) -> LiveJobAuthoritySnapshot raise FrameIoError {
+) -> LiveJobAuthoritySnapshot noraise {
   self.ingress_lock.acquire()
   defer self.ingress_lock.release()
   self.job_store.write_lock.acquire()

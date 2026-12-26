@@ -902,7 +902,7 @@ async fn NetworkHaNode::peer_rpc(
   index : Int64,
   state : Json?,
   timeout_ms~ : Int32 = (self.config.lease_ms() / 4L).max(25L).to_int(),
-) -> NetworkHaReply? raise NetworkHaError {
+) -> NetworkHaReply? noraise {
   let request = NetworkHaRequest::{
     version: 1,
     cluster_id: self.config.cluster_id(),
@@ -1234,8 +1234,7 @@ pub fn NetworkHaClient::new(
 }
 
 ///|
-async fn NetworkHaClient::rpc(
-  self : NetworkHaClient,
+async fn network_ha_rpc(
   peer : NetworkHaPeer,
   request : NetworkHaRequest,
 ) -> NetworkHaReply? {
@@ -1247,7 +1246,7 @@ async fn NetworkHaClient::rpc(
 ///|
 async fn NetworkHaClient::find_leader(
   self : NetworkHaClient,
-) -> NetworkHaPeer? raise NetworkHaError {
+) -> NetworkHaPeer? noraise {
   for seed in self.seeds {
     let request = NetworkHaRequest::{
       version: 1,
@@ -1261,7 +1260,7 @@ async fn NetworkHaClient::find_leader(
       state: None,
       state_term: None,
     }
-    match (self.rpc(seed, request) catch { _ => None }) {
+    match (network_ha_rpc(seed, request) catch { _ => None }) {
       Some(reply) if reply.ok =>
         for peer in self.seeds {
           if peer.node_id() == reply.leader {
@@ -1295,7 +1294,7 @@ pub async fn NetworkHaClient::propose(
       state: Some(state),
       state_term: None,
     }
-    match (self.rpc(peer, request) catch { _ => None }) {
+    match (network_ha_rpc(peer, request) catch { _ => None }) {
       Some(reply) if reply.ok => return
       _ => ()
     }
@@ -1327,7 +1326,7 @@ pub async fn NetworkHaClient::read(
       state: None,
       state_term: None,
     }
-    match (self.rpc(peer, request) catch { _ => None }) {
+    match (network_ha_rpc(peer, request) catch { _ => None }) {
       Some(reply) if reply.ok => return reply.state
       _ => ()
     }

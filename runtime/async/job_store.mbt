@@ -789,9 +789,7 @@ async fn JobStore::retire_live_work(
 /// has durable partition offsets in its snapshot; retaining every historical
 /// batch and delta in the work-plan map would keep the whole input in memory
 /// even after its WAL was compacted.
-pub async fn JobStore::compact_completed(
-  self : JobStore,
-) -> Unit raise JobStoreError {
+pub async fn JobStore::compact_completed(self : JobStore) -> Unit noraise {
   self.write_lock.acquire()
   defer self.write_lock.release()
   if self.state.phase() == @control.JobPhase::Succeeded {

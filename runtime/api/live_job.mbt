@@ -286,6 +286,7 @@ fn SourceBackedExecution::ensure_open(
 }
 
 ///|
+#warnings("-unused_value")
 fn SourceBackedExecution::event_count(self : SourceBackedExecution) -> Int32 {
   self.source.event_count()
 }
@@ -715,9 +716,7 @@ async fn SourceBackedExecution::run_source_supervisor(
     self.coordinator.checkpoint_and_compact() catch {
       error => raise live_execution_error("checkpoint live Coordinator", error)
     }
-    self.job_store.compact_completed() catch {
-      error => raise live_execution_error("compact completed Job plans", error)
-    }
+    self.job_store.compact_completed()
     self.job_store.checkpoint_and_compact() catch {
       error => raise live_execution_error("checkpoint live Job", error)
     }

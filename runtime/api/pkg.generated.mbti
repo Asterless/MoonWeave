@@ -319,7 +319,7 @@ pub async fn DriverClient::drain(Self) -> JobRunStatus raise ApiError
 pub async fn DriverClient::input(Self, ArrayView[Event]) -> JobRunStatus raise ApiError
 pub async fn DriverClient::pause(Self) -> JobRunStatus raise ApiError
 pub async fn DriverClient::rescale(Self, ArrayView[String], parallelism? : Int32) -> JobRunStatus raise ApiError
-pub async fn DriverClient::resume(Self) -> JobRunStatus raise ApiError
+pub async fn DriverClient::resume_job(Self) -> JobRunStatus raise ApiError
 pub async fn DriverClient::status(Self) -> JobRunStatus raise ApiError
 pub async fn DriverClient::submit(Self, JobSubmission) -> JobRunStatus raise ApiError
 pub async fn DriverClient::update(Self, JobSubmission) -> JobRunStatus raise ApiError
@@ -453,7 +453,7 @@ pub async fn DriverStore::open(String, registry? : OperatorRegistry, maximum_byt
 pub fn DriverStore::path(Self) -> String
 pub async fn DriverStore::pause(Self) -> JobRunStatus raise ApiError
 pub fn DriverStore::phase(Self) -> JobRunPhase
-pub async fn DriverStore::resume(Self) -> JobRunStatus raise ApiError
+pub async fn DriverStore::resume_job(Self) -> JobRunStatus raise ApiError
 pub fn DriverStore::stats(Self) -> @moonweave/moonweave/runtime/async.WalStats
 pub fn DriverStore::status(Self) -> JobRunStatus raise ApiError
 pub fn DriverStore::submission(Self) -> JobSubmission? raise ApiError
@@ -612,7 +612,7 @@ pub fn JobCommand::input(ArrayView[Event]) -> Self
 pub fn JobCommand::not_equal(Self, Self) -> Bool
 pub fn JobCommand::pause() -> Self
 pub fn JobCommand::rescale(ArrayView[String], parallelism? : Int32) -> Self
-pub fn JobCommand::resume() -> Self
+pub fn JobCommand::resume_job() -> Self
 pub fn JobCommand::status() -> Self
 pub fn JobCommand::submit(JobSubmission) -> Self
 pub fn JobCommand::to_json(Self) -> @json.Json
@@ -1339,7 +1339,7 @@ pub async fn RemoteJobHandle::input(Self, ArrayView[Event]) -> JobRunStatus rais
 pub async fn RemoteJobHandle::pause(Self) -> JobRunStatus raise ApiError
 pub async fn RemoteJobHandle::refresh(Self) -> JobRunStatus raise ApiError
 pub async fn RemoteJobHandle::rescale(Self, ArrayView[String], parallelism? : Int32) -> JobRunStatus raise ApiError
-pub async fn RemoteJobHandle::resume(Self) -> JobRunStatus raise ApiError
+pub async fn RemoteJobHandle::resume_job(Self) -> JobRunStatus raise ApiError
 pub fn RemoteJobHandle::status(Self) -> JobRunStatus
 pub fn RemoteJobHandle::submission(Self) -> JobSubmission
 pub async fn RemoteJobHandle::update(Self, JobSubmission) -> JobRunStatus raise ApiError
