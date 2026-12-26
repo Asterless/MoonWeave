@@ -91,7 +91,8 @@ jobs:
             'runtime/async/task_runtime_test.mbt',
             'runtime/async/live_recovery_test.mbt',
             'runtime/api/graph_test.mbt',
-            'runtime/api/driver_coordinator_e2e_test.mbt'
+            'runtime/api/driver_coordinator_e2e_test.mbt',
+            'runtime/api/coordinator_relay_wbtest.mbt'
           )
           foreach ($test in $tests) {
             moon test $test
