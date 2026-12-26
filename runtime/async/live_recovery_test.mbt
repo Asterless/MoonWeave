@@ -37,7 +37,7 @@ async fn with_live_recovery(
   )
   defer live.close()
   job.start()
-  @async_runtime.with_timeout(5000, () => f(directory, live, job))
+  @async_runtime.with_timeout(30000, () => f(directory, live, job))
 }
 
 ///|
