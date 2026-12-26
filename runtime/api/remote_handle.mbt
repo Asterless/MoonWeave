@@ -55,6 +55,8 @@ pub async fn RemoteJobHandle::pause(
 }
 
 ///|
+/// Resume a paused job. Named `resume_job` because `resume` is reserved by
+/// MoonBit; the CLI command remains `resume`.
 pub async fn RemoteJobHandle::resume_job(
   self : RemoteJobHandle,
 ) -> JobRunStatus raise ApiError {

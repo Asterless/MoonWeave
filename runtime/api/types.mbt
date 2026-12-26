@@ -608,6 +608,8 @@ pub fn JobCommand::pause() -> JobCommand {
 }
 
 ///|
+/// Construct the durable resume command. Named `resume_job` because `resume`
+/// is reserved by MoonBit.
 pub fn JobCommand::resume_job() -> JobCommand {
   JobCommand::Resume
 }

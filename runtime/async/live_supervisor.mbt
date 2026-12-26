@@ -265,7 +265,8 @@ pub async fn SourceBackedJob::pause(
 }
 
 ///|
-/// Resume a previously paused live source.
+/// Resume a previously paused live source. Named `resume_job` because
+/// `resume` is reserved by MoonBit.
 pub async fn SourceBackedJob::resume_job(
   self : SourceBackedJob,
 ) -> Unit raise FrameIoError {

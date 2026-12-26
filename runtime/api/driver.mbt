@@ -671,6 +671,8 @@ pub async fn DriverClient::pause(
 }
 
 ///|
+/// Resume a paused job. Named `resume_job` because `resume` is reserved by
+/// MoonBit; the CLI command remains `resume`.
 pub async fn DriverClient::resume_job(
   self : DriverClient,
 ) -> JobRunStatus raise ApiError {

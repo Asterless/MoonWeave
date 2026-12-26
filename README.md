@@ -123,6 +123,18 @@ a stable idempotency key for consumers retrying after a failure. MoonWeave
 provides at-least-once delivery; an external transaction is only possible when
 the sink supplies one.
 
+## Public API notes
+
+Job lifecycle operations are exposed through `DriverClient`,
+`RemoteJobHandle`, `JobCommand`, and the live runtime handle: `pause()`,
+`resume_job()`, `status()` / `refresh()`, `rescale(workers, parallelism?)`,
+`update(submission)`, `drain()`, and `cancel()`. The method is named
+`resume_job` because `resume` is a reserved MoonBit keyword; the Driver CLI
+still accepts the `resume` command.
+
+Operations that cannot fail are declared `noraise`, so callers do not need to
+wrap them in `try`/`catch`.
+
 ## Explore the project
 
 - [`runtime/api`](runtime/api) is the typed integration surface for jobs,
