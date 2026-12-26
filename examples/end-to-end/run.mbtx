@@ -1,0 +1,370 @@
+---
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/process",
+  "moonbitlang/async/shell",
+  "moonbitlang/async/socket",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+---
+
+///|
+#derive(Eq, FromJson)
+struct Sum {
+  key : String
+  total : Int64
+}
+
+///|
+#derive(Eq, FromJson)
+enum Output {
+  KeyedSum(Sum)
+}
+
+///|
+#derive(FromJson)
+struct OutputRecord {
+  task_id : String
+  sequence : Int64
+  output : Output
+}
+
+///|
+#derive(FromJson)
+struct EventPayload {
+  value : String
+}
+
+///|
+#derive(FromJson)
+struct EventBody {
+  key : String
+  payload : EventPayload
+}
+
+///|
+#derive(FromJson)
+struct InputEvent {
+  record : EventBody
+}
+
+///|
+async fn binary_path(role : String) -> String {
+  let base = "_build/native/debug/build/moonweave/moonweave/cmd/" +
+    role +
+    "/" +
+    role
+  if @fs.exists(base + ".exe") {
+    @fs.realpath(base + ".exe")
+  } else {
+    @fs.realpath(base)
+  }
+}
+
+///|
+async fn wait_port(endpoint : String) -> Unit {
+  @async.with_timeout(20000, () => {
+    for ;; {
+      try @socket.Tcp::connect(@socket.Addr::parse(endpoint)) catch {
+        _ => @async.sleep(50)
+      } noraise {
+        socket => {
+          socket.close()
+          return
+        }
+      }
+    }
+  })
+}
+
+///|
+async fn wait_for_lines(path : String, expected : Int32) -> Unit {
+  @async.with_timeout(30000, () => {
+    for ;; {
+      if @fs.exists(path) {
+        let mut count = 0
+        for line in @fs.read_file(path).text().split("\n") {
+          if !line.trim().is_empty() {
+            count += 1
+          }
+        }
+        if count >= expected {
+          return
+        }
+      }
+      @async.sleep(25)
+    }
+  })
+}
+
+///|
+fn driver_args(
+  endpoint : String,
+  cluster : String,
+  coordinator : String,
+  submission : String,
+  command : String,
+  extra : Array[String],
+) -> Array[String] {
+  let args = [
+    "--endpoint", endpoint,
+    "--cluster", cluster,
+    "--coordinator", coordinator,
+    "--job-config", submission,
+    "--command", command,
+  ]
+  args.push_iter(extra.iter())
+  args
+}
+
+///|
+async fn run_driver(
+  binary : String,
+  args : Array[String],
+  label : String,
+) -> String {
+  let output = @shell.Cmd(binary, args).output(timeout_ms=30000)
+  if output.exit_code() != 0 {
+    fail("Driver " + label + " failed:\n" + output.stderr() + output.stdout())
+  }
+  output.stdout().trim().to_owned()
+}
+
+///|
+async fn read_records(path : String) -> Array[OutputRecord] {
+  let records : Array[OutputRecord] = []
+  for line in @fs.read_file(path).text().split("\n") {
+    if !line.trim().is_empty() {
+      let record : OutputRecord = @json.from_json(@json.parse(line))
+      records.push(record)
+    }
+  }
+  records.sort_by((left, right) => left.sequence.compare(right.sequence))
+  records
+}
+
+///|
+async fn expected_result(
+  events_path : String,
+) -> (Int32, Map[String, Int64]) {
+  let events : Array[InputEvent] = @json.from_json(
+    @json.parse(@fs.read_file(events_path).text()),
+  )
+  let totals : Map[String, Int64] = Map([])
+  for event in events {
+    let value = @string.parse_int64(event.record.payload.value) catch {
+      _ =>
+        fail(
+          "events.json contains an invalid number: " +
+          event.record.payload.value,
+        )
+    }
+    let previous = match totals.get(event.record.key) {
+      Some(current) => current
+      None => 0L
+    }
+    totals[event.record.key] = previous + value
+  }
+  (events.length(), totals)
+}
+
+///|
+// Run from the repository root:
+// moon run examples/end-to-end/run.mbtx
+async fn main {
+  if !@fs.exists("moon.mod") || !@fs.exists("examples/end-to-end/job.json") {
+    fail(
+      "Please run this example from the MoonWeave repository root:\n  moon run examples/end-to-end/run.mbtx",
+    )
+  }
+  println("MoonWeave end-to-end demo")
+  println("  Driver -> Coordinator -> Worker -> result.jsonl")
+  println("")
+  println("[1/5] Building Coordinator, Worker and Driver...")
+  let build = @shell.Cmd(
+    "moon",
+    [
+      "build", "--target", "native", "cmd/coordinator", "cmd/worker",
+      "cmd/driver", "--warn-list", "-a",
+    ],
+  ).output(timeout_ms=180000)
+  if build.exit_code() != 0 {
+    fail("Build failed:\n" + build.stderr() + build.stdout())
+  }
+  let coordinator_binary = binary_path("coordinator")
+  let worker_binary = binary_path("worker")
+  let driver_binary = binary_path("driver")
+  let output_dir = "examples/end-to-end/output"
+  @fs.mkdir(output_dir, recursive=true, allow_exist=true)
+  let result_path = output_dir + "/result.jsonl"
+  @fs.remove(result_path, allow_missing=true)
+  let run_root = @fs.tmpdir(prefix="moonweave-example-")
+  defer @async.protect_from_cancel(() => {
+    @fs.rmdir(run_root, recursive=true, allow_missing=true)
+  })
+  let job_path = @fs.realpath("examples/end-to-end/job.json")
+  let events_path = @fs.realpath("examples/end-to-end/events.json")
+  let (event_count, expected_totals) = expected_result(events_path)
+  let compile = @shell.Cmd(
+    driver_binary,
+    [
+      "--command", "compile", "--job-config", job_path, "--submission-id",
+      "fruit-sum-demo",
+    ],
+  ).output(timeout_ms=30000)
+  if compile.exit_code() != 0 {
+    fail("Could not compile job.json:\n" + compile.stderr() + compile.stdout())
+  }
+  let submission_path = run_root + "/submission.json"
+  @fs.write_file(submission_path, compile.stdout())
+  let data_probe = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+  let data_port = data_probe.addr.port()
+  data_probe.close()
+  let driver_probe = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+  let driver_port = driver_probe.addr.port()
+  driver_probe.close()
+  let data_endpoint = "127.0.0.1:" + data_port.to_string()
+  let driver_endpoint = "127.0.0.1:" + driver_port.to_string()
+  let cluster = "moonweave-example"
+  let coordinator_id = "coordinator-0"
+  let coordinator_log = @process.redirect_to_file(
+    output_dir + "/coordinator.log",
+  )
+  let worker_log = @process.redirect_to_file(output_dir + "/worker.log")
+  @async.with_task_group <| group => {
+    defer coordinator_log.close()
+    defer worker_log.close()
+    println("[2/5] Starting Coordinator and Worker...")
+    let coordinator = @process.spawn(
+      group,
+      coordinator_binary,
+      [
+        "--cluster", cluster, "--coordinator", coordinator_id, "--bind",
+        data_endpoint, "--advertise", data_endpoint, "--driver-bind",
+        driver_endpoint, "--driver-advertise", driver_endpoint, "--storage",
+        run_root + "/coordinator", "--workers", "worker-0@boot-0",
+      ],
+      stdout=coordinator_log,
+      stderr=coordinator_log,
+      no_console_window=true,
+      no_wait=true,
+      cancel_handler=@process.hard_cancel(),
+    )
+    defer coordinator.cancel()
+    wait_port(driver_endpoint)
+    let worker = @process.spawn(
+      group,
+      worker_binary,
+      [
+        "--cluster", cluster, "--coordinator", coordinator_id,
+        "--coordinator-endpoint", data_endpoint, "--worker", "worker-0",
+        "--incarnation", "boot-0", "--managed", "true", "--storage",
+        run_root + "/worker", "--job-config", submission_path,
+      ],
+      stdout=worker_log,
+      stderr=worker_log,
+      no_console_window=true,
+      no_wait=true,
+      cancel_handler=@process.hard_cancel(),
+    )
+    defer worker.cancel()
+    println("    Coordinator is listening on " + driver_endpoint)
+    println(
+      "[3/5] Submitting the job and sending " +
+      event_count.to_string() +
+      " events...",
+    )
+    let submit = run_driver(
+      driver_binary,
+      driver_args(
+        driver_endpoint,
+        cluster,
+        coordinator_id,
+        submission_path,
+        "submit",
+        [],
+      ),
+      "submit",
+    )
+    println("    " + submit)
+    if !submit.contains("phase=Running") {
+      fail("The job did not enter Running: " + submit)
+    }
+    let input = run_driver(
+      driver_binary,
+      driver_args(
+        driver_endpoint,
+        cluster,
+        coordinator_id,
+        submission_path,
+        "input",
+        ["--events", events_path],
+      ),
+      "input",
+    )
+    println("    " + input)
+    if !input.contains("accepted=" + event_count.to_string()) {
+      fail("The input events were not accepted: " + input)
+    }
+    wait_for_lines(result_path, event_count)
+    println("[4/5] Draining the job...")
+    let drain = run_driver(
+      driver_binary,
+      driver_args(
+        driver_endpoint,
+        cluster,
+        coordinator_id,
+        submission_path,
+        "drain",
+        [],
+      ),
+      "drain",
+    )
+    println("    " + drain)
+    if !drain.contains("phase=Succeeded") {
+      fail("The job did not finish successfully: " + drain)
+    }
+    println("[5/5] Reading results...")
+    let records = read_records(result_path)
+    assert_eq(records.length(), event_count)
+    let totals : Map[String, Int64] = Map([])
+    println("")
+    println("Cumulative totals written by the Worker:")
+    for record in records {
+      assert_true(!record.task_id.is_empty())
+      let KeyedSum(sum) = record.output
+      totals[sum.key] = sum.total
+      println(
+        "  event #" +
+        (record.sequence + 1L).to_string() +
+        ": " +
+        sum.key +
+        " -> total " +
+        sum.total.to_string(),
+      )
+    }
+    assert_eq(totals.length(), expected_totals.length())
+    for pair in expected_totals.to_array() {
+      assert_eq(totals.get(pair.0), Some(pair.1))
+    }
+    let final_totals = totals.to_array()
+    final_totals.sort_by((left, right) => left.0.compare(right.0))
+    let mut summary = ""
+    for index, pair in final_totals {
+      if index > 0 {
+        summary = summary + ", "
+      }
+      summary = summary + pair.0 + "=" + pair.1.to_string()
+    }
+    println("")
+    println("Final totals: " + summary)
+    println("Raw output:   " + result_path)
+    println(
+      "Service logs: " + output_dir + "/coordinator.log, " + output_dir +
+      "/worker.log",
+    )
+    println("Demo completed successfully.")
+  }
+}

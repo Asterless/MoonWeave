@@ -1,0 +1,12 @@
+{
+  "job_id": "fruit-sum-demo",
+  "operator": { "id": "keyed-sum", "version": 1 },
+  "partition_count": 1,
+  "parallelism": 1,
+  "workers": ["worker-0"],
+  "routes": [],
+  "source": "Events",
+  "partitioning": "ByKey",
+  "sink": ["JsonLines", "examples/end-to-end/output/result.jsonl"],
+  "max_state_events": 128
+}

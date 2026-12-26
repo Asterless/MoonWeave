@@ -146,3 +146,6 @@ wrap them in `try`/`catch`.
 - [`operator`](operator) contains the built-in aggregation, reachability, and
   security operators.
 - [`cmd`](cmd) contains the Coordinator, Worker, and Driver entrypoints.
+- [`examples/end-to-end`](examples/end-to-end) is a runnable local walkthrough
+  that starts a Coordinator and Worker, submits a small job through the Driver,
+  and prints the resulting totals.

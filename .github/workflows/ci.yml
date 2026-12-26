@@ -108,3 +108,6 @@ jobs:
             moon test $test
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+      - name: Run end-to-end example
+        run: moon run examples/end-to-end/run.mbtx
