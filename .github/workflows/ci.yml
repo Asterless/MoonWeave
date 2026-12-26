@@ -51,8 +51,14 @@ jobs:
           $zlib = Join-Path $vcpkg 'installed\x64-windows-static'
           New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.moon\include", "$env:USERPROFILE\.moon\lib" | Out-Null
           Copy-Item -Path "$zlib\include\zlib.h", "$zlib\include\zconf.h" -Destination "$env:USERPROFILE\.moon\include\"
-          $lib = Get-ChildItem -Path $zlib -Recurse -Filter "*.lib" | Where-Object { $_.Name -match "zlib" } | Select-Object -First 1
-          if (-not $lib) { Write-Error "zlib library not found under $zlib"; exit 1 }
+          $roots = @("$vcpkg\installed", "$vcpkg\packages") | Where-Object { Test-Path $_ }
+          $libs = Get-ChildItem -Path $roots -Recurse -File -Filter "*.lib" | Where-Object { $_.Name -match "zlib" }
+          $lib = $libs | Where-Object { $_.FullName -notmatch '\\debug\\' } | Select-Object -First 1
+          if (-not $lib) { $lib = $libs | Select-Object -First 1 }
+          if (-not $lib) {
+            Get-ChildItem -Path $zlib -Recurse -File | ForEach-Object { Write-Host $_.FullName }
+            Write-Error "zlib library not found under $vcpkg"; exit 1
+          }
           Copy-Item $lib.FullName "$env:USERPROFILE\.moon\lib\z.lib"
 
       - name: Update dependencies
