@@ -564,17 +564,19 @@ async fn CoordinatorService::handle_command(
 ///|
 /// Relay with bounded buffers; blocking writes carry downstream backpressure
 /// to the original socket. Either EOF closes both halves and cancels the peer.
-async fn relay_one_way(source : @socket.Tcp, target : @socket.Tcp) -> Int32 {
+async fn relay_one_way(
+  source : @socket.Tcp,
+  target : @socket.Tcp,
+) -> Unit noraise {
   for ;; {
     let incoming = @io.Reader::read_some(source, max_len=65536) catch {
-      _ => return 0
+      _ => return
     }
-    guard incoming is Some(bytes) else { return 0 }
+    guard incoming is Some(bytes) else { return }
     @io.Writer::write(target, bytes) catch {
-      _ => return 0
+      _ => return
     }
   }
-  0
 }
 
 ///|
@@ -587,23 +589,15 @@ async fn relay_job_socket(source : @socket.Tcp, target : @socket.Tcp) -> Unit {
     target.close()
   }
   @async_runtime.with_task_group <| group => {
-    let forward = group.spawn(allow_failure=true) <| () => {
+    // Whichever direction ends first cancels the peer and waits for both
+    // children through structured cancellation, without polling.
+    group.spawn_bg() <| () => {
       relay_one_way(source, target)
+      group.return_immediately(())
     }
-    let backward = group.spawn(allow_failure=true) <| () => {
+    group.spawn_bg() <| () => {
       relay_one_way(target, source)
-    }
-    for ;; {
-      let forward_done = forward.try_wait() catch { _ => Some(0) }
-      let backward_done = backward.try_wait() catch { _ => Some(0) }
-      if forward_done is Some(_) || backward_done is Some(_) {
-        forward.cancel()
-        backward.cancel()
-        ignore(forward.wait() catch { _ => 0 })
-        ignore(backward.wait() catch { _ => 0 })
-        break
-      }
-      @async_runtime.sleep(1)
+      group.return_immediately(())
     }
   }
 }
