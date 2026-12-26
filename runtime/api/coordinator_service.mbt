@@ -564,29 +564,46 @@ async fn CoordinatorService::handle_command(
 ///|
 /// Relay with bounded buffers; blocking writes carry downstream backpressure
 /// to the original socket. Either EOF closes both halves and cancels the peer.
-async fn relay_job_socket(source : @socket.Tcp, target : @socket.Tcp) -> Unit {
-  @async_runtime.with_task_group <| group => {
-    group.spawn_bg(no_wait=true) <| () => {
-      defer {
-        source.close()
-        target.close()
-      }
-      for ;; {
-        guard @io.Reader::read_some(source, max_len=65536) is Some(bytes) else {
-          return
-        }
-        @io.Writer::write(target, bytes)
-      }
+async fn relay_one_way(source : @socket.Tcp, target : @socket.Tcp) -> Int32 {
+  for ;; {
+    let incoming = @io.Reader::read_some(source, max_len=65536) catch {
+      _ => return 0
     }
-    defer {
-      source.close()
-      target.close()
+    guard incoming is Some(bytes) else { return 0 }
+    @io.Writer::write(target, bytes) catch {
+      _ => return 0
+    }
+  }
+  0
+}
+
+///|
+async fn relay_job_socket(source : @socket.Tcp, target : @socket.Tcp) -> Unit {
+  // Close only after both relay directions have been cancelled and joined.
+  // Closing a socket from one direction while the other direction is still
+  // blocked in a Windows IOCP read leaves that read pending indefinitely.
+  defer {
+    source.close()
+    target.close()
+  }
+  @async_runtime.with_task_group <| group => {
+    let forward = group.spawn(allow_failure=true) <| () => {
+      relay_one_way(source, target)
+    }
+    let backward = group.spawn(allow_failure=true) <| () => {
+      relay_one_way(target, source)
     }
     for ;; {
-      guard @io.Reader::read_some(target, max_len=65536) is Some(bytes) else {
-        return
+      let forward_done = forward.try_wait() catch { _ => Some(0) }
+      let backward_done = backward.try_wait() catch { _ => Some(0) }
+      if forward_done is Some(_) || backward_done is Some(_) {
+        forward.cancel()
+        backward.cancel()
+        ignore(forward.wait() catch { _ => 0 })
+        ignore(backward.wait() catch { _ => 0 })
+        break
       }
-      @io.Writer::write(source, bytes)
+      @async_runtime.sleep(1)
     }
   }
 }
@@ -702,9 +719,12 @@ fn CoordinatorService::release(self : CoordinatorService) -> Unit {
 /// independent lifecycle of every job from its durable store.
 pub fn CoordinatorService::close(self : CoordinatorService) -> Unit {
   self.closed = true
-  self.data_listener.close()
-  self.control_listener.close()
+  // While `run` is active, leave listener teardown to its defer. Closing a
+  // listening socket out from under a pending accept can leave that accept
+  // stuck during cancellation on Windows.
   if !self.running {
+    self.data_listener.close()
+    self.control_listener.close()
     self.release()
   }
 }

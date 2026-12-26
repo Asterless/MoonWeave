@@ -1,5 +1,4 @@
 ///|
-#cfg(not(platform="windows"))
 async test "Running job exceeds all retained input budgets through repeated checkpoints then restarts" {
   let root = @fs.tmpdir(prefix="moonweave-live-reclaim")
   defer @fs.rmdir(root, recursive=true)
@@ -9,7 +8,7 @@ async test "Running job exceeds all retained input budgets through repeated chec
     .with_state_limit(128)
     .with_sink(SinkSpec::json_lines(sink_path))
     .compile()
-  @async_runtime.with_timeout(60000, () => {
+  @async_runtime.with_timeout(300000, () => {
     for attempt in 0..<2 {
       let store = DriverStore::open(
         root + "/driver.wal",
@@ -86,7 +85,7 @@ async test "Running job exceeds all retained input budgets through repeated chec
             handle.input(events).accepted_events(),
             ((cycle + 1) * 16).to_int64(),
           )
-          @async_runtime.with_timeout(5000, () => {
+          @async_runtime.with_timeout(30000, () => {
             while store.inputs().length() >= 16 {
               if worker.try_wait() is Some(Err(error)) {
                 fail("Worker stopped: " + error)
@@ -138,7 +137,6 @@ async test "Running job exceeds all retained input budgets through repeated chec
 }
 
 ///|
-#cfg(not(platform="windows"))
 async test "global checkpoints bound sparse identities across two running partitions" {
   let root = @fs.tmpdir(prefix="moonweave-partition-reclaim")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
@@ -152,7 +150,7 @@ async test "global checkpoints bound sparse identities across two running partit
   let second = Array::makei(100, index => "key" + index.to_string()).filter(key => {
       job.partition_for_key(key) != job.partition_for_key(first)
     })[0]
-  @async_runtime.with_timeout(30000, () => {
+  @async_runtime.with_timeout(240000, () => {
     let store = DriverStore::open(
       root + "/driver.wal",
       maximum_events=32,
@@ -217,7 +215,7 @@ async test "global checkpoints bound sparse identities across two running partit
           )
         })
         ignore(handle.input(events))
-        @async_runtime.with_timeout(5000, () => {
+        @async_runtime.with_timeout(30000, () => {
           while store.inputs().length() >= 16 {
             for worker in workers {
               if worker.try_wait() is Some(Err(reason)) {

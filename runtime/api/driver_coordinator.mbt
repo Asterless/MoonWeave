@@ -96,13 +96,16 @@ fn DriverCoordinator::release_stores(self : DriverCoordinator) -> Unit {
 /// until the running task group has released all their users.
 pub fn DriverCoordinator::close(self : DriverCoordinator) -> Unit {
   self.closed = true
-  self.control_listener.close()
-  self.data_listener.close()
-  match self.live_task {
-    Some(task) => task.cancel()
-    None => ()
-  }
+  // While `run` is active, let its task group cancel listeners and the live
+  // task before its defer closes sockets and stores. Closing a listening
+  // socket under a pending accept stalls cancellation on Windows.
   if !self.running {
+    self.control_listener.close()
+    self.data_listener.close()
+    match self.live_task {
+      Some(task) => task.cancel()
+      None => ()
+    }
     self.release_stores()
   }
 }

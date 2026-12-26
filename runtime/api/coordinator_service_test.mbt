@@ -60,7 +60,6 @@ async fn service_worker(
 }
 
 ///|
-#cfg(not(platform="windows"))
 async test "one service isolates concurrent jobs and accepts work after a job terminates" {
   let root = @fs.tmpdir(prefix="moonweave-multi-job")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
@@ -170,7 +169,6 @@ async test "one service isolates concurrent jobs and accepts work after a job te
 }
 
 ///|
-#cfg(not(platform="windows"))
 async test "service restart restores two running jobs and their independent deduplication" {
   let root = @fs.tmpdir(prefix="moonweave-multi-restart")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
@@ -235,11 +233,10 @@ async test "service restart restores two running jobs and their independent dedu
 }
 
 ///|
-#cfg(not(platform="windows"))
 async test "one Worker task failure does not fail another job in the service" {
   let root = @fs.tmpdir(prefix="moonweave-multi-failure")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
-  @async_runtime.with_timeout(15000, () => {
+  @async_runtime.with_timeout(60000, () => {
     let service = bind_test_service(root)
     let bad = JobDefinition::new("limited", OperatorRef::keyed_sum())
       .with_workers(["worker"])

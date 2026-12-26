@@ -8,7 +8,10 @@ async fn graph_window_outputs(path : String) -> Array[(String, Int64, Int64)] {
     if line.is_empty() {
       continue
     }
-    let record : @runtime.TaskOutputRecord = @json.from_json(@json.parse(line))
+    let record : @runtime.TaskOutputRecord = @json.from_json(@json.parse(line)) catch {
+      // The test polls this file while Workers are appending to it.
+      _ => continue
+    }
     guard record.output() is @task.TaskOutput::WindowedSum(window) else {
       fail("expected window")
     }
@@ -19,7 +22,6 @@ async fn graph_window_outputs(path : String) -> Array[(String, Int64, Int64)] {
 }
 
 ///|
-#cfg(not(platform="windows"))
 async test "graph watermarks cross stage ACKs and recover active windows" {
   let root = @fs.tmpdir(prefix="moonweave-graph-time")
   defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
