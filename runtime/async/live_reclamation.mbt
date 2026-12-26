@@ -1,5 +1,5 @@
 ///|
-struct LiveWorkCut {
+priv struct LiveWorkCut {
   work : SupervisorWork
   watermark : Int64
   retained_from : Int64

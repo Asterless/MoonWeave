@@ -8,21 +8,50 @@ on:
 
 jobs:
   check-and-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Install native build dependencies
+      - name: Install native build dependencies (Linux)
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y zlib1g-dev
 
-      - name: Set up MoonBit
+      - name: Set up MoonBit (Linux)
+        if: runner.os == 'Linux'
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: Set up MoonBit (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:MOONBIT_INSTALL_VERSION = 'latest'
+          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: Install native build dependencies (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vcpkg = $env:VCPKG_ROOT
+          if (-not $vcpkg) { $vcpkg = $env:VCPKG_INSTALLATION_ROOT }
+          if (-not $vcpkg) { $vcpkg = 'C:\vcpkg' }
+          & "$vcpkg\vcpkg.exe" install zlib:x64-windows-static --triplet x64-windows-static
+          $zlib = Join-Path $vcpkg 'installed\x64-windows-static'
+          New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.moon\include", "$env:USERPROFILE\.moon\lib" | Out-Null
+          Copy-Item -Path "$zlib\include\zlib.h", "$zlib\include\zconf.h" -Destination "$env:USERPROFILE\.moon\include\"
+          Copy-Item "$zlib\lib\zlib.lib" "$env:USERPROFILE\.moon\lib\z.lib"
 
       - name: Update dependencies
         run: |
@@ -30,10 +59,16 @@ jobs:
           moon update
 
       - name: Check formatting
+        if: runner.os == 'Linux'
         run: moon fmt --check
 
       - name: Check
         run: moon check
 
       - name: Test
+        if: runner.os == 'Linux'
         run: moon test
+
+      - name: Test project packages
+        if: runner.os == 'Windows'
+        run: moon test causal operator/aggregation operator/reachability operator/security protocol runtime/plan runtime/task runtime/control runtime/sim runtime/bench runtime/api runtime/async

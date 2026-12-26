@@ -349,7 +349,7 @@ async fn SourceBackedExecution::drain(
     return
   }
   self.kafka_stop_requested = true
-  self.wait_for_kafka_source_stop("drain Kafka source")
+  self.wait_for_kafka_source_stop()
   self.source.seal() catch {
     error => raise live_execution_error("seal live source", error)
   }
@@ -358,8 +358,7 @@ async fn SourceBackedExecution::drain(
 ///|
 async fn SourceBackedExecution::wait_for_kafka_source_stop(
   self : SourceBackedExecution,
-  stage : String,
-) -> Unit raise ApiError {
+) -> Unit noraise {
   while self.active_source_pumps > 0 {
     @async_runtime.sleep(1)
   }
@@ -375,7 +374,7 @@ async fn SourceBackedExecution::cancel(
     return
   }
   self.kafka_stop_requested = true
-  self.wait_for_kafka_source_stop("cancel Kafka source")
+  self.wait_for_kafka_source_stop()
   self.source.cancel() catch {
     error => raise live_execution_error("cancel live source", error)
   }

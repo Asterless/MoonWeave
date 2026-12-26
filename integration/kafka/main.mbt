@@ -1,15 +1,10 @@
 ///|
-async fn create_topic(
-  group : @async.TaskGroup[Unit],
-  brokers : String,
-  topic : String,
-) -> Unit {
-  create_topic_partitions(group, brokers, topic, 3)
+async fn create_topic(brokers : String, topic : String) -> Unit {
+  create_topic_partitions(brokers, topic, 3)
 }
 
 ///|
 async fn create_topic_partitions(
-  group : @async.TaskGroup[Unit],
   brokers : String,
   topic : String,
   partitions : Int32,
@@ -58,7 +53,6 @@ async fn produce_partitions(
 
 ///|
 async fn wait_for_partition_count(
-  group : @async.TaskGroup[Unit],
   brokers : String,
   topic : String,
   expected : Int32,
@@ -209,7 +203,7 @@ async fn check_group_prepare(
   brokers : String,
 ) -> Unit {
   let topic = "rebalance-topic"
-  create_topic_partitions(group, brokers, topic, 2)
+  create_topic_partitions(brokers, topic, 2)
   produce_partitions(group, brokers, topic, [0, 1])
   println("PASS: created two-partition rebalance topic")
 }
@@ -229,7 +223,7 @@ async fn check_group_expand(
   ])
   assert_eq(result.length(), 1)
   assert_eq(result[0].error_code, 0)
-  wait_for_partition_count(group, brokers, topic, 4)
+  wait_for_partition_count(brokers, topic, 4)
   produce_partitions(group, brokers, topic, [2, 3])
   println("PASS: expanded rebalance topic from two to four partitions")
 }
@@ -286,7 +280,7 @@ async fn check_source(
   produce : Bool,
 ) -> Unit {
   let topic = "source-batches"
-  create_topic(group, brokers, topic)
+  create_topic(brokers, topic)
   if produce {
     let producer = @moonkafka.Producer::connect_with_config(
       group~,
@@ -383,7 +377,7 @@ async fn check_sink(group : @async.TaskGroup[Unit], brokers : String) -> Unit {
   // This check validates sink acknowledgement and payload fidelity. Keep the
   // topic single-partition so the verifier's explicit assignment is stable;
   // keyed multi-partition routing is covered by the producer tests above.
-  create_topic_partitions(group, brokers, topic, 1)
+  create_topic_partitions(brokers, topic, 1)
   let sink = @api.KafkaSink::connect(
     group~,
     @api.KafkaSinkConfig::new([brokers], topic),

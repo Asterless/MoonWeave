@@ -1,11 +1,11 @@
 ///|
-struct GraphOutputTarget {
+priv struct GraphOutputTarget {
   edge : GraphEdge
   client : DriverClient
 }
 
 ///|
-struct GraphOutputSink {
+priv struct GraphOutputSink {
   transformed : Bool
   targets : Array[GraphOutputTarget]
 }
@@ -114,7 +114,6 @@ fn graph_record(
 ) -> Event raise ApiError {
   {
     record: {
-      ..original,
       id: graph_identity(edge, original.id()),
       parents: original.parents().map(parent => graph_identity(edge, parent)),
       key: value.key,

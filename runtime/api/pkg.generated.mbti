@@ -545,10 +545,6 @@ pub fn GraphEdge::to_repr(Self) -> @debug.Repr
 
 type GraphExecution
 
-type GraphOutputSink
-
-type GraphOutputTarget
-
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GraphStage {
   id : String

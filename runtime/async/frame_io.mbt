@@ -117,7 +117,7 @@ pub async fn[R : @io.Reader] read_optional_frame(
 /// Wait for the peer to close after a Drain frame was sent, consuming any
 /// in-flight frames. This lets the peer observe Drain before close resets the
 /// connection (notably on Windows).
-pub async fn wait_for_peer_close(
+async fn wait_for_peer_close(
   connection : @socket.Tcp,
   maximum_frame_bytes~ : Int32 = 4 * 1024 * 1024,
 ) -> Unit raise FrameIoError {

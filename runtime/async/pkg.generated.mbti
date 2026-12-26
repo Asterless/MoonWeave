@@ -91,8 +91,6 @@ pub fn task_snapshot_digest(@task.TaskSnapshot) -> String
 
 pub async fn validate_migration_target(String, String, String, String, String, Int32, String) -> Unit raise WorkerMigrationError
 
-pub async fn wait_for_peer_close(@socket.Tcp, maximum_frame_bytes? : Int32) -> Unit raise FrameIoError
-
 pub async fn worker_handshake(@socket.Tcp, String, String, String, String, Array[String], maximum_frame_bytes? : Int32, requested_partition? : Int32, auth_token? : String, job_id? : String) -> (@protocol.WorkerSession, @protocol.FrameBuilder) raise FrameIoError
 
 pub async fn[W : @io.Writer] write_frame(W, @protocol.Frame, maximum_frame_bytes? : Int32) -> Unit raise FrameIoError
@@ -1207,8 +1205,6 @@ pub fn LiveSupervisorSummary::recoverable_failures(Self) -> Bool
 pub fn LiveSupervisorSummary::sent_batches(Self) -> Int32
 pub fn LiveSupervisorSummary::sent_deltas(Self) -> Int32
 pub fn LiveSupervisorSummary::to_repr(Self) -> @debug.Repr
-
-type LiveWorkCut
 
 pub struct LivenessPolicy {
   heartbeat_timeout_ms : Int64
