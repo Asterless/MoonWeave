@@ -90,9 +90,19 @@ jobs:
             'runtime/async/multi_worker_test.mbt',
             'runtime/async/task_runtime_test.mbt',
             'runtime/async/live_recovery_test.mbt',
+            'runtime/async/job_recovery_test.mbt',
+            'runtime/async/coordinator_ha_test.mbt',
+            'runtime/async/worker_migration_test.mbt',
+            'runtime/async/durable_outbox_test.mbt',
+            'runtime/async/frame_io_test.mbt',
             'runtime/api/graph_test.mbt',
             'runtime/api/driver_coordinator_e2e_test.mbt',
-            'runtime/api/coordinator_relay_wbtest.mbt'
+            'runtime/api/driver_coordinator_restart_test.mbt',
+            'runtime/api/coordinator_service_test.mbt',
+            'runtime/api/coordinator_relay_wbtest.mbt',
+            'runtime/api/driver_test.mbt',
+            'runtime/api/f4_online_control_test.mbt',
+            'runtime/api/remote_handle_test.mbt'
           )
           foreach ($test in $tests) {
             moon test $test
