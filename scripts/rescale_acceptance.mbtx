@@ -1,4 +1,4 @@
-///|
+---
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -9,33 +9,39 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+---
+
 
 ///|
+#derive(FromJson)
 struct Status {
   job_id : String
   phase : String
   accepted_events : Int64
   paused : Bool
   parallelism : Int
-} derive(FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct Sum {
   key : String
   total : Int64
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 enum Output {
   KeyedSum(Sum)
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Record {
   task_id : String
   sequence : Int64
   output : Output
-} derive(FromJson)
+}
 
 ///|
 struct Remote {
@@ -196,7 +202,7 @@ async fn verify_output(path : String, expected : Int) -> Unit {
         identities[key] = record.output
         let KeyedSum(sum) = record.output
         let values = totals.get_or_init(sum.key, () => Set([]))
-        assert_true(values.add_and_check(sum.total))
+        assert_true(values.insert_and_check(sum.total))
       }
     }
   }
@@ -297,7 +303,7 @@ async fn main {
   assert_eq(remote.command("status").parallelism, 2)
   for worker in ["a", "b"] {
     let pid = start_worker(worker_binary, root, data, job_config, worker, 0)
-    running.add(pid)
+    running.insert(pid)
   }
   let first_events = Array::makei(8, index => input(index.to_int64()))
   assert_eq(remote.command("input", events=first_events).accepted_events, 8L)
@@ -306,7 +312,7 @@ async fn main {
   for worker in ["c", "d"] {
     let pid = start_worker(worker_binary, root, data, job_config, worker, 0)
     replacements.push(pid)
-    running.add(pid)
+    running.insert(pid)
   }
   let barrier = @fs.open(
     root + "/coordinator/jobs/job-0/rescale-p2-e1.json.lock",
@@ -337,7 +343,7 @@ async fn main {
       stdout=coordinator_log,
       stderr=coordinator_log,
     )
-    running.add(coordinator)
+    running.insert(coordinator)
     wait_port(control)
     ignore(
       request.wait() catch {
@@ -372,7 +378,7 @@ async fn main {
     stdout=coordinator_log,
     stderr=coordinator_log,
   )
-  running.add(coordinator)
+  running.insert(coordinator)
   wait_port(control)
   assert_true(remote.command("status").paused)
   assert_eq(remote.command("status").parallelism, 2)

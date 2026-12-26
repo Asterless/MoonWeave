@@ -1,4 +1,4 @@
-///|
+---
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -6,6 +6,8 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+---
+
 
 ///|
 async fn output(program : String, args : Array[String]) -> String {

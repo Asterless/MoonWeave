@@ -1,4 +1,4 @@
-///|
+---
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -9,16 +9,16 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+---
+
 
 ///|
+#derive(FromJson)
 struct ObservedStatus {
-  node_id : String
   term : Int64
   leader : String
-  commit_index : Int64
   available_peers : Int
-  quorum : Int
-} derive(FromJson)
+}
 
 ///|
 fn endpoint(server : @socket.TcpServer) -> String {
@@ -191,7 +191,7 @@ async fn main {
     executable,
     nodes,
     "propose",
-    state?=Some("{\"revision\":\"one\"}"),
+    state="{\"revision\":\"one\"}",
   )
   if first.exit_code() != 0 {
     fail(
@@ -214,7 +214,7 @@ async fn main {
     executable,
     nodes,
     "propose",
-    state?=Some("{\"revision\":\"two\"}"),
+    state="{\"revision\":\"two\"}",
   )
   if second.exit_code() != 0 {
     fail("failover quorum write failed: " + second.stderr() + second.stdout())
@@ -232,7 +232,7 @@ async fn main {
     executable,
     nodes,
     "propose",
-    state?=Some("{\"revision\":\"rejected\"}"),
+    state="{\"revision\":\"rejected\"}",
   )
   if minority.exit_code() == 0 {
     fail("minority accepted a network quorum write")
@@ -246,7 +246,7 @@ async fn main {
     executable,
     nodes,
     "propose",
-    state?=Some("{\"revision\":\"three\"}"),
+    state="{\"revision\":\"three\"}",
   )
   if recovered.exit_code() != 0 {
     fail(

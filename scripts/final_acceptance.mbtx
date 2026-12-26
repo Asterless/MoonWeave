@@ -1,4 +1,4 @@
-///|
+---
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -7,6 +7,8 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/string",
 }
+---
+
 
 ///|
 struct Step {
@@ -119,14 +121,20 @@ async fn main {
       mode=@fs.WriteOnly,
       create_mode=@fs.CreateOrTruncate,
     )
-    let exit_code = @shell.Cmd("moon", step.args).each_line(
-      line => {
-        log.write(line + "\n")
-        println(line)
-      },
-      timeout_ms=step.timeout_ms,
+    let exit_code_result : Result[Int32, Error] = Ok(
+      @shell.Cmd("moon", step.args).each_line(
+        line => {
+          log.write(line + "\n")
+          println(line)
+        },
+        timeout_ms=step.timeout_ms,
+      ),
     ) catch {
-      error => {
+      error => Err(error)
+    }
+    let exit_code = match exit_code_result {
+      Ok(value) => value
+      Err(error) => {
         log.close()
         @fs.write_file(
           root + "/progress.json",

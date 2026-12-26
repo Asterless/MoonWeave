@@ -1,4 +1,4 @@
-///|
+---
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -10,29 +10,35 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/string",
 }
+---
+
 
 ///|
+#derive(FromJson)
 struct Status {
   job_id : String
   phase : String
   accepted_events : Int64
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct CheckpointCursor {
   applied_offset : Int64
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct RetainedPlan {
   retained_from : Int64?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct JobCheckpoint {
   journal_generation : Int64
   work_plans : Array[RetainedPlan]
-} derive(FromJson)
+}
 
 ///|
 async fn wait_retired(root : String, cut : Int64) -> JobCheckpoint {
@@ -55,22 +61,25 @@ async fn wait_retired(root : String, cut : Int64) -> JobCheckpoint {
 }
 
 ///|
+#derive(Eq, FromJson)
 struct Sum {
   key : String
   total : Int64
-} derive(Eq, FromJson)
+}
 
 ///|
+#derive(Eq, FromJson)
 enum Output {
   KeyedSum(Sum)
-} derive(Eq, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Record {
   task_id : String
   sequence : Int64
   output : Output
-} derive(FromJson)
+}
 
 ///|
 struct Remote {
@@ -366,15 +375,15 @@ async fn main {
     let first_coordinator = start_coordinator(
       coordinator_binary, root, data, control, 0,
     )
-    running.add(first_coordinator)
+    running.insert(first_coordinator)
     let a = Remote::{ binary: driver_binary, root, id: "a", endpoint: control, }
     let b = Remote::{ binary: driver_binary, root, id: "b", endpoint: control, }
     ignore(a.command("submit"))
     ignore(b.command("submit"))
     let wa = start_worker(worker_binary, root, data, "a", 0)
-    running.add(wa)
+    running.insert(wa)
     let wb = start_worker(worker_binary, root, data, "b", 0)
-    running.add(wb)
+    running.insert(wb)
     assert_eq(a.command("input", events=[input(0L, 3L)]).accepted_events, 1L)
     assert_eq(b.command("input", events=[input(0L, 7L)]).accepted_events, 1L)
     wait_checkpoint(root, "a", 0L)
@@ -393,13 +402,13 @@ async fn main {
     let second_coordinator = start_coordinator(
       coordinator_binary, root, data, control, 1,
     )
-    running.add(second_coordinator)
+    running.insert(second_coordinator)
     assert_eq(a.command("status").phase, "Cancelled")
     let restored = b.command("status")
     assert_eq(restored.phase, "Running")
     assert_eq(restored.accepted_events, 2L)
     let wb = start_worker(worker_binary, root, data, "b", 1)
-    running.add(wb)
+    running.insert(wb)
     assert_eq(
       b.command("input", events=[input(0L, 7L), input(1L, 3L), input(2L, 6L)]).accepted_events,
       3L,
@@ -407,7 +416,7 @@ async fn main {
     let c = Remote::{ binary: driver_binary, root, id: "c", endpoint: control, }
     ignore(c.command("submit"))
     let wc = start_worker(worker_binary, root, data, "c", 1)
-    running.add(wc)
+    running.insert(wc)
     assert_eq(c.command("input", events=[input(0L, 13L)]).accepted_events, 1L)
     assert_eq(c.command("drain").phase, "Succeeded")
     assert_eq(@process.wait_pid(wc), 0)
@@ -421,7 +430,7 @@ async fn main {
     let d = Remote::{ binary: driver_binary, root, id: "d", endpoint: control, }
     ignore(d.command("submit"))
     let wd = start_worker(worker_binary, root, data, "d", 1)
-    running.add(wd)
+    running.insert(wd)
     let started = @async.now()
     let mut cycles = 0
     let samples : Array[Json] = []
@@ -527,10 +536,10 @@ async fn main {
     let third_coordinator = start_coordinator(
       coordinator_binary, root, data, control, 2,
     )
-    running.add(third_coordinator)
+    running.insert(third_coordinator)
     assert_eq(d.command("status").accepted_events, base + 32L)
     let wd = start_worker(worker_binary, root, data, "d", 2)
-    running.add(wd)
+    running.insert(wd)
     assert_eq(
       d.command("input", events=[
         input(0L, 1L),

@@ -1,4 +1,4 @@
-///|
+---
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -8,45 +8,54 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+---
+
 
 ///|
+#derive(FromJson)
 struct Status {
   phase : String
   accepted_events : Int64
-} derive(FromJson)
+}
 
 ///|
+#derive(Eq, FromJson)
 struct Sum {
   key : String
   total : Int64
-} derive(Eq, FromJson)
+}
 
 ///|
+#derive(Eq, FromJson)
 enum Output {
   KeyedSum(Sum)
-} derive(Eq, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Record {
   task_id : String
   sequence : Int64
   output : Output
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Checkpoint {
   applied_offset : Int64
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Plan {
   retained_from : Int64?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct JobCheckpoint {
   work_plans : Array[Plan]
-} derive(FromJson)
+}
 
 ///|
 struct Remote {
@@ -345,7 +354,7 @@ async fn run_case(
     },
     gate,
   )
-  running.add(coordinator)
+  running.insert(coordinator)
   wait_port(control)
   let remote = Remote::{ binary: driver_binary, root, endpoint: control, }
   ignore(remote.command("submit"))
@@ -360,9 +369,9 @@ async fn run_case(
     },
     gate,
   )
-  running.add(worker)
+  running.insert(worker)
   if migration {
-    running.add(
+    running.insert(
       launch(
         worker_binary,
         worker_args("b"),
@@ -423,7 +432,7 @@ async fn run_case(
         "",
         gate,
       )
-      running.add(worker)
+      running.insert(worker)
     } else {
       coordinator = launch(
         coordinator_binary,
@@ -432,7 +441,7 @@ async fn run_case(
         "",
         gate,
       )
-      running.add(coordinator)
+      running.insert(coordinator)
       wait_port(control)
     }
     let output = request.wait()

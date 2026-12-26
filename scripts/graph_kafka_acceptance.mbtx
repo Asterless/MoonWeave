@@ -1,4 +1,4 @@
-///|
+---
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -9,8 +9,11 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/encoding/utf8",
 }
+---
+
 
 ///|
+#derive(FromJson)
 struct Status {
   job_id : String
   phase : String
@@ -18,28 +21,31 @@ struct Status {
   failure : String?
   parallelism : Int
   paused : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct Record {
   task_id : String
   sequence : Int64
   output : Json
-} derive(FromJson)
+}
 
 ///|
+#derive(Eq, FromJson)
 struct Sum {
   key : String
   start_ms : Int64
   end_ms : Int64
   total : Int64
-} derive(Eq, FromJson)
+}
 
 ///|
+#derive(FromJson)
 enum Output {
   WindowedSum(Sum)
   Custom(Json)
-} derive(FromJson)
+}
 
 ///|
 struct Fixture {
@@ -80,7 +86,7 @@ async fn Fixture::spawn(
   let log = @process.redirect_to_file(self.root + "/" + name + ".log")
   defer log.close()
   let pid = @process.spawn_orphan(binary, args, stdout=log, stderr=log)
-  self.running.add(pid)
+  self.running.insert(pid)
   pid
 }
 
@@ -395,7 +401,7 @@ async fn Fixture::observe(self : Fixture, topic : String) -> Unit {
     stdout=output,
     stderr=log,
   )
-  self.running.add(pid)
+  self.running.insert(pid)
 }
 
 ///|

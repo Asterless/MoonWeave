@@ -1,3 +1,4 @@
+---
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -5,6 +6,8 @@ import {
   "moonbitlang/async/shell",
   "moonbitlang/core/encoding/utf8",
 }
+---
+
 
 ///|
 async fn wait_for_file(path : String) -> Unit {

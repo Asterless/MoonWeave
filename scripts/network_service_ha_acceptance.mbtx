@@ -1,4 +1,4 @@
-///|
+---
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -9,31 +9,37 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
+---
+
 
 ///|
+#derive(FromJson)
 struct Status {
   job_id : String
   phase : String
   accepted_events : Int64
-} derive(FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct Sum {
   key : String
   total : Int64
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 enum Output {
   KeyedSum(Sum)
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct OutputRecord {
   task_id : String
   sequence : Int64
   output : Output
-} derive(FromJson)
+}
 
 ///|
 struct NetworkGate {
