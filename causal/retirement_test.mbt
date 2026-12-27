@@ -117,3 +117,52 @@ test "snapshot restore handles reverse identity order without exceeding a small 
   assert_eq(restored.pending_count(), 0)
   assert_eq(restored.frontier(), log.frontier())
 }
+
+///|
+test "retirement exclusion splits ranges around kept identities" {
+  let retirement = @causal.CausalRetirement::new("cp", [
+    @causal.EventRange::new("orders", 0L, 4L),
+    @causal.EventRange::new("other", 10L, 12L),
+  ])
+  let reduced = retirement.excluding([
+    @causal.EventId::new("orders", 0L),
+    @causal.EventId::new("orders", 2L),
+    @causal.EventId::new("orders", 4L),
+    @causal.EventId::new("missing", 0L),
+  ])
+  assert_eq(reduced.checkpoint_id(), "cp")
+  let ranges = reduced.ranges()
+  assert_eq(ranges.length(), 3)
+  for
+    expected in [
+      @causal.EventRange::new("orders", 1L, 1L),
+      @causal.EventRange::new("orders", 3L, 3L),
+      @causal.EventRange::new("other", 10L, 12L),
+    ] {
+    assert_true(ranges.any(range => range == expected))
+  }
+}
+
+///|
+test "causal log restore rejects invalid pending budgets and unproved pending records" {
+  let log : @causal.CausalLog[Int32] = @causal.CausalLog::new()
+  let snapshot = log.snapshot()
+  try @causal.CausalLog::restore({ ..snapshot, maximum_pending: -1, }) catch {
+    @causal.CausalError::InvalidPendingLimit(limit) => assert_eq(limit, -1)
+    _ => fail("expected invalid pending limit rejection")
+  } noraise {
+    _ => fail("negative pending limit was accepted")
+  }
+  let orphan : @causal.CausalEventSnapshot[Int32] = {
+    id: @causal.EventId::new("orphan", 0L),
+    parents: [],
+    key: "key",
+    payload: 1,
+  }
+  try @causal.CausalLog::restore({ ..snapshot, pending: [orphan], }) catch {
+    @causal.CausalError::InvalidRetirement(_) => ()
+    _ => fail("expected unproved pending record rejection")
+  } noraise {
+    _ => fail("root event was accepted as pending")
+  }
+}
