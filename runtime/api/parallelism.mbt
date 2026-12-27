@@ -1,9 +1,13 @@
 ///|
 fn CompiledJob::initial_parallelism(self : CompiledJob) -> Int32 {
-  self.graph_stages
-  .get(0)
-  .map(value => value.1.definition.parallelism())
-  .unwrap_or(self.definition.parallelism())
+  match self.graph_stages.get(0) {
+    None => self.definition.parallelism()
+    Some(_) =>
+      self.graph_stages
+      .iter()
+      .map(value => value.1.definition.parallelism())
+      .fold(init=2147483647, Int32::min)
+  }
 }
 
 ///|
