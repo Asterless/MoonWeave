@@ -172,3 +172,82 @@ async test "worker task set validates duplicate task identities before networkin
     _ => fail("expected duplicate task identity")
   }
 }
+
+///|
+async fn peer_closed_within(
+  connection : @socket.Tcp,
+  timeout_ms : Int32,
+) -> Bool {
+  @async_runtime.with_timeout(timeout_ms, () => {
+    let incoming = @io.Reader::read_some(connection, max_len=1) catch {
+      _ => None
+    }
+    match incoming {
+      None => true
+      Some(_) => false
+    }
+  }) catch {
+    _ => false
+  }
+}
+
+///|
+async test "worker task set closes connections when work validation fails" {
+  let server = @socket.TcpServer(
+    @socket.Addr::parse("127.0.0.1:0"),
+    reuse_addr=true,
+  )
+  defer server.close()
+  let client_0 = @socket.Tcp::connect(server.addr)
+  let (accepted_0, _) = server.accept()
+  defer accepted_0.close()
+  let client_1 = @socket.Tcp::connect(server.addr)
+  let (accepted_1, _) = server.accept()
+  defer accepted_1.close()
+  let task_0 = @task.Task::new(
+    "duplicate-task",
+    "reachability",
+    @task.OperatorKind::Reachability,
+    0,
+    0,
+  )
+  let task_1 = @task.Task::new(
+    "duplicate-task",
+    "reachability",
+    @task.OperatorKind::Reachability,
+    1,
+    0,
+  )
+  let work_0 = WorkerTaskWork::new(
+    client_0,
+    "cluster",
+    "coordinator",
+    "worker",
+    "boot",
+    [],
+    "worker-0.wal",
+    task_0,
+  )
+  let work_1 = WorkerTaskWork::new(
+    client_1,
+    "cluster",
+    "coordinator",
+    "worker",
+    "boot",
+    [],
+    "worker-1.wal",
+    task_1,
+  )
+  let discard : (String, Int32, @task.TaskOutput) -> Unit raise = (_, _, _) => {
+    ()
+  }
+  try run_worker_task_set([work_0, work_1], discard) catch {
+    FrameIoError::TaskSet(@task.TaskSetError::DuplicateTaskId(task_id)) =>
+      assert_eq(task_id, "duplicate-task")
+    _ => fail("expected duplicate task identity")
+  } noraise {
+    _ => fail("expected duplicate task identity")
+  }
+  assert_true(peer_closed_within(accepted_0, 1000))
+  assert_true(peer_closed_within(accepted_1, 1000))
+}

@@ -214,7 +214,21 @@ pub async fn run_worker_task_set(
   works : Array[WorkerTaskWork],
   output_handler : (String, Int32, @task.TaskOutput) -> Unit raise,
 ) -> WorkerTaskSetSummary raise FrameIoError {
-  validate_worker_task_work(works[:])
+  let validated : Result[Unit, FrameIoError] = try {
+    validate_worker_task_work(works[:])
+    Ok(())
+  } catch {
+    error => Err(error)
+  }
+  match validated {
+    Err(error) => {
+      for work in works {
+        work.connection.close()
+      }
+      raise error
+    }
+    Ok(_) => ()
+  }
   (@async.with_task_group <| group => {
     let tasks : Array[@async.Task[Result[WorkerRunSummary, FrameIoError]]] = []
     for work in works {
