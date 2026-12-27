@@ -396,3 +396,41 @@ test "coordinator rejects progress ahead of the source cursor" {
     _ => fail("expected progress cursor rejection")
   }
 }
+
+///|
+test "rejected welcome leaves the worker session disconnected and retryable" {
+  let state = session_worker()
+  let assignment = @protocol.AssignmentSpec::new(
+    0,
+    7,
+    "boot-1",
+    start_offset=12L,
+  )
+  let welcome = @protocol.Welcome::new("session-a", assignment~)
+  let mismatched = session_frame(
+    0L,
+    @protocol.FrameKind::Welcome,
+    welcome.to_payload(),
+    epoch=6,
+  )
+  try state.accept_frame(mismatched) catch {
+    @protocol.SessionError::Assignment(_) => ()
+    _ => fail("expected assignment epoch rejection")
+  } noraise {
+    _ => fail("expected assignment epoch rejection")
+  }
+  assert_eq(state.phase(), @protocol.SessionPhase::Disconnected)
+  assert_eq(state.session_id(), "")
+  assert_eq(state.next_sequence(), 0L)
+  let retry = session_frame(
+    0L,
+    @protocol.FrameKind::Welcome,
+    welcome.to_payload(),
+    session_id="session-a",
+    epoch=7,
+  )
+  state.accept_frame(retry)
+  assert_eq(state.phase(), @protocol.SessionPhase::Running)
+  assert_eq(state.session_id(), "session-a")
+  assert_eq(state.next_sequence(), 1L)
+}

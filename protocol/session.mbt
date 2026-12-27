@@ -244,8 +244,6 @@ pub fn WorkerSession::accept_frame(
       let welcome = Welcome::from_payload(frame.payload()) catch {
         error => raise SessionError::Payload(error)
       }
-      self.session_id = welcome.session_id()
-      self.phase = Running
       match welcome.assignment() {
         None => ()
         Some(spec) => {
@@ -273,6 +271,8 @@ pub fn WorkerSession::accept_frame(
           self.last_applied_offset = spec.start_offset() - 1L
         }
       }
+      self.session_id = welcome.session_id()
+      self.phase = Running
     }
     (Running, FrameKind::Assign) => {
       let spec = AssignmentSpec::from_payload(frame.payload()) catch {
