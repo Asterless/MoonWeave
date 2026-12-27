@@ -118,3 +118,46 @@ test "WorkerNodeSetConfig validates explicit partition hints" {
     _ => fail("negative partition was accepted")
   }
 }
+
+///|
+async test "WorkerNodeSet explicit partitions accept a recovery target outside the initial worker list" {
+  let root = @fs.tmpdir(prefix="moonweave-node-set-recovery")
+  defer @async_runtime.protect_from_cancel(() => {
+    @fs.rmdir(root, recursive=true) catch {
+      _ => ()
+    }
+  })
+  let job = JobDefinition::new(
+      "node-set-recovery-job",
+      OperatorRef::reachability(),
+    )
+    .with_partition_count(2)
+    .with_workers(["worker-a"])
+    .compile()
+  let probe = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+  let unused_port = probe.addr.port()
+  probe.close()
+  let config = WorkerNodeSetConfig::new(
+    "node-set-recovery-cluster",
+    "coordinator",
+    NodeEndpoint::new("127.0.0.1", unused_port),
+    "worker-b",
+    "recovery-b-1",
+    root + "/worker-b",
+  ).with_partitions([0])
+  @async_runtime.with_timeout(10000, () => {
+    try job.run_worker_node_set(config) catch {
+      ApiError::Cluster(message) =>
+        if !message.contains("connect Coordinator") {
+          fail("expected a connection attempt, got: " + message)
+        }
+      ApiError::InvalidWorkerAssignment(reason) =>
+        fail(
+          "WorkerNodeSet rejected recovery target before connecting: " + reason,
+        )
+      error => fail("unexpected worker set error: " + @debug.to_string(error))
+    } noraise {
+      _ => fail("expected the Coordinator connection attempt to fail")
+    }
+  })
+}

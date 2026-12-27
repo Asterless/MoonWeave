@@ -2548,7 +2548,11 @@ async fn CompiledJob::run_worker_node_set_with_sink(
   config : WorkerNodeSetConfig,
   output_sink : WorkerOutputSink?,
 ) -> WorkerNodeSetSummary raise ApiError {
-  if !self.definition.workers.any(worker => worker == config.worker_id) {
+  // An explicit partition hint marks this Worker as a recovery target: the
+  // Coordinator handshake and lease epoch remain the authority for the target,
+  // so it need not be listed in the initial plan.
+  if config.partitions is None &&
+    !self.definition.workers.any(worker => worker == config.worker_id) {
     raise ApiError::InvalidWorkerAssignment(config.worker_id)
   }
   let partitions = match config.partitions {
