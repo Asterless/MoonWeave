@@ -464,3 +464,120 @@ test "task snapshot JSON requires operator capability" {
     }
   }
 }
+
+///|
+test "task validation helpers leave state unchanged on success and failure" {
+  let task = Task::new(
+    "validate-task",
+    "reachability",
+    OperatorKind::Reachability,
+    0,
+    2,
+  )
+  task.start()
+  let before = task.snapshot()
+  let batch = @protocol.EventBatch::new(0, 2, 0L, [
+    edge_event("validate", 0, "A", "B"),
+  ])
+  assert_true(task.validate_batch(batch) > 0)
+  try
+    task.validate_batch(
+      @protocol.EventBatch::new(0, 1, 0L, [
+        edge_event("validate-bad", 0, "A", "B"),
+      ]),
+    )
+  catch {
+    TaskError::Protocol(_) => ()
+    _ => fail("expected stale epoch batch rejection")
+  } noraise {
+    _ => fail("stale epoch batch passed validation")
+  }
+  let delta = @protocol.DeltaBatch::new("validate-delta", 1, 1, 0, 2, [
+    edge_event("validate-delta", 0, "B", "C"),
+  ])
+  assert_true(task.validate_delta(delta) > 0)
+  try
+    task.validate_delta(
+      @protocol.DeltaBatch::new("validate-delta-epoch", 1, 1, 0, 1, [
+        edge_event("validate-delta-epoch", 0, "B", "C"),
+      ]),
+    )
+  catch {
+    TaskError::Protocol(_) => ()
+    _ => fail("expected stale epoch delta rejection")
+  } noraise {
+    _ => fail("stale epoch delta passed validation")
+  }
+  try
+    task.validate_delta(
+      @protocol.DeltaBatch::new("validate-delta-partition", 1, 1, 1, 2, [
+        edge_event("validate-delta-partition", 0, "B", "C"),
+      ]),
+    )
+  catch {
+    TaskError::PartitionMismatch(expected~, actual~) => {
+      assert_eq(expected, 0)
+      assert_eq(actual, 1)
+    }
+    _ => fail("expected partition mismatch rejection")
+  } noraise {
+    _ => fail("foreign partition delta passed validation")
+  }
+  try task.validate_watermark(-1L) catch {
+    TaskError::InvalidOffset(offset) => assert_eq(offset, -1L)
+    _ => fail("expected invalid watermark rejection")
+  } noraise {
+    _ => fail("negative watermark passed validation")
+  }
+  task.validate_watermark(5L)
+  assert_eq(task.snapshot(), before)
+}
+
+///|
+test "task adopts a fenced assignment only before starting" {
+  let task = Task::new(
+    "adopt-task",
+    "reachability",
+    OperatorKind::Reachability,
+    0,
+    1,
+    start_offset=5L,
+  )
+  let assignment = @protocol.Assignment::new(
+    0,
+    7,
+    @protocol.Incarnation::new("boot"),
+    start_offset=9L,
+  )
+  task.adopt_assignment(assignment)
+  assert_eq(task.epoch(), 7)
+  assert_eq(task.start_offset(), 9L)
+  assert_eq(task.offset(), 8L)
+  try
+    task.adopt_assignment(
+      @protocol.Assignment::new(1, 8, @protocol.Incarnation::new("boot")),
+    )
+  catch {
+    TaskError::PartitionMismatch(expected~, actual~) => {
+      assert_eq(expected, 0)
+      assert_eq(actual, 1)
+    }
+    _ => fail("expected foreign partition rejection")
+  } noraise {
+    _ => fail("foreign partition assignment was adopted")
+  }
+  task.start()
+  try
+    task.adopt_assignment(
+      @protocol.Assignment::new(0, 8, @protocol.Incarnation::new("boot")),
+    )
+  catch {
+    TaskError::WrongPhase(expected~, actual~) => {
+      assert_eq(expected, TaskPhase::Created)
+      assert_eq(actual, TaskPhase::Running)
+    }
+    _ => fail("expected running task adoption rejection")
+  } noraise {
+    _ => fail("running task adopted a new assignment")
+  }
+}

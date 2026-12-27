@@ -130,3 +130,40 @@ test "custom descendants retain their own event-time and input metadata across r
   assert_eq(original.process(1L, TaskInput::new(parent)), expected)
   assert_eq(recovered.process(1L, TaskInput::new(parent)), expected)
 }
+
+///|
+test "transfer validation restores custom snapshots without executing callbacks" {
+  let operator = CustomOperator::new(
+    "transfer-custom",
+    1,
+    "transfer-custom:v1",
+    "transfer-custom-state:v1",
+    "json-event:v1",
+    "json-output:v1",
+    "moonweave-task-json-v1",
+    "test-deps-v1",
+    true,
+    false,
+    _ => (),
+    input => [Json::string(input.event().key())],
+  )
+  let task = Task::new_custom(
+    "transfer-task", "transfer-custom", operator, 0, 0,
+  )
+  task.start()
+  let event = @protocol.EventRecord::new(
+    @causal.EventId::new("transfer", 0),
+    [],
+    "key",
+    Json::null(),
+  )
+  ignore(task.process(0L, TaskInput::new(event)))
+  let snapshot = task.snapshot()
+  snapshot.validate_transfer(0L)
+  try snapshot.validate_transfer(2L) catch {
+    TaskError::InvalidTransition => ()
+    _ => fail("expected transfer offset rejection")
+  } noraise {
+    _ => fail("transfer validation accepted an out-of-range start offset")
+  }
+}

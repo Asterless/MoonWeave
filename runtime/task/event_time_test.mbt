@@ -323,7 +323,11 @@ test "event-time snapshot requires its optional state fields" {
     damaged in [
       { ..snapshot, window_buckets: None, },
       { ..snapshot, watermark: None, },
+      { ..snapshot, watermark_requested: None, },
       { ..snapshot, late_events: None, },
+      { ..snapshot, join_left: None, },
+      { ..snapshot, join_right: None, },
+      { ..snapshot, join_emitted: None, },
     ] {
     let restored = window_task()
     restored.start()
@@ -363,4 +367,25 @@ test "join keeps late-arriving records inside the side retention horizon" {
       }),
     ),
   ])
+}
+
+///|
+test "transfer validation enforces event-time snapshot fields and offset bounds" {
+  let task = window_task()
+  task.start()
+  ignore(task.process(0L, TaskInput::new(timed_record(0L, 1L, 2L))))
+  let snapshot = task.snapshot()
+  snapshot.validate_transfer(0L)
+  try snapshot.validate_transfer(2L) catch {
+    TaskError::InvalidTransition => ()
+    _ => fail("expected transfer offset rejection")
+  } noraise {
+    _ => fail("transfer validation accepted an out-of-range start offset")
+  }
+  try { ..snapshot, window_buckets: None, }.validate_transfer(0L) catch {
+    TaskError::InvalidTransition => ()
+    _ => fail("expected missing bucket rejection")
+  } noraise {
+    _ => fail("transfer validation accepted a snapshot without buckets")
+  }
 }
