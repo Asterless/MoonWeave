@@ -204,18 +204,29 @@ pub async fn CompiledJob::run_worker_service(
 }
 
 ///|
+fn CompiledJob::register_worker_custom(
+  registry : OperatorRegistry,
+  implementation : @task.CustomOperator,
+) -> Unit raise ApiError {
+  let key = implementation.id() + "#" + implementation.version().to_string()
+  if !registry.descriptors.contains(key) {
+    registry.register_custom(implementation)
+  }
+}
+
+///|
 fn CompiledJob::worker_registry(
   self : CompiledJob,
 ) -> OperatorRegistry raise ApiError {
   let registry = OperatorRegistry::builtins()
   if self.definition.transform is None &&
     self.descriptor.implementation is Some(implementation) {
-    registry.register_custom(implementation)
+    CompiledJob::register_worker_custom(registry, implementation)
   }
   for (_, stage) in self.graph_stages {
     if stage.definition.transform is None &&
       stage.descriptor.implementation is Some(implementation) {
-      registry.register_custom(implementation)
+      CompiledJob::register_worker_custom(registry, implementation)
     }
   }
   registry
