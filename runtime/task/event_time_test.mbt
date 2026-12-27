@@ -244,3 +244,123 @@ test "window total overflow rejects the input without moving progress" {
   }
   assert_eq(task.snapshot(), before)
 }
+
+///|
+test "legacy snapshot cannot downgrade an event-time task" {
+  let legacy = Task::new(
+    "timed-task",
+    "keyed-sum",
+    OperatorKind::KeyedSum,
+    0,
+    0,
+  )
+  legacy.start()
+  let legacy_snapshot = legacy.snapshot()
+  let task = window_task()
+  task.start()
+  let before = task.snapshot()
+  try task.restore(legacy_snapshot) catch {
+    TaskError::OperatorContractMismatch => ()
+    _ => fail("expected operator contract mismatch")
+  } noraise {
+    _ => fail("event-time task accepted a legacy snapshot")
+  }
+  assert_eq(task.snapshot(), before)
+}
+
+///|
+test "window task rejects non-main input identity" {
+  let task = window_task()
+  task.start()
+  let before = task.snapshot()
+  try
+    task.process(0L, TaskInput::new(timed_record(0L, 1L, 2L, input_id="left")))
+  catch {
+    TaskError::Custom(_) => ()
+    _ => fail("expected window input identity rejection")
+  } noraise {
+    _ => fail("window task accepted a non-main input identity")
+  }
+  assert_eq(task.snapshot(), before)
+}
+
+///|
+test "join rejects Int64 maximum event time" {
+  let task = Task::new(
+    "join-max-time",
+    "keyed-sum",
+    OperatorKind::KeyedSum,
+    0,
+    0,
+  ).with_event_time(
+    TaskEventTimeConfig::new(join_before_ms=0L, join_after_ms=0L),
+  )
+  task.start()
+  let before = task.snapshot()
+  try
+    task.process(
+      0L,
+      TaskInput::new(
+        timed_record(0L, 9223372036854775807L, 1L, input_id="left"),
+      ),
+    )
+  catch {
+    TaskError::Custom(_) => ()
+    _ => fail("expected Int64::MAX timestamp rejection")
+  } noraise {
+    _ => fail("join task accepted the Int64 maximum timestamp")
+  }
+  assert_eq(task.snapshot(), before)
+}
+
+///|
+test "event-time snapshot requires its optional state fields" {
+  let task = window_task()
+  task.start()
+  ignore(task.process(0L, TaskInput::new(timed_record(0L, 1L, 2L))))
+  let snapshot = task.snapshot()
+  for
+    damaged in [
+      { ..snapshot, window_buckets: None, },
+      { ..snapshot, watermark: None, },
+      { ..snapshot, late_events: None, },
+    ] {
+    let restored = window_task()
+    restored.start()
+    let before = restored.snapshot()
+    try restored.restore(damaged) catch {
+      TaskError::InvalidTransition => ()
+      _ => fail("expected invalid event-time snapshot")
+    } noraise {
+      _ => fail("event-time snapshot with a missing state field was accepted")
+    }
+    assert_eq(restored.snapshot(), before)
+  }
+}
+
+///|
+test "join keeps late-arriving records inside the side retention horizon" {
+  let task = Task::new(
+    "join-late-horizon",
+    "keyed-sum",
+    OperatorKind::KeyedSum,
+    0,
+    0,
+  ).with_event_time(
+    TaskEventTimeConfig::new(join_before_ms=2L, join_after_ms=0L),
+  )
+  task.start()
+  assert_eq(task.process_watermark(10L), [])
+  let right = timed_record(0L, 8L, 2L, input_id="right")
+  let left = timed_record(1L, 10L, 1L, input_id="left")
+  assert_eq(task.process(0L, TaskInput::new(right)), [])
+  assert_eq(task.snapshot().late_events(), 0)
+  assert_eq(task.process(1L, TaskInput::new(left)), [
+    TaskOutput::Custom(
+      Json::object({
+        "left": Json::object({ "value": Json::string("1") }),
+        "right": Json::object({ "value": Json::string("2") }),
+      }),
+    ),
+  ])
+}

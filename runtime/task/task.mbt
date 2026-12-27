@@ -897,11 +897,25 @@ pub fn Task::restore(
   }
   candidate.restore_graph_state(snapshot)
   match snapshot.event_time_config() {
-    None => candidate.restore_materialized_state(snapshot)
+    None => {
+      if self.event_time_config is Some(_) {
+        raise TaskError::OperatorContractMismatch
+      }
+      candidate.restore_materialized_state(snapshot)
+    }
     Some(config) => {
       config.validate()
       if self.event_time_config is Some(expected) && expected != config {
         raise TaskError::OperatorContractMismatch
+      }
+      guard snapshot.watermark is Some(_) &&
+        snapshot.watermark_requested is Some(_) &&
+        snapshot.late_events is Some(_) &&
+        snapshot.window_buckets is Some(_) &&
+        snapshot.join_left is Some(_) &&
+        snapshot.join_right is Some(_) &&
+        snapshot.join_emitted is Some(_) else {
+        raise TaskError::InvalidTransition
       }
       guard snapshot.materialized_state is Some(state) else {
         raise TaskError::InvalidTransition
@@ -1324,7 +1338,15 @@ fn Task::buffer_event_time_input(
       "event-time operator requires a non-negative timestamp",
     )
   }
+  if timestamp == 9223372036854775807L {
+    raise TaskError::Custom(
+      "event-time operator requires a timestamp below Int64 maximum",
+    )
+  }
   if config.window_size_ms() > 0L {
+    if record.input_id() != "main" {
+      raise TaskError::Custom("window input must be main")
+    }
     let start = timestamp / config.window_size_ms() * config.window_size_ms()
     if start > 9223372036854775807L - config.window_size_ms() {
       raise TaskError::Custom("window end exceeds Int64 timestamp range")
@@ -1362,8 +1384,18 @@ fn Task::buffer_admitted_event_time(
   } else {
     false
   }
-  let join_closed = timestamp < self.watermark
-  if window_closed || (config.window_size_ms() == 0L && join_closed) {
+  let join_closed = if config.window_size_ms() == 0L {
+    let interval = if record.input_id() == "left" {
+      config.join_after_ms()
+    } else {
+      config.join_before_ms()
+    }
+    self.watermark == 9223372036854775807L ||
+    join_expiry(timestamp, interval) < self.watermark
+  } else {
+    false
+  }
+  if window_closed || join_closed {
     self.late_events += 1
     return
   }
