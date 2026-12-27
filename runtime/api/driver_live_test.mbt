@@ -363,3 +363,56 @@ async test "Coordinator restart continues a running source prefix without replay
     }
   })
 }
+
+///|
+async test "Drain of a paused live job resumes and completes" {
+  let root = @fs.tmpdir(prefix="moonweave-driver-paused-drain")
+  defer @async_runtime.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+  @async_runtime.with_timeout(15000, () => {
+    let job = JobDefinition::new("paused-drain", OperatorRef::keyed_sum())
+      .with_workers(["worker"])
+      .with_sink(SinkSpec::durable("totals"))
+      .compile()
+    let coordinator = bind_live_driver(root, job.job_id())
+    @async_runtime.with_task_group <| group => {
+      let runner = group.spawn() <| () => { coordinator.run() }
+      let worker = group.spawn() <| () => {
+        job.run_worker_node(
+          WorkerNodeConfig::new_auto(
+            job.job_id(),
+            "coordinator",
+            coordinator.data_endpoint(),
+            "worker",
+            "boot-worker",
+            root + "/worker",
+          ),
+        )
+      }
+      let handle = job
+        .submission_with_id("paused-drain-submit")
+        .run_remote(
+          DriverConfig::new(
+            job.job_id(),
+            "coordinator",
+            "paused-drain-driver",
+            coordinator.control_endpoint(),
+          ),
+        )
+      defer handle.close()
+      let event = Event::keyed_sum(
+        @causal.EventId::new("paused-drain-orders", 0L),
+        "store",
+        5L,
+      )
+      assert_eq(handle.input([event]).accepted_events(), 1L)
+      ignore(wait_live_checkpoint(root + "/worker/worker-p0.json", 0L))
+      assert_true(handle.pause().is_paused())
+      assert_eq(handle.drain().phase(), JobRunPhase::Succeeded)
+      assert_eq(runner.wait().status().phase(), JobRunPhase::Succeeded)
+      ignore(worker.wait())
+      let outputs = @runtime.TaskOutputLog::open(root + "/worker/output-p0.wal")
+      defer outputs.close()
+      assert_eq(outputs.records().length(), 1)
+    }
+  })
+}

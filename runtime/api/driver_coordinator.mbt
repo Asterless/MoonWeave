@@ -453,6 +453,23 @@ async fn DriverCoordinator::apply_command(
       }
     }
     JobCommand::Drain => {
+      if self.store.is_paused() {
+        if self.rebalancing ||
+          self.store.rescale_workers is Some(_) ||
+          self.store.graph_update is Some(_) {
+          raise ApiError::InvalidDriverCommand(
+            "retry the interrupted rescale before draining",
+          )
+        }
+        ignore(self.store.resume_job())
+        match self.live_execution {
+          Some(execution) =>
+            execution.source.resume_job() catch {
+              error => raise live_execution_error("resume live source", error)
+            }
+          None => ()
+        }
+      }
       ignore(self.store.drain())
       if self.store.phase() == JobRunPhase::Draining {
         self.ensure_live_execution().drain()
