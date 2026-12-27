@@ -767,15 +767,18 @@ pub fn JobState::move_partition(
     current.phase != JobPartitionPhase::Draining {
     raise JobError::PartitionNotRunning(partition)
   }
-  self.fail_partition(
+  let preview = JobState::from_snapshot(self.snapshot())
+  preview.fail_partition(
     partition, source_worker_id, source_epoch, "online rebalance",
   )
-  self.reassign(
+  let replacement = preview.reassign(
     partition,
     replacement_worker_id,
     source_epoch + 1,
     current.start_offset,
   )
+  self.partitions[partition] = replacement
+  replacement
 }
 
 ///|
