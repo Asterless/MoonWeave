@@ -406,6 +406,7 @@ async fn DriverClient::exchange(
   // leader handoff is not surfaced as a permanent Driver failure.
   let attempts = self.config.coordinator_endpoints.length() * 10
   let mut last_error = "Coordinator connection failed"
+  let mut candidate_fallback : (JobSubmission, JobSubmission)? = None
   for _ in 0..<attempts {
     if !self.connected {
       let next = (self.endpoint_index + 1) %
@@ -455,7 +456,7 @@ async fn DriverClient::exchange(
           ).to_payload() catch {
             error => raise ApiError::Cluster(@debug.to_string(error))
           }
-          let mut replayed = try
+          let replayed = try
             @async_runtime.with_timeout_opt(5000, () => {
               self.exchange_once(
                 @protocol.FrameKind::DriverSubmit,
@@ -470,40 +471,30 @@ async fn DriverClient::exchange(
           } noraise {
             value => value
           }
-          if replayed is None && self.pending_update is Some(candidate) {
-            // The update may have been committed after the old replay was
-            // received but before its reply was lost. In that case the old
-            // envelope is rejected by the durable store; retry the candidate
-            // envelope so the new session can bind to the installed plan.
-            let previous_submission = self.submitted
-            self.submitted = Some(candidate)
-            let candidate_payload = @protocol.DriverSubmit::new(
-              candidate.submission_id(),
-              driver_submit_payload(candidate),
-              auth_token?=self.config.auth_token,
-            ).to_payload() catch {
-              error => raise ApiError::Cluster(@debug.to_string(error))
-            }
-            let candidate_replayed = try
-              @async_runtime.with_timeout_opt(5000, () => {
-                self.exchange_once(
-                  @protocol.FrameKind::DriverSubmit,
-                  candidate_payload,
-                )
-              })
-            catch {
-              error => {
-                last_error = "Coordinator candidate replay: " +
-                  @debug.to_string(error)
-                None
+          if replayed is None {
+            match candidate_fallback {
+              Some((previous, _)) => {
+                // Candidate rebinding failed on a fresh session; return to
+                // the previous envelope so the original command can retry.
+                self.submitted = Some(previous)
+                candidate_fallback = None
               }
-            } noraise {
-              value => value
-            }
-            if candidate_replayed is Some(_) {
-              replayed = candidate_replayed
-            } else {
-              self.submitted = previous_submission
+              None =>
+                match self.pending_update {
+                  Some(candidate) if submission != candidate => {
+                    // The update may have been committed after the old replay
+                    // was received but before its reply was lost. The rejected
+                    // old envelope closes this connection, so the candidate
+                    // must bind on a fresh Driver session in the next retry.
+                    candidate_fallback = Some((submission, candidate))
+                    self.submitted = Some(candidate)
+                    self.connection.close()
+                    self.connected = false
+                    @async_runtime.sleep(100)
+                    continue
+                  }
+                  _ => ()
+                }
             }
           }
           guard replayed is Some(replayed_status) else {
@@ -515,9 +506,12 @@ async fn DriverClient::exchange(
             @async_runtime.sleep(100)
             continue
           }
-          // Rebinding already completes an in-flight submit. A second submit
-          // on the now-running session violates the Driver protocol.
-          if kind == @protocol.FrameKind::DriverSubmit {
+          let candidate_replayed = candidate_fallback is Some(_)
+          candidate_fallback = None
+          // Rebinding already completes an in-flight submit or committed
+          // update. Re-sending either on the now-running session violates the
+          // Driver protocol.
+          if kind == @protocol.FrameKind::DriverSubmit || candidate_replayed {
             return replayed_status
           }
         }
